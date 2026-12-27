@@ -32,12 +32,20 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(QuestweftMekanism.ID)
 @PrefixGameTestTemplate(false)
 public final class MekanismGameTest {
+    private static BlockEntity standalone;
+    private static int standaloneCalls;
+    private static int standaloneMatches;
     private static BlockEntity observed;
     private static final Set<Object> operations = new HashSet<>();
     private static int calls;
 
     public static void observe(BlockEntity source, String id, Object operation, ResourceLocation recipe,
                                ItemStack input, ItemStack output) {
+        if (source == standalone) {
+            standaloneCalls++;
+            if (id.equals(FactoryOperation.MACHINE_TASK) && recipe != null
+                    && input.is(Items.RAW_IRON) && output.is(Items.IRON_INGOT)) standaloneMatches++;
+        }
         if (source != observed) return;
         calls++;
         if (id.equals(FactoryOperation.TASK) && recipe != null && input.is(Items.RAW_IRON)
@@ -129,6 +137,39 @@ public final class MekanismGameTest {
         tank.getChemicalTank().setStack(MekanismChemicals.OXYGEN.asStack(10));
         test.assertTrue(QuestweftMekanism.chemicalStock(tank, "mekanism:hydrogen") == 0, "Stale tank reading");
         test.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 500)
+    public static void standaloneSmelting(GameTestHelper test) {
+        test.assertTrue(TaskTypes.TYPES.containsKey(ResourceLocation.parse(FactoryOperation.MACHINE_TASK)),
+                "Missing standalone machine task");
+        BlockPos pos = new BlockPos(1, 1, 1);
+        test.setBlock(pos, MekanismBlocks.ENERGIZED_SMELTER.defaultState());
+        mekanism.common.tile.machine.TileEntityEnergizedSmelter smelter = test.getBlockEntity(pos);
+        standalone = smelter;
+        standaloneCalls = standaloneMatches = 0;
+        var energy = smelter.getEnergyContainer();
+        var slots = smelter.getInventorySlots(null);
+        var output = slots.stream().filter(mekanism.common.inventory.slot.OutputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow();
+        var input = slots.stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow();
+        input.setStack(new ItemStack(Items.RAW_IRON, 1));
+        test.runAfterDelay(10, () -> {
+            test.assertTrue(standaloneCalls == 0 && input.getCount() == 1, "Unpowered machine earned progress");
+            energy.setEnergy(energy.getMaxEnergy());
+        });
+        test.runAfterDelay(25L + smelter.getTicksRequired(), () -> {
+            test.assertTrue(input.isEmpty() && output.getCount() == 1 && output.getStack().is(Items.IRON_INGOT),
+                    "Standalone smelter failed to produce the expected ingot");
+            test.assertTrue(standaloneCalls == 1 && standaloneMatches == 1, "Incorrect standalone credit");
+            output.setEmpty();
+        });
+        test.runAfterDelay(35L + smelter.getTicksRequired(), () -> {
+            test.assertTrue(standaloneCalls == 1, "Output extraction counted as processing");
+            standalone = null;
+            test.succeed();
+        });
     }
 
     @GameTest(template = "empty", timeoutTicks = 500)

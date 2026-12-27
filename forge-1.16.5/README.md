@@ -6,10 +6,17 @@ Install Mekanism 10.1.2.457 and Questweft 0.0.1 with Forge 36.2.42 and the match
 
 Use the Quest Linker to assign a machine to your team. Choose a task in FTB Quests and set the threshold, comparison and duration in ticks. For example, choose **Active factory lanes**, minimum 2 and duration 1200 to require two concurrently active lanes for one minute at 20 TPS. For **Stored chemical** enter `mekanism:oxygen` and minimum 1000 to check one bucket of oxygen.
 
-All names below use the `questweft_mekanism` namespace. Supply an optional exact machine block ID except for upgrades and chemical stock.
+All names below use the `questweft_mekanism` namespace. Supply an optional exact machine block ID for machine activity, factory lanes, factory usage, miner, energy and matrix tasks. Other tasks use the listed filter or a blank field.
 
 | Task | Reading |
 | --- | --- |
+| machine_processing, factory_processing | Completed smelting, crushing or enriching operations in standalone machines and factories respectively. Optional recipe, input and output registry IDs |
+| qio_stock, qio_capacity | Stored item count or capacity across a live QIO frequency, shared across endpoints. Stock accepts an optional default-stack item ID |
+| matrix_capacity_fe | Cell capacity in whole FE using the configured conversion when enabled |
+| boiler_rate, evaporation_formed | Boiler output in mB/t and thermal plant formation flag |
+| sps_energy, sps_antimatter | Received energy in whole J/t and stored antimatter in mB |
+| fusion_burning, fission_burning | Reactor burn flags with Mekanism Generators 10.1.2.457 |
+| fission_boil, turbine_flow | Fission boil rate and turbine flow in mB/t with Generators |
 | machine_active, miner_active | Activatable machine or Digital Miner state, 0 or 1 |
 | upgrades | Installed upgrades. Filter by upgrade name such as `speed` or leave blank for all |
 | factory_lanes | Number of lanes reporting active processing in the last factory update |
@@ -23,4 +30,4 @@ All names below use the `questweft_mekanism` namespace. Supply an optional exact
 
 Bind a casing or port. Multiple links to one formed structure share its live identity and count once per objective. Standalone induction cells are excluded from energy stock to avoid double counting. Mekanism's FloatingLong conversion drops fractions and saturates at the signed long maximum. Unknown or ambiguous chemical IDs, missing tanks, unformed structures and overflowing chemical totals are unavailable. Stock can come from transfers and gross flow can include recirculation. Neither proves recipe completion.
 
-The factory adapter reads the private boolean array `TileEntityFactory.activeStates` because its public progress counters also include stalled work. A binary test checks this field against the pinned jar. If it is absent or inaccessible the task reports unavailable. The other probes use Mekanism's chemical registries, native tank and energy accessors, and MatrixMultiblockData. Client, server and machine acceptance remain pending.
+The factory adapter reads the private boolean array `TileEntityFactory.activeStates` because its public progress counters also include stalled work. A binary test checks this field against the pinned jar. The required accessor and processing hooks must match the pinned version. Completion tasks validate changes at the recipe input and output handlers. Use an Energized Smelter with input `minecraft:iron_ore`, output `minecraft:iron_ingot` and count 64 to try standalone processing. The other probes use Mekanism's chemical registries, native tank and energy accessors, and MatrixMultiblockData. Client, server and machine acceptance remain pending.

@@ -27,8 +27,20 @@ class HookCompatibilityTest {
                 f.desc.equals("[Lmekanism/common/tile/factory/TileEntityFactory$ProcessInfo;")));
     }
 
-    @Test void oneRecipeConstructionPerFactoryCacheMiss() throws IOException {
-        var factory = inspect("mekanism/common/tile/factory/TileEntityItemStackToItemStackFactory");
+    @Test void factoryCacheHook() throws IOException {
+        checkHook(inspect("mekanism/common/tile/factory/TileEntityItemStackToItemStackFactory"));
+    }
+
+    @Test void standaloneMachineCacheHook() throws IOException {
+        ClassNode machine = inspect("mekanism/common/tile/prefab/TileEntityElectricMachine");
+        assertTrue(machine.fields.stream().anyMatch(f -> f.name.equals("inputSlot")
+                && f.desc.equals("Lmekanism/common/inventory/slot/InputInventorySlot;")));
+        assertTrue(machine.fields.stream().anyMatch(f -> f.name.equals("outputSlot")
+                && f.desc.equals("Lmekanism/common/inventory/slot/OutputInventorySlot;")));
+        checkHook(machine);
+    }
+
+    private void checkHook(ClassNode factory) {
         var method = factory.methods.stream().filter(m -> m.name.equals("createNewCachedRecipe")
                 && m.desc.equals("(Lmekanism/api/recipes/ItemStackToItemStackRecipe;I)Lmekanism/api/recipes/cache/CachedRecipe;"))
                 .findFirst().orElseThrow();

@@ -4,6 +4,13 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class QuantitiesTest {
+    @Test public void requiresBothConsumptionAndOutput() {
+        assertTrue(Quantities.committed(2, 2, 3, 3));
+        assertFalse(Quantities.committed(0, 2, 3, 3));
+        assertFalse(Quantities.committed(2, 2, 0, 3));
+        assertFalse(Quantities.committed(0, 0, 0, 0));
+    }
+
     @Test public void reportsOnlyRepresentableWholeJoules() {
         assertEquals(12, Quantities.whole(12.75));
         assertEquals(0, Quantities.whole(0));

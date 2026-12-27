@@ -30,7 +30,7 @@ abstract class FactoryProcessing {
             Operation<OneInputCachedRecipe<?, ?, ?>> original, @Local(argsOnly = true) int index) {
         var factory = (TileEntityItemStackToItemStackFactory) (Object) this;
         var lane = ((FactoryAccess) factory).questweft$lanes()[index];
-        var observer = new FactoryOperation(factory, lane, recipe, input, output);
+        var observer = new FactoryOperation(factory, lane.inputSlot(), lane.outputSlot(), recipe, input, output);
         return original.call(recipe, recheck, observer, observer.outputHandler());
     }
 }

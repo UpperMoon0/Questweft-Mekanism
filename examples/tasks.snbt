@@ -1,6 +1,14 @@
 {
     tasks: [
         {
+            id: "456AA10100000005"
+            type: "questweft_mekanism:machine_processing"
+            count: 64L
+            input: "minecraft:raw_iron"
+            output: "minecraft:iron_ingot"
+            recipe: ""
+        }
+        {
             id: "456AA10100000004"
             type: "questweft_mekanism:factory_processing"
             count: 10000L

@@ -96,3 +96,12 @@ if (gradle.startParameter.taskNames.any { it.endsWith('runClient') || it.endsWit
     }
     minecraft.accessTransformer = rules
 }
+
+// 1.12 has no bundled Mixin. Intercept only Mekanism's two item recipe dispatch sites.
+jar.manifest.attributes('FMLCorePlugin': 'dev.nstut.questweft.mekanism.launch.RecipePlugin',
+        'FMLCorePluginContainsFMLMod': 'true')
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runClient' || name == 'runServer') {
+        systemProperty 'fml.coreMods.load', 'dev.nstut.questweft.mekanism.launch.RecipePlugin'
+    }
+}

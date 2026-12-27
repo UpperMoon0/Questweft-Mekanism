@@ -2,6 +2,7 @@ package dev.nstut.questweft.mekanism;
 
 import com.feed_the_beast.ftbquests.quest.task.TaskType;
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Processing;
 import java.util.function.ToLongFunction;
 import mekanism.api.energy.IStrictEnergyStorage;
 import mekanism.api.gas.*;
@@ -26,23 +27,35 @@ public final class LegacyMetrics {
 
     @SubscribeEvent
     public static void register(RegistryEvent.Register<TaskType> event) {
+        Processing.register(event, RecipeCommit.FACTORY, "minecraft:items/iron_ingot");
+        Processing.register(event, RecipeCommit.MACHINE, "minecraft:items/iron_ingot");
         local(event, "machine_active", t -> t instanceof TileEntityMachine ? bit(((IActiveState)t).getActive()) : -1);
         local(event, "factory_usage", t -> t instanceof TileEntityFactory
                 ? Quantities.whole(((TileEntityFactory)t).lastUsage) : -1);
         local(event, "factory_lanes", t -> t instanceof TileEntityFactory
                 ? ((TileEntityFactory)t).progress.length : -1);
+        local(event, "factory_active_lanes", t -> t instanceof LaneReading
+                ? ((LaneReading)t).questweft$activeLanes() : -1);
         local(event, "factory_partial", t -> t instanceof TileEntityFactory
                 ? Quantities.partial(((TileEntityFactory)t).progress) : -1);
         local(event, "miner_active", t -> t instanceof TileEntityDigitalMiner ? bit(((IActiveState)t).getActive()) : -1);
+        local(event, "evaporation_formed", t -> t instanceof TileEntityThermalEvaporationController
+                && ((IActiveState)t).getActive() ? 1 : -1);
+        Metrics.register(event, ID + ":boiler_rate", "minecraft:items/bucket_water", (tile, filter) -> {
+            if (!(tile instanceof TileEntityBoilerCasing) || !matches(tile, filter)) return -1;
+            TileEntityBoilerCasing boiler = (TileEntityBoilerCasing)tile;
+            return boiler.structure == null ? -1 : boiler.structure.lastBoilRate;
+        }, tile -> tile instanceof TileEntityBoilerCasing ? ((TileEntityBoilerCasing)tile).structure : null);
         local(event, "evaporation_height", t -> t instanceof TileEntityThermalEvaporationController
                 && ((IActiveState)t).getActive() ? ((TileEntityThermalEvaporationController)t).height : -1);
         local(event, "evaporation_output", t -> t instanceof TileEntityThermalEvaporationController
                 && ((IActiveState)t).getActive() ? ((TileEntityThermalEvaporationController)t).outputTank.getFluidAmount() : -1);
-        local(event, "energy_joules", t -> t instanceof IStrictEnergyStorage && !(t instanceof TileEntityInductionCasing)
+        local(event, "energy_joules", t -> t instanceof IStrictEnergyStorage && !(t instanceof TileEntityInductionCasing) && !(t instanceof TileEntityInductionCell)
                 ? Quantities.whole(((IStrictEnergyStorage)t).getEnergy()) : -1);
         Metrics.register(event, ID + ":upgrades", "minecraft:items/diamond", LegacyMetrics::upgrades);
         Metrics.register(event, ID + ":gas_stored", "minecraft:items/bucket_empty", LegacyMetrics::gas);
         matrix(event, "matrix_formed", data -> 1);
+        matrix(event, "matrix_capacity", data -> Quantities.whole(data.getStorageCap()));
         matrix(event, "matrix_storage", data -> Quantities.whole(data.getStorageCap()));
         matrix(event, "matrix_energy", data -> Quantities.whole(data.getEnergyPostQueue()));
         matrix(event, "matrix_input", data -> Quantities.whole(data.getLastInput()));

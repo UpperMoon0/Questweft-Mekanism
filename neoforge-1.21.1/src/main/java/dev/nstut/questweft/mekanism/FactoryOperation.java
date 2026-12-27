@@ -9,7 +9,9 @@ import mekanism.api.recipes.cache.CachedRecipe.OperationTracker;
 import mekanism.api.recipes.ingredients.InputIngredient;
 import mekanism.api.recipes.inputs.IInputHandler;
 import mekanism.api.recipes.outputs.IOutputHandler;
-import mekanism.common.tile.factory.TileEntityFactory.ProcessInfo;
+import mekanism.api.inventory.IInventorySlot;
+import mekanism.common.tile.prefab.TileEntityElectricMachine;
+import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.factory.TileEntityItemStackToItemStackFactory;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -19,19 +21,22 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 /** Decorates one lane. Only the actual use/output pair in finishProcessing can publish an event. */
 public final class FactoryOperation implements IInputHandler<ItemStack> {
     static final String TASK = QuestweftMekanism.ID + ":factory_processing";
-    private final TileEntityItemStackToItemStackFactory factory;
-    private final ProcessInfo lane;
+    static final String MACHINE_TASK = QuestweftMekanism.ID + ":machine_processing";
+    private final TileEntityMekanism machine;
+    private final IInventorySlot inputSlot;
+    private final IInventorySlot outputSlot;
     private final ItemStackToItemStackRecipe recipe;
     private final IInputHandler<ItemStack> input;
     private final IOutputHandler<ItemStack> output;
     private ItemStack consumed = ItemStack.EMPTY;
     private int operations;
 
-    public FactoryOperation(TileEntityItemStackToItemStackFactory factory, ProcessInfo lane,
+    public FactoryOperation(TileEntityMekanism machine, IInventorySlot inputSlot, IInventorySlot outputSlot,
                             ItemStackToItemStackRecipe recipe, IInputHandler<ItemStack> input,
                             IOutputHandler<ItemStack> output) {
-        this.factory = factory;
-        this.lane = lane;
+        this.machine = machine;
+        this.inputSlot = inputSlot;
+        this.outputSlot = outputSlot;
         this.recipe = recipe;
         this.input = input;
         this.output = output;
@@ -65,9 +70,9 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
 
     @Override public void use(ItemStack stack, int count) {
         consumed = ItemStack.EMPTY;
-        int before = lane.inputSlot().getCount();
+        int before = inputSlot.getCount();
         input.use(stack, count);
-        if (!stack.isEmpty() && Measurements.exactBatch(before - lane.inputSlot().getCount(), stack.getCount(), count)) {
+        if (!stack.isEmpty() && Measurements.exactBatch(before - inputSlot.getCount(), stack.getCount(), count)) {
             consumed = stack;
             operations = count;
         }
@@ -76,16 +81,17 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
     private void complete(ItemStack stack, int count) {
         ItemStack used = consumed;
         consumed = ItemStack.EMPTY;
-        int before = lane.outputSlot().getCount();
+        int before = outputSlot.getCount();
         output.handleOutput(stack, count);
-        if (used.isEmpty() || operations != count || stack.isEmpty() || !(factory.getLevel() instanceof ServerLevel)
-                || !Measurements.exactBatch(lane.outputSlot().getCount() - before, stack.getCount(), count)
-                || !ItemStack.isSameItemSameComponents(stack, lane.outputSlot().getStack())) return;
+        if (used.isEmpty() || operations != count || stack.isEmpty() || !(machine.getLevel() instanceof ServerLevel)
+                || !Measurements.exactBatch(outputSlot.getCount() - before, stack.getCount(), count)
+                || !ItemStack.isSameItemSameComponents(stack, outputSlot.getStack())) return;
 
         ResourceLocation id = recipeId();
         if (id == null) return;
+        String task = machine instanceof TileEntityElectricMachine ? MACHINE_TASK : TASK;
         // A speed upgrade can complete more than one operation per lane in the same tick.
-        for (int i = 0; i < count; i++) Processing.record(factory, TASK, new Object(), id, used, stack);
+        for (int i = 0; i < count; i++) Processing.record(machine, task, new Object(), id, used, stack);
     }
 
     // Mekanism replaces its immutable recipe list on reload, including synthetic vanilla smelting recipes.
@@ -99,8 +105,9 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
     }
 
     private ResourceLocation recipeId() {
-        var type = factory.getRecipeType();
-        var list = type.getRecipes(factory.getLevel());
+        var type = machine instanceof TileEntityItemStackToItemStackFactory factory
+                ? factory.getRecipeType() : ((TileEntityElectricMachine) machine).getRecipeType();
+        var list = type.getRecipes(machine.getLevel());
         Index index = INDEXES.get(type);
         if (index == null || index.list != list) {
             index = new Index(list, new IdentityHashMap<>());

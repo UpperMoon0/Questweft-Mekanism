@@ -14,6 +14,7 @@ minecraft {
     mappings channel: 'official', version: '1.16.5'
     runs {
         configureEach {
+            args '--mixin.config', 'questweft_mekanism.mixins.json'
             workingDirectory project.file("build/run-${name}")
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', project.file('build/createSrgToMcp/output.srg').absolutePath
@@ -44,12 +45,15 @@ dependencies {
     runtimeOnly fg.deobf('curse.maven:item-filters-309674:3376819') { transitive = false }
     implementation fg.deobf('dev.nstut.questweft:questweft-forge-1.16.5:0.0.1') { transitive = false }
     implementation fg.deobf('mekanism:Mekanism:1.16.5-10.1.2.457') { transitive = false }
+    compileOnly fg.deobf("mekanism:Mekanism:1.16.5-10.1.2.457:generators") { transitive = false }
+    testImplementation "org.ow2.asm:asm-tree:9.6"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
 
 test { useJUnitPlatform() }
 jar {
+    manifest.attributes('MixinConfigs': 'questweft_mekanism.mixins.json')
     manifest.attributes('Implementation-Version': project.version)
     finalizedBy 'reobfJar'
 }

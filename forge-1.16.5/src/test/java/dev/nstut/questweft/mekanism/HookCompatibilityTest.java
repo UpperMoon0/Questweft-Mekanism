@@ -1,0 +1,67 @@
+package dev.nstut.questweft.mekanism;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Arrays;
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Check the actual binary used by this build without bootstrapping game registries. */
+class HookCompatibilityTest {
+    private static ClassNode inspect(String name) throws IOException {
+        try (InputStream stream = HookCompatibilityTest.class.getResourceAsStream("/" + name + ".class")) {
+            assertNotNull(stream, name);
+            ClassNode result = new ClassNode();
+            new ClassReader(stream).accept(result, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return result;
+        }
+    }
+
+    @Test void laneAccessorsMatchPinnedMekanism() throws IOException {
+        ClassNode factory = inspect("mekanism/common/tile/factory/TileEntityFactory");
+        assertTrue(factory.fields.stream().anyMatch(f -> f.name.equals("activeStates") && f.desc.equals("[Z")));
+        assertTrue(factory.fields.stream().anyMatch(f -> f.name.equals("processInfoSlots") &&
+                f.desc.equals("[Lmekanism/common/base/ProcessInfo;")));
+    }
+
+    @Test void factoryCacheHook() throws IOException {
+        checkHook(inspect("mekanism/common/tile/factory/TileEntityItemStackToItemStackFactory"));
+    }
+
+    @Test void standaloneMachineCacheHook() throws IOException {
+        ClassNode machine = inspect("mekanism/common/tile/prefab/TileEntityElectricMachine");
+        assertTrue(machine.fields.stream().anyMatch(f -> f.name.equals("inputSlot")
+                && f.desc.equals("Lmekanism/common/inventory/slot/InputInventorySlot;")));
+        assertTrue(machine.fields.stream().anyMatch(f -> f.name.equals("outputSlot")
+                && f.desc.equals("Lmekanism/common/inventory/slot/OutputInventorySlot;")));
+        checkHook(machine);
+    }
+
+    private void checkHook(ClassNode factory) {
+        org.objectweb.asm.tree.MethodNode method = factory.methods.stream().filter(m -> m.name.equals("createNewCachedRecipe")
+                && m.desc.equals("(Lmekanism/api/recipes/ItemStackToItemStackRecipe;I)Lmekanism/api/recipes/cache/CachedRecipe;"))
+                .findFirst().orElseThrow(AssertionError::new);
+        assertEquals(1, Arrays.stream(method.instructions.toArray())
+                .filter(i -> i instanceof MethodInsnNode).map(i -> (MethodInsnNode)i)
+                .filter(call -> call.name.equals("<init>")
+                        && call.owner.equals("mekanism/api/recipes/cache/ItemStackToItemStackCachedRecipe")
+                        && call.desc.equals("(Lmekanism/api/recipes/ItemStackToItemStackRecipe;"
+                                + "Lmekanism/api/recipes/inputs/IInputHandler;Lmekanism/api/recipes/outputs/IOutputHandler;)"
+                                + "V")).count());
+    }
+
+    @Test void inputConsumptionPrecedesOutputCommit() throws IOException {
+        ClassNode cached = inspect("mekanism/api/recipes/cache/ItemStackToItemStackCachedRecipe");
+        org.objectweb.asm.tree.MethodNode method = cached.methods.stream().filter(m -> m.name.equals("finishProcessing") && m.desc.equals("(I)V"))
+                .findFirst().orElseThrow(AssertionError::new);
+        java.util.List<String> calls = Arrays.stream(method.instructions.toArray()).filter(i -> i instanceof MethodInsnNode)
+                .map(i -> (MethodInsnNode) i)
+                .filter(i -> i.owner.equals("mekanism/api/recipes/inputs/IInputHandler")
+                        || i.owner.equals("mekanism/api/recipes/outputs/IOutputHandler"))
+                .map(i -> i.name).collect(java.util.stream.Collectors.toList());
+        assertEquals(Arrays.asList("use", "handleOutput"), calls);
+    }
+}

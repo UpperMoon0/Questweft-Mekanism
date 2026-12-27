@@ -13,6 +13,13 @@ class MeasurementsTest {
         assertEquals(-1, Measurements.total(Arrays.asList(Long.MAX_VALUE, 1L), Long::longValue));
     }
 
+    @Test void partialAndOverflowingBatchesAreRejected() {
+        assertTrue(Measurements.exactBatch(6, 2, 3));
+        assertFalse(Measurements.exactBatch(5, 2, 3));
+        assertFalse(Measurements.exactBatch(0, 1, 0));
+        assertFalse(Measurements.exactBatch(-2, Integer.MAX_VALUE, 2));
+    }
+
     @Test void realFactoryHasBooleanLaneState() throws Exception {
         Class<?> factory = Class.forName("mekanism.common.tile.factory.TileEntityFactory", false, getClass().getClassLoader());
         assertEquals(boolean[].class, factory.getDeclaredField("activeStates").getType());

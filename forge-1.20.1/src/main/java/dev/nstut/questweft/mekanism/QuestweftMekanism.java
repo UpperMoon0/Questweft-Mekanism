@@ -51,6 +51,7 @@ public final class QuestweftMekanism {
     private void setup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             Processing.register(FactoryOperation.TASK, FACTORY);
+            Processing.register(FactoryOperation.MACHINE_TASK, FACTORY);
             register("machine_active", FACTORY, (tile, filter) ->
                     tile instanceof TileEntityMekanism machine && machine.isActivatable() && matches(tile, filter)
                             ? flag(machine.getActive()) : -1);

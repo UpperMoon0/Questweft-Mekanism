@@ -6,6 +6,9 @@ import java.util.function.ToLongFunction;
 final class Measurements {
     private Measurements() {}
 
+    static boolean exactBatch(int observed, int perOperation, int operations) {
+        return perOperation > 0 && operations > 0 && observed == (long) perOperation * operations;
+    }
 
     static long activeLanes(boolean[] states) {
         long count = 0;

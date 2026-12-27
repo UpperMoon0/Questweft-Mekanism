@@ -11,5 +11,18 @@
   "ftbquests.task.questweft_mekanism.matrix_input": "Induction Matrix charging (J/t)",
   "ftbquests.task.questweft_mekanism.matrix_output": "Induction Matrix discharge (J/t)",
   "ftbquests.task.questweft_mekanism.matrix_cells": "Induction Matrix cells",
-  "ftbquests.task.questweft_mekanism.matrix_providers": "Induction Matrix providers"
+  "ftbquests.task.questweft_mekanism.matrix_providers": "Induction Matrix providers",
+  "ftbquests.task.questweft_mekanism.factory_processing": "Completed smelting, enriching or crushing factory operations",
+  "ftbquests.task.questweft_mekanism.qio_stock": "QIO items stored",
+  "ftbquests.task.questweft_mekanism.qio_capacity": "QIO item capacity",
+  "ftbquests.task.questweft_mekanism.matrix_capacity_fe": "Induction Matrix capacity (FE)",
+  "ftbquests.task.questweft_mekanism.boiler_rate": "Thermoelectric Boiler boiling (mB/t)",
+  "ftbquests.task.questweft_mekanism.evaporation_formed": "Thermal Evaporation Plant formed",
+  "ftbquests.task.questweft_mekanism.sps_energy": "SPS energy received (J/t)",
+  "ftbquests.task.questweft_mekanism.sps_antimatter": "SPS antimatter stored (mB)",
+  "ftbquests.task.questweft_mekanism.fusion_burning": "Fusion reactor burning",
+  "ftbquests.task.questweft_mekanism.fission_burning": "Fission reactor burning",
+  "ftbquests.task.questweft_mekanism.fission_boil": "Fission reactor boiling (mB/t)",
+  "ftbquests.task.questweft_mekanism.turbine_flow": "Industrial Turbine steam flow (mB/t)",
+  "ftbquests.task.questweft_mekanism.machine_processing": "Completed standalone smelting, enriching or crushing operations"
 }

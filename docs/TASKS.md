@@ -37,11 +37,17 @@ When a task includes several targets, two QIO drive arrays on the same frequency
 
 A formed multiblock contributes once through any number of its ports, casings or linked internal components. For example, measuring a matrix through both induction ports and a cell reports the whole matrix energy once. An energy block filter still applies to the bound block. Disassembly makes the structure unavailable, including any internal cell that loses its link. Standalone tanks and machines remain separate. Machine activity, upgrades, factory lanes and energy consumption stay local to each machine.
 
-## Factory completion count
+## Machine and factory completion counts
+
+Use `questweft_mekanism:machine_processing` for a standalone Energized Smelter, Crusher or Enrichment Chamber. For example, link an Energized Smelter, choose **Completed standalone smelting, enriching or crushing operations**, set input to `minecraft:raw_iron`, output to `minecraft:iron_ingot` and count to 64. Use `minecraft:iron_ore` as input on Minecraft 1.12.2 and 1.16.5. On 1.12.2 leave recipe blank because the upstream recipes have no registered IDs. Each task covers its own machine family, so upgrading to a factory changes which task receives credit.
 
 Use `questweft_mekanism:factory_processing` to count completed smelting, enriching or crushing operations at the bound factory. Set `count` to the desired number of operations. The optional `input` and `output` fields take item registry IDs. The `recipe` field takes the exact Mekanism recipe holder ID. Vanilla smelting recipes adapted by Mekanism use a synthetic path, such as `minecraft:/mekanism_generated/iron_ingot_from_smelting_raw_iron`. Leave the recipe field blank to accept any recipe satisfying the item filters.
 
 Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. Single machines, chemical processing and other factory types do not contribute to this task.
+
+## Rate and batch settings
+
+The core editor can combine a processing count with a rolling window. For a throughput challenge set count to 20, batches to 1 and window to 1200 ticks. This requires 20 verified operations within the latest minute at 20 TPS. For a cumulative challenge set count to 20, batches to 5 and window to zero. This requires 100 operations. A single operation can yield several items, so these examples count operations independently of yield.
 
 ## Authoring limits
 

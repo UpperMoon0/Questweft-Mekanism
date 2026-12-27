@@ -21,5 +21,6 @@
   "ftbquests.task.questweft_mekanism.fusion_burning": "Fusion reactor burning",
   "ftbquests.task.questweft_mekanism.fission_burning": "Fission reactor burning",
   "ftbquests.task.questweft_mekanism.fission_boil": "Fission reactor boiling (mB/t)",
-  "ftbquests.task.questweft_mekanism.turbine_flow": "Industrial Turbine steam flow (mB/t)"
+  "ftbquests.task.questweft_mekanism.turbine_flow": "Industrial Turbine steam flow (mB/t)",
+  "ftbquests.task.questweft_mekanism.machine_processing": "Completed standalone smelting, enriching or crushing operations"
 }

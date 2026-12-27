@@ -1,0 +1,94 @@
+package dev.nstut.questweft.mekanism.launch;
+
+import net.minecraft.launchwrapper.IClassTransformer;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
+
+/** Only after FML remapping. Do not load machine or mod classes during transformation. */
+public final class RecipeTransformer implements IClassTransformer {
+    private static final String RECIPE = "mekanism/common/recipe/machines/BasicMachineRecipe";
+    private static final String SLOTS = "Lnet/minecraft/util/NonNullList;II";
+    static final String HOOK = "dev/nstut/questweft/mekanism/RecipeCommit";
+
+    @Override public byte[] transform(String name, String mapped, byte[] bytes) {
+        boolean factory = "mekanism.common.tile.TileEntityFactory".equals(mapped);
+        if (bytes == null || (!factory && !"mekanism.common.tile.prefab.TileEntityElectricMachine".equals(mapped))) {
+            return bytes;
+        }
+        String expected = factory ? "(II)V" : "(L" + RECIPE + ";)V";
+        ClassNode type = new ClassNode();
+        new ClassReader(bytes).accept(type, 0);
+        int changes = 0;
+        for (MethodNode method : type.methods) {
+            if (!"operate".equals(method.name) || !expected.equals(method.desc)) continue;
+            for (AbstractInsnNode insn : method.instructions.toArray()) {
+                if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL) continue;
+                MethodInsnNode call = (MethodInsnNode)insn;
+                if (!RECIPE.equals(call.owner) || !"operate".equals(call.name)
+                        || !("(" + SLOTS + ")V").equals(call.desc)) continue;
+                method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
+                method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "run",
+                        "(L" + RECIPE + ";" + SLOTS + "Lnet/minecraft/tileentity/TileEntity;)V", false));
+                changes++;
+            }
+        }
+        // A changed upstream dispatch should leave processing unavailable and gameplay intact.
+        if (changes != 1) return bytes;
+        if (factory) addLaneReading(type);
+        ClassWriter result = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        type.accept(result);
+        return result.toByteArray();
+    }
+
+    // 9.8 does not expose per-lane activity. Both the advance and completion branches
+    // debit energy once per executing lane. An idle or blocked lane takes neither branch.
+    private static void addLaneReading(ClassNode type) {
+        final String field = "questweft$running";
+        final String contract = "dev/nstut/questweft/mekanism/LaneReading";
+        if (type.interfaces.contains(contract)) return;
+        for (MethodNode update : type.methods) {
+            if (!"onUpdate".equals(update.name) || !"()V".equals(update.desc)) continue;
+            java.util.List<FieldInsnNode> charges = new java.util.ArrayList<>();
+            for (AbstractInsnNode node : update.instructions.toArray()) {
+                if (node.getOpcode() != Opcodes.PUTFIELD) continue;
+                FieldInsnNode write = (FieldInsnNode)node;
+                if (type.name.equals(write.owner) && "electricityStored".equals(write.name)
+                        && "D".equals(write.desc) && node.getPrevious().getOpcode() == Opcodes.DSUB) charges.add(write);
+            }
+            if (charges.size() != 2) return;
+            type.interfaces.add(contract);
+            type.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT, field, "I", null, null));
+            MethodNode getter = new MethodNode(Opcodes.ACC_PUBLIC, "questweft$activeLanes", "()I", null, null);
+            getter.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            getter.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, type.name, field, "I"));
+            getter.instructions.add(new InsnNode(Opcodes.IRETURN));
+            type.methods.add(getter);
+            InsnList reset = new InsnList();
+            reset.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            reset.add(new InsnNode(Opcodes.ICONST_0));
+            reset.add(new FieldInsnNode(Opcodes.PUTFIELD, type.name, field, "I"));
+            update.instructions.insert(reset);
+            for (FieldInsnNode charge : charges) {
+                InsnList increment = new InsnList();
+                increment.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                increment.add(new InsnNode(Opcodes.DUP));
+                increment.add(new FieldInsnNode(Opcodes.GETFIELD, type.name, field, "I"));
+                increment.add(new InsnNode(Opcodes.ICONST_1));
+                increment.add(new InsnNode(Opcodes.IADD));
+                increment.add(new FieldInsnNode(Opcodes.PUTFIELD, type.name, field, "I"));
+                update.instructions.insert(charge, increment);
+            }
+            return;
+        }
+    }
+}

@@ -1,6 +1,10 @@
 package dev.nstut.questweft.mekanism;
 
 final class Quantities {
+    static boolean committed(int consumed, int required, int inserted, int expected) {
+        return required > 0 && expected > 0 && consumed == required && inserted == expected;
+    }
+
     static long whole(double joules) {
         return Double.isFinite(joules) && joules >= 0 && joules < 0x1p63 ? (long)joules : -1;
     }

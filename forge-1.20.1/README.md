@@ -4,7 +4,9 @@ This development target uses Java 17, Forge 47.4.21, Mekanism 10.4.16.80, MixinE
 
 The optional Generators module uses the same version. Gas, infusion, pigment and slurry registries are separate in this release. Use an unambiguous chemical ID. The energy tasks display whole joules from FloatingLong and use Mekanism’s configured conversion for matrix FE capacity. Fractional joules are truncated.
 
-Use the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) to select team links, dimension, area, radius or claims. Read the [task reference](../README.md) for units and supported operations.
+Use the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) to select team links, dimension, area, radius or claims. Read the [task reference](../docs/TASKS.md) for units and supported operations.
+
+Use `machine_processing` for standalone smelting, crushing and enriching. Use `factory_processing` for their factory counterparts. Both support optional input, output and recipe IDs.
 
 Build and publish the Forge core to Maven Local once. Then run the following from this directory.
 

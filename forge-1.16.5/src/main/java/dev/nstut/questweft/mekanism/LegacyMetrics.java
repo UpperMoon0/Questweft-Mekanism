@@ -20,7 +20,19 @@ import mekanism.common.lib.multiblock.IMultiblock;
 import mekanism.common.lib.multiblock.MultiblockData;
 import mekanism.common.tile.multiblock.TileEntityInductionCell;
 import net.minecraft.util.ResourceLocation;
-import java.lang.reflect.Field;
+import dev.nstut.questweft.api.Processing;
+import dev.nstut.questweft.mekanism.mixin.FactoryAccess;
+import mekanism.common.config.MekanismConfig;
+import mekanism.common.content.boiler.BoilerMultiblockData;
+import mekanism.common.content.evaporation.EvaporationMultiblockData;
+import mekanism.common.content.qio.IQIOFrequencyHolder;
+import mekanism.common.content.qio.QIOFrequency;
+import mekanism.common.content.sps.SPSMultiblockData;
+import mekanism.common.lib.frequency.FrequencyType;
+import mekanism.common.lib.inventory.HashedItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraftforge.fml.ModList;
 import java.util.List;
 import java.util.function.ToLongFunction;
 
@@ -41,6 +53,20 @@ public final class LegacyMetrics {
     }
 
     private static void register() {
+        Processing.register(FactoryOperation.TASK, "minecraft:item/iron_ingot");
+        Processing.register(FactoryOperation.MACHINE_TASK, "minecraft:item/iron_ingot");
+        Metrics.register(ID + ":qio_stock", "minecraft:item/ender_pearl", LegacyMetrics::qioStock, LegacyMetrics::frequency);
+        Metrics.register(ID + ":qio_capacity", "minecraft:item/ender_pearl", (tile, filter) -> {
+            QIOFrequency qio = frequency(tile);
+            return qio == null || !filter.isEmpty() ? -1 : qio.getTotalItemCountCapacity();
+        }, LegacyMetrics::frequency);
+        matrix("matrix_capacity_fe", data -> MekanismConfig.general.blacklistForge.get() ? -1
+                : data.getStorageCap().multiply(MekanismConfig.general.TO_FORGE.get()).longValue());
+        structure("boiler_rate", "minecraft:item/water_bucket", BoilerMultiblockData.class, boiler -> boiler.lastBoilRate);
+        structure("evaporation_formed", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> 1);
+        structure("sps_energy", "minecraft:item/redstone", SPSMultiblockData.class, sps -> sps.lastReceivedEnergy.longValue());
+        structure("sps_antimatter", "minecraft:item/nether_star", SPSMultiblockData.class, sps -> sps.outputTank.getStored());
+        if (ModList.get().isLoaded("mekanismgenerators")) GeneratorMetrics.registerAll();
         machine("factory_lanes", LegacyMetrics::factoryLanes);
         Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle", LegacyMetrics::chemical, LegacyMetrics::storage);
         Metrics.register(ID + ":energy_stored", "minecraft:item/redstone", LegacyMetrics::energy, LegacyMetrics::storage);
@@ -72,30 +98,34 @@ public final class LegacyMetrics {
                 tile instanceof TileEntityMekanism && matches(tile, filter) ? probe.applyAsLong((TileEntityMekanism)tile) : -1);
     }
 
-    // The 10.1 factory exposes progress publicly, but only activeStates records actual running lanes.
-    private static final class LaneAccess {
-        static final Field STATES = resolve();
+    static <T extends MultiblockData> void structure(String name, String icon, Class<T> type, ToLongFunction<T> read) {
+        Metrics.register(ID + ":" + name, icon, (tile, filter) -> {
+            Object source = storage(tile);
+            return filter.isEmpty() && type.isInstance(source) ? read.applyAsLong(type.cast(source)) : -1;
+        }, LegacyMetrics::storage);
+    }
 
-        static Field resolve() {
-            try {
-                Field field = TileEntityFactory.class.getDeclaredField("activeStates");
-                if (field.getType() != boolean[].class) return null;
-                field.setAccessible(true);
-                return field;
-            } catch (ReflectiveOperationException | SecurityException ignored) {
-                return null;
-            }
-        }
+    private static QIOFrequency frequency(TileEntity tile) {
+        if (!(tile instanceof IQIOFrequencyHolder)) return null;
+        QIOFrequency qio = ((IQIOFrequencyHolder)tile).getQIOFrequency();
+        if (qio == null || !qio.isValid() || (!qio.isPublic() && qio.getOwner() == null)) return null;
+        // In 10.1 removal does not flip isValid. Require the current manager entry.
+        return FrequencyType.QIO.getFrequencyManager(qio).getFrequency(qio.getKey()) == qio ? qio : null;
+    }
+
+    private static long qioStock(TileEntity tile, String filter) {
+        QIOFrequency qio = frequency(tile);
+        if (qio == null) return -1;
+        if (filter.isEmpty()) return qio.getTotalItemCount();
+        ResourceLocation id = ResourceLocation.tryParse(filter);
+        if (id == null) return -1;
+        Item item = Registry.ITEM.get(id);
+        return item == Items.AIR ? -1 : qio.getStored(HashedItem.raw(item.getDefaultInstance()));
     }
 
     private static long factoryLanes(TileEntityMekanism tile) {
-        if (!(tile instanceof TileEntityFactory) || LaneAccess.STATES == null) return -1;
-        try {
-            boolean[] active = (boolean[]) LaneAccess.STATES.get(tile);
-            return active == null ? -1 : Measurements.activeLanes(active);
-        } catch (IllegalAccessException ignored) {
-            return -1;
-        }
+        return tile instanceof TileEntityFactory
+                ? Measurements.activeLanes(((FactoryAccess)tile).questweft$activeStates()) : -1;
     }
 
     private static Object storage(TileEntity tile) {

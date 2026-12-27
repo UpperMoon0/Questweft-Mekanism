@@ -2,6 +2,11 @@
 
 ## 0.0.1 — Unreleased
 
+- Added standalone processing alongside factory processing for the four supported Mekanism releases.
+- Added Forge 1.16.5 QIO, boiler, evaporation, SPS, optional Generators and matrix FE measurements.
+- Added Forge 1.12.2 active lane, boiler, evaporation and matrix capacity readings. Kept the previous installed lane task separate.
+- Added a standalone smelting GameTest and checks for upstream method compatibility.
+
 - Added NeoForge 1.21.1 snapshots for machine activity, parallel processing, installed upgrades, energy, chemical tanks, QIO and industrial multiblocks.
 - Added completion counting for smelting, enriching and crushing factories with optional recipe, input and output filters.
 - Prevented duplicate shared readings through multiple QIO endpoints or ports on one formed multiblock.

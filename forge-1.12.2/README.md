@@ -10,6 +10,11 @@ All IDs use the `questweft_mekanism` namespace. Filters are optional namespaced 
 
 | Task | Server reading |
 | --- | --- |
+| machine_processing | Completed standalone smelting, crushing or enrichment operations |
+| factory_processing | Completed smelting, crushing or enrichment factory operations |
+| factory_active_lanes | Lanes that executed a processing step in the last factory update |
+| boiler_rate | Last Thermoelectric Boiler water boil rate in mB/t, shared across casings |
+| evaporation_formed | 1 for a formed thermal evaporation controller |
 | machine_active | Machine's active flag, 0 or 1 |
 | factory_lanes | Number of installed processing lanes |
 | factory_partial | Lanes with positive progress, including stalled work |
@@ -21,11 +26,13 @@ All IDs use the `questweft_mekanism` namespace. Filters are optional namespaced 
 | evaporation_output | Formed controller's output tank stock in mB |
 | energy_joules | Local strict energy storage, whole J, excluding matrix blocks |
 | matrix_formed | 1 for a formed matrix. Unformed casings are unavailable |
-| matrix_storage, matrix_energy | Capacity and stored energy including queued changes, whole J |
+| matrix_capacity (alias matrix_storage), matrix_energy | Capacity and stored energy including queued changes, whole J |
 | matrix_input, matrix_output | Gross input and output on the matrix's last completed tick, whole J/t |
 | matrix_cells, matrix_providers | Installed cells and providers |
 
-Shared matrix readings count once per live structure even with multiple linked ports. A changed structure identity restarts a sustained task. Positive fractional joules round down. Invalid or unrepresentable values are unavailable. Circulation can satisfy gross flow goals. Flow, gas stock, activity and partial work cannot establish manufacture, completed recipes or sustained parallel work. Reactor, QIO, and recipe-completion tasks are absent here.
+Shared matrix readings count once per live structure even with multiple linked ports. A changed structure identity restarts a sustained task. Positive fractional joules round down. Invalid or unrepresentable values are unavailable. Circulation can satisfy gross flow goals. Flow, gas stock, activity and partial work cannot establish manufacture, completed recipes or sustained parallel work. For a production objective choose **Completed standalone smelting, enriching or crushing operations**, bind an Energized Smelter and set input to `minecraft:iron_ore`, output to `minecraft:iron_ingot` and count to 64. Leave recipe blank. Mekanism 9.8 lacks registered recipe IDs. Factory and standalone tasks verify consumption and insertion separately. Additional processing types, reactors and QIO are outside this adapter.
+
+The Forge loading plugin checks the pinned item dispatch sites before wrapping them. Each original recipe runs once. The plugin counts running lanes from energy debit branches on both work and completion ticks. The temporary lane count resets each factory update. A different transformer replacing these sites can prevent readings. A changed binary requires revalidation.
 
 ## Developer notes
 
