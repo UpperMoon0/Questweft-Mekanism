@@ -4,11 +4,32 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class QuantitiesTest {
+    @Test public void usesConfiguredForgeRatioBeyondIntegerRange() {
+        assertEquals(1_000_000_000L, Quantities.forgeCapacity(2_500_000_000D, 0.4, false));
+        assertEquals(4_000_000_000L, Quantities.forgeCapacity(8_000_000_001D, 0.5, false));
+        assertEquals(-1, Quantities.forgeCapacity(250, 0.4, true));
+        assertEquals(-1, Quantities.forgeCapacity(250, Double.NaN, false));
+        assertEquals(-1, Quantities.forgeCapacity(Double.MAX_VALUE, 2, false));
+    }
+
     private org.objectweb.asm.ClassReader bytecode(String name) throws java.io.IOException {
         try (java.io.InputStream input = getClass().getResourceAsStream("/" + name + ".class")) {
             assertNotNull(input);
             return new org.objectweb.asm.ClassReader(input);
         }
+    }
+
+    @Test public void legacyGeneratorSignalsMatchPinnedRelease() throws Exception {
+        org.objectweb.asm.tree.ClassNode reactor = new org.objectweb.asm.tree.ClassNode();
+        bytecode("mekanism/generators/common/FusionReactor").accept(reactor, 0);
+        for (String name : new String[]{"isFormed", "isBurning"}) {
+            assertTrue(reactor.methods.stream().anyMatch(m -> m.name.equals(name) && m.desc.equals("()Z")));
+        }
+        org.objectweb.asm.tree.ClassNode turbine = new org.objectweb.asm.tree.ClassNode();
+        bytecode("mekanism/generators/common/content/turbine/SynchronizedTurbineData").accept(turbine, 0);
+        assertTrue(turbine.fields.stream().anyMatch(f -> f.name.equals("clientFlow") && f.desc.equals("I")));
+        assertEquals("mekanism/generators/common/tile/turbine/TileEntityTurbineCasing",
+                bytecode("mekanism/generators/common/tile/turbine/TileEntityTurbineValve").getSuperName());
     }
 
     @Test public void sharedBuffersAreNeverLocalStock() throws Exception {

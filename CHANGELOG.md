@@ -2,6 +2,10 @@
 
 ## 0.0.1 — Unreleased
 
+- Added matrix equipment, transfer limit, charge, FE capacity and evaporation measurements across all four targets.
+- Added three QIO measurements on Mekanism 10 and optional fusion and turbine tasks on Mekanism 9.
+- Added a [per-version task matrix](docs/COMPATIBILITY.md).
+
 - Prevented duplicate energy and chemical readings through shared Quantum Entangloporter frequencies and legacy transport networks.
 
 - Added standalone processing alongside factory processing for the four supported Mekanism releases.

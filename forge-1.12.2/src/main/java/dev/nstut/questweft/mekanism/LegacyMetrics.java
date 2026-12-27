@@ -7,6 +7,7 @@ import java.util.function.ToLongFunction;
 import mekanism.api.energy.IStrictEnergyStorage;
 import mekanism.api.gas.*;
 import mekanism.common.Upgrade;
+import mekanism.common.config.MekanismConfig;
 import mekanism.common.base.IActiveState;
 import mekanism.common.base.IUpgradeTile;
 import mekanism.common.content.matrix.SynchronizedMatrixData;
@@ -25,9 +26,12 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public final class LegacyMetrics {
     static final String ID = "questweft_mekanism";
     private static final String POWER = "minecraft:items/redstone_dust";
+    private static boolean generators;
 
     @SubscribeEvent
     public static void register(RegistryEvent.Register<TaskType> event) {
+        generators = net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators");
+        if (generators) GeneratorMetrics.register(event);
         Processing.register(event, RecipeCommit.FACTORY, "minecraft:items/iron_ingot");
         Processing.register(event, RecipeCommit.MACHINE, "minecraft:items/iron_ingot");
         local(event, "machine_active", t -> t instanceof TileEntityMachine ? bit(((IActiveState)t).getActive()) : -1);
@@ -62,6 +66,9 @@ public final class LegacyMetrics {
         matrix(event, "matrix_energy", data -> Quantities.whole(data.getEnergyPostQueue()));
         matrix(event, "matrix_input", data -> Quantities.whole(data.getLastInput()));
         matrix(event, "matrix_output", data -> Quantities.whole(data.getLastOutput()));
+        matrix(event, "matrix_transfer", data -> Quantities.whole(data.getTransferCap()));
+        matrix(event, "matrix_capacity_fe", data -> Quantities.forgeCapacity(data.getStorageCap(),
+                MekanismConfig.current().general.TO_FORGE.val(), MekanismConfig.current().general.blacklistForge.val()));
         matrix(event, "matrix_cells", SynchronizedMatrixData::getCellCount);
         matrix(event, "matrix_providers", SynchronizedMatrixData::getProviderCount);
     }
@@ -102,7 +109,8 @@ public final class LegacyMetrics {
     // 9.8 exposes network buffers from transmitters and frequency storage from
     // entangloporters. Neither represents a local machine stock.
     static boolean localStock(Class<?> type) {
-        return !TileEntityTransmitter.class.isAssignableFrom(type)
+        return !(generators && GeneratorMetrics.shared(type))
+                && !TileEntityTransmitter.class.isAssignableFrom(type)
                 && !TileEntityQuantumEntangloporter.class.isAssignableFrom(type);
     }
 

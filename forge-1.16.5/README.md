@@ -12,6 +12,9 @@ All names below use the `questweft_mekanism` namespace. Supply an optional exact
 | --- | --- |
 | machine_processing, factory_processing | Completed smelting, crushing or enriching operations in standalone machines and factories respectively. Optional recipe, input and output registry IDs |
 | qio_stock, qio_capacity | Stored item count or capacity across a live QIO frequency, shared across endpoints. Stock accepts an optional default-stack item ID |
+| matrix_energy, matrix_transfer | Stored charge in J and transfer rating in J/t |
+| evaporation_height, evaporation_output | Formed plant height in blocks and output stock in mB |
+| qio_types, qio_type_capacity, qio_drives | Distinct stored types, maximum type count and installed drives per frequency |
 | matrix_capacity_fe | Cell capacity in whole FE using the configured conversion when enabled |
 | boiler_rate, evaporation_formed | Boiler output in mB/t and thermal plant formation flag |
 | sps_energy, sps_antimatter | Received energy in whole J/t and stored antimatter in mB |

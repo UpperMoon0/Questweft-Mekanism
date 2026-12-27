@@ -1,6 +1,6 @@
 # Questweft Mekanism for Forge 1.12.2
 
-This experimental adapter uses Java 8, Forge 14.23.5.2864, Mekanism 1.12.2-9.8.3.390, Questweft 0.0.1, FTB Quests 1202.9.0.15, FTBLib 5.4.7.2 and Item Filters 1.0.4.2. Install these on client and server. The Generators add-on is unnecessary. Legacy tasks and units differ from modern targets.
+This experimental adapter uses Java 8, Forge 14.23.5.2864, Mekanism 1.12.2-9.8.3.390, Questweft 0.0.1, FTB Quests 1202.9.0.15, FTBLib 5.4.7.2 and Item Filters 1.0.4.2. Install these on client and server. Install optional Mekanism Generators 9.8.3.390 for the turbine and fusion reactor tasks. Legacy tasks and units differ from modern targets.
 
 ## Authoring
 
@@ -25,14 +25,18 @@ All IDs use the `questweft_mekanism` namespace. Filters are optional namespaced 
 | evaporation_height | Formed thermal evaporation plant height in blocks, via controller |
 | evaporation_output | Formed controller's output tank stock in mB |
 | energy_joules | Local strict energy storage, whole J, excluding matrix blocks |
+| matrix_capacity_fe | Whole FE of capacity from the configured J to FE multiplier. Unavailable when Forge Energy is disabled |
+| matrix_transfer | Maximum transfer rating in whole J/t |
+| fusion_burning | Formed fusion reactor burning, 1 or 0. Requires Generators. Leave filter blank |
+| turbine_flow | Formed Industrial Turbine steam processed in whole mB/t. Requires Generators. Leave filter blank |
 | matrix_formed | 1 for a formed matrix. Unformed casings are unavailable |
 | matrix_capacity (alias matrix_storage), matrix_energy | Capacity and stored energy including queued changes, whole J |
 | matrix_input, matrix_output | Gross input and output on the matrix's last completed tick, whole J/t |
 | matrix_cells, matrix_providers | Installed cells and providers |
 
-For `energy_joules` and `gas_stored`, links to Quantum Entangloporters, Universal Cables and Pressurized Tubes are unavailable. These blocks expose a remote buffer through multiple endpoints. Choose a machine, energy cube or gas tank instead. Matrix casings and cells use the dedicated matrix task.
+For `energy_joules` and `gas_stored`, links to Quantum Entangloporters, Universal Cables and Pressurized Tubes are unavailable. These blocks expose a remote buffer through multiple endpoints. Choose a machine, energy cube or gas tank instead. Local stock also excludes shared reactor and turbine endpoints. Use a matrix casing or port for dedicated matrix tasks.
 
-Shared matrix readings count once per live structure even with multiple linked ports. A changed structure identity restarts a sustained task. Positive fractional joules round down. Invalid or unrepresentable values are unavailable. Circulation can satisfy gross flow goals. Flow, gas stock, activity and partial work cannot establish manufacture, completed recipes or sustained parallel work. For a production objective choose **Completed standalone smelting, enriching or crushing operations**, bind an Energized Smelter and set input to `minecraft:iron_ore`, output to `minecraft:iron_ingot` and count to 64. Leave recipe blank. Mekanism 9.8 lacks registered recipe IDs. Factory and standalone tasks verify consumption and insertion separately. Additional processing types, reactors and QIO are outside this adapter.
+Shared matrix readings count once per live structure even with multiple linked ports. A changed structure identity restarts a sustained task. Positive fractional joules round down. Invalid or unrepresentable values are unavailable. Circulation can satisfy gross flow goals. Flow, gas stock, activity and partial work cannot establish manufacture, completed recipes or sustained parallel work. For a production objective choose **Completed standalone smelting, enriching or crushing operations**, bind an Energized Smelter and set input to `minecraft:iron_ore`, output to `minecraft:iron_ingot` and count to 64. Leave recipe blank. Mekanism 9.8 lacks registered recipe IDs. Factory and standalone tasks verify consumption and insertion separately. QIO, SPS and fission are absent from Mekanism 9.8. See the [task matrix](../docs/COMPATIBILITY.md).
 
 The Forge loading plugin checks the pinned item dispatch sites before wrapping them. Each original recipe runs once. The plugin counts running lanes from energy debit branches on both work and completion ticks. The temporary lane count resets each factory update. A different transformer replacing these sites can prevent readings. A changed binary requires revalidation.
 

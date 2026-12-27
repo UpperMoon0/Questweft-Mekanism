@@ -26,7 +26,10 @@ repositories {
     }
     maven {
         url = 'https://api.modrinth.com/maven'
-        content { includeVersion 'maven.modrinth', 'Ce6I4WUE', 'KIzASRO5' }
+        content {
+            includeVersion 'maven.modrinth', 'Ce6I4WUE', 'KIzASRO5'
+            includeVersion 'maven.modrinth', 'OFVYKsAk', 'b84Y8s7p'
+        }
     }
     maven {
         url = 'https://www.cursemaven.com'
@@ -39,6 +42,8 @@ dependencies {
     curseFiles.each { mod, id -> implementation fg.deobf("curse.maven:${mod}:${id}") }
     implementation fg.deobf("dev.nstut.questweft:questweft-forge-1.12.2:${propertiesFile.core_version}")
     implementation fg.deobf('maven.modrinth:Ce6I4WUE:KIzASRO5')
+    compileOnly fg.deobf('maven.modrinth:OFVYKsAk:b84Y8s7p')
+    testRuntimeOnly fg.deobf('maven.modrinth:OFVYKsAk:b84Y8s7p')
     testImplementation 'junit:junit:4.13.2'
 }
 processResources {

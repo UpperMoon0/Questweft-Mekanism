@@ -106,7 +106,7 @@ public final class MekanismGameTest {
         try {
             first.setFrequency(FrequencyType.QIO, shared, owner);
             second.setFrequency(FrequencyType.QIO, shared, owner);
-            for (String metric : new String[]{"qio_stock", "qio_capacity"}) {
+            for (String metric : new String[]{"qio_stock", "qio_capacity", "qio_types", "qio_drives", "qio_type_capacity"}) {
                 Object key = identity(metric, first);
                 test.assertTrue(key != null && key == identity(metric, second), "Shared QIO frequency counted twice");
             }
@@ -123,14 +123,16 @@ public final class MekanismGameTest {
         test.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 140)
+    @GameTest(template = "matrix", timeoutTicks = 140)
     public static void inductionMatrixScope(GameTestHelper test) {
         BlockPos a = new BlockPos(0, 1, 1);
-        BlockPos b = new BlockPos(2, 1, 1);
+        BlockPos b = new BlockPos(3, 1, 1);
+        BlockPos provider = new BlockPos(2, 1, 1);
         BlockPos cell = new BlockPos(1, 1, 1);
         BlockPos frame = new BlockPos(1, 2, 1);
-        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(2, 2, 2))) {
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(3, 2, 2))) {
             var block = pos.equals(cell) ? MekanismBlocks.BASIC_INDUCTION_CELL.defaultState()
+                    : pos.equals(provider) ? MekanismBlocks.BASIC_INDUCTION_PROVIDER.defaultState()
                     : pos.equals(a) || pos.equals(b) ? MekanismBlocks.INDUCTION_PORT.defaultState()
                     : MekanismBlocks.INDUCTION_CASING.defaultState();
             test.setBlock(pos.immutable(), block);
@@ -140,7 +142,10 @@ public final class MekanismGameTest {
         test.runAfterDelay(40, () -> {
             var matrix = first.getMultiblock();
             test.assertTrue(matrix.isFormed() && matrix.getStorageCap() > 0, "Matrix did not form");
-            for (String metric : new String[]{"matrix_capacity", "matrix_formed", "matrix_input", "matrix_output",
+            test.assertTrue(matrix.getCellCount() == 1 && matrix.getProviderCount() == 1, "Incorrect installed hardware");
+            test.assertTrue(matrix.getTransferCap() > 0 && matrix.getEnergy() == 0, "Incorrect provider limit or initial charge");
+            for (String metric : new String[]{"matrix_cells", "matrix_providers", "matrix_transfer", "matrix_energy",
+                    "matrix_capacity", "matrix_formed", "matrix_input", "matrix_output",
                     "matrix_capacity_fe", "energy_stored"}) {
                 test.assertTrue(identity(metric, first) == matrix && identity(metric, second) == matrix,
                         "Duplicate matrix measurement for " + metric);
@@ -151,7 +156,9 @@ public final class MekanismGameTest {
             test.setBlock(frame, Blocks.AIR);
         });
         test.runAfterDelay(80, () -> {
-            test.assertTrue(identity("matrix_capacity", first) == null, "Dismantled matrix still counted");
+            for (String metric : new String[]{"matrix_capacity", "matrix_cells", "matrix_providers", "matrix_transfer", "matrix_energy"}) {
+                test.assertTrue(identity(metric, first) == null, "Dismantled matrix still counted for " + metric);
+            }
             test.assertTrue(QuestweftMekanism.energyStored(second, "") == -1, "Stale matrix energy");
             test.succeed();
         });

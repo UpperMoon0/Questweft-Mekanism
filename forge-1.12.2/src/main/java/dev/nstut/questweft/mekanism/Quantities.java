@@ -9,6 +9,11 @@ final class Quantities {
         return Double.isFinite(joules) && joules >= 0 && joules < 0x1p63 ? (long)joules : -1;
     }
 
+    // Use the configured FE multiplier without truncating large matrices to the int transfer API.
+    static long forgeCapacity(double joules, double ratio, boolean disabled) {
+        return disabled || ratio <= 0 ? -1 : whole(joules * ratio);
+    }
+
     static int partial(int[] progress) {
         int count = 0;
         for (int ticks : progress) if (ticks > 0) count++;

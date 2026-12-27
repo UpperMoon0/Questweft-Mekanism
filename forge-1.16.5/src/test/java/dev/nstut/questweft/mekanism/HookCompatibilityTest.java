@@ -11,6 +11,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Check the actual binary used by this build without bootstrapping game registries. */
 class HookCompatibilityTest {
+    @Test void matrixAndFrequencyReadingsMatchServerApi() throws IOException {
+        ClassNode matrix = inspect("mekanism/common/content/matrix/MatrixMultiblockData");
+        for (String method : new String[]{"getCellCount", "getProviderCount"}) {
+            assertTrue(matrix.methods.stream().anyMatch(m -> m.name.equals(method) && m.desc.equals("()I")), method);
+        }
+        ClassNode qio = inspect("mekanism/common/content/qio/QIOFrequency");
+        assertTrue(qio.methods.stream().anyMatch(m -> m.name.equals("getTotalItemTypes") && m.desc.equals("(Z)I")));
+        assertTrue(qio.methods.stream().anyMatch(m -> m.name.equals("getTotalItemTypeCapacity") && m.desc.equals("()I")));
+        assertTrue(qio.methods.stream().anyMatch(m -> m.name.equals("getAllDrives") && m.desc.equals("()Ljava/util/Collection;")));
+    }
+
     private static ClassNode inspect(String name) throws IOException {
         try (InputStream stream = HookCompatibilityTest.class.getResourceAsStream("/" + name + ".class")) {
             assertNotNull(stream, name);

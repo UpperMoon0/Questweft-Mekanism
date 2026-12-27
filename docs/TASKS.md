@@ -1,5 +1,7 @@
 # Task reference
 
+These IDs target 1.21.1. Check the [task matrix](COMPATIBILITY.md) for other releases.
+
 Task IDs start with `questweft_mekanism:`. Set a nonnegative threshold and choose minimum, maximum or exact comparison in FTB Quests. Duration is measured in consecutive server ticks. Zero requests a single qualifying reading. At 20 TPS, 12,000 ticks is ten minutes.
 
 An unavailable reading never satisfies a comparison, even a maximum of zero. Missing targets, missing tank or power interfaces, invalid filters and unformed structures are unavailable. Leave the filter blank unless a row specifies a filter. Use block registry IDs, for example `mekanism:basic_smelting_factory`, for block filters.
@@ -15,12 +17,21 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | energy_stored | Internal energy in joules, including matrix storage | Optional block |
 | qio_stock | Item count on the currently linked valid QIO frequency | Optional item ID with default components |
 | qio_capacity | Maximum item count on that frequency | |
+| qio_types | Number of distinct item types currently stored on the frequency | |
+| qio_type_capacity | Maximum item types supported by the frequency | |
+| qio_drives | Number of drives installed on the frequency | |
+| matrix_cells | Installed induction cells | |
+| matrix_providers | Installed induction providers | |
+| matrix_transfer | Rated maximum transfer in J/t | |
+| matrix_energy | Current matrix charge in J | |
 | matrix_formed | 1 for a formed Induction Matrix | |
 | matrix_capacity | Cell storage capacity in J | |
 | matrix_capacity_fe | Cell capacity converted to whole FE by Mekanism when enabled | |
 | matrix_input | Input in J during the last matrix tick | |
 | matrix_output | Output in J during the last matrix tick | |
 | boiler_rate | Thermoelectric Boiler water boiled in mB/t | |
+| evaporation_height | Formed plant height in blocks | |
+| evaporation_output | Current contents of the output tank in mB | |
 | evaporation_formed | 1 for a formed Thermal Evaporation Plant | |
 | sps_energy | Energy received by the Supercritical Phase Shifter in J/t | |
 | sps_antimatter | Antimatter held in the SPS output tank in mB | |
@@ -28,6 +39,10 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | fission_burning | Fission burn rate positive, 1 or 0, requires Generators | |
 | fission_boil | Fission coolant boiled in mB/t, requires Generators | |
 | turbine_flow | Industrial Turbine steam processed in whole mB/t, requires Generators | |
+
+## Equipment and performance
+
+To require two installed providers and actual charging, create two tasks on the same linked matrix. Set **Induction Matrix providers** to a minimum of 2. Set **Induction Matrix charging (J/t)** to a positive minimum and a suitable duration. The transfer limit indicates what the structure can handle. The charging task reads actual gross input, including any recirculation.
 
 ## Shared readings
 

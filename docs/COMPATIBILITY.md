@@ -1,0 +1,38 @@
+# Task compatibility
+
+The table covers the Questweft Mekanism 0.0.1 development builds. Use the same versions on client and server. Each ID follows the namespace `questweft_mekanism:`. **G** requires the matching optional Mekanism Generators release on both sides. A dash means the task is unavailable. A listed task is implemented. For test coverage see [validation](DEVELOPMENT.md).
+
+| Minecraft | Loader | Mekanism and optional Generators | Tasks with Generators |
+|---|---|---|---:|
+| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 27 |
+| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 33 |
+| [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 33 |
+| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 33 |
+
+There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 or 26.2 in the [reviewed catalogs](UPSTREAM.md). Development branches use a different recipe transaction lifecycle.
+
+| Task IDs | 1.12.2 | 1.16.5 | 1.20.1 | 1.21.1 |
+|---|---|---|---|---|
+| `machine_processing`, `factory_processing` | Yes | Yes | Yes | Yes |
+| `machine_active`, `miner_active`, `upgrades`, `factory_usage` | Yes | Yes | Yes | Yes |
+| `factory_lanes` | Installed | Active | Active | Active |
+| `factory_active_lanes`, `factory_partial` | Yes | — | — | — |
+| `energy_joules`, `gas_stored` | Yes | — | — | — |
+| `energy_stored`, `chemical_stock` | — | Yes | Yes | Yes |
+| `matrix_formed`, `matrix_cells`, `matrix_providers` | Yes | Yes | Yes | Yes |
+| `matrix_capacity`, `matrix_capacity_fe`, `matrix_energy` | Yes | Yes | Yes | Yes |
+| `matrix_transfer`, `matrix_input`, `matrix_output` | Yes | Yes | Yes | Yes |
+| `matrix_storage` | Alias | — | — | — |
+| `boiler_rate`, `evaporation_formed`, `evaporation_height`, `evaporation_output` | Yes | Yes | Yes | Yes |
+| `qio_stock`, `qio_capacity`, `qio_types`, `qio_type_capacity`, `qio_drives` | — | Yes | Yes | Yes |
+| `sps_energy`, `sps_antimatter` | — | Yes | Yes | Yes |
+| `fusion_burning`, `turbine_flow` | G | G | G | G |
+| `fission_burning`, `fission_boil` | — | G | G | G |
+
+## Moving a quest between versions
+
+- For parallel work use `factory_active_lanes` on 1.12.2 and `factory_lanes` on later versions. The original 1.12.2 lane ID retains its installed-slot meaning for saved quests.
+- On 1.12.2 use input and output item IDs and leave the recipe field blank. Mekanism 9.8 has no registry IDs for these recipes. Only smelting, enriching and crushing emit verified operation events on these builds.
+- For gas storage use a gas name on 1.12.2. Use a chemical registry ID on the other releases. On 1.16.5 and 1.20.1 overlapping names across distinct chemical registries are unavailable. On 1.21.1 the chemical registry is unified.
+- Matrix capacity in FE uses the server's own conversion. A disabled conversion makes the task unavailable. The old `matrix_storage` ID means capacity in joules. Use `matrix_energy` for stored charge.
+- Mekanism 9.8 predates QIO, SPS and fission. The existing fusion and turbine probes require Generators. Use a reactor block for fusion and a casing or valve for turbine flow. Multiple endpoints on one formed structure contribute once.

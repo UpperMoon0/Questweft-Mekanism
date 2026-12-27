@@ -67,10 +67,10 @@ public final class QuestweftMekanism {
                     QuestweftMekanism::energyStored, QuestweftMekanism::stockIdentity);
             Metrics.register(ID + ":qio_stock", STORAGE,
                     QuestweftMekanism::qioStock, QuestweftMekanism::frequency);
-            Metrics.register(ID + ":qio_capacity", STORAGE, (tile, filter) -> {
-                QIOFrequency qio = frequency(tile);
-                return qio == null || !filter.isEmpty() ? -1 : qio.getTotalItemCountCapacity();
-            }, QuestweftMekanism::frequency);
+            qio("qio_capacity", QIOFrequency::getTotalItemCountCapacity);
+            qio("qio_types", frequency -> frequency.getTotalItemTypes(false));
+            qio("qio_drives", frequency -> frequency.getAllDrives().size());
+            qio("qio_type_capacity", QIOFrequency::getTotalItemTypeCapacity);
 
             structure("matrix_formed", POWER, MatrixMultiblockData.class, matrix -> 1);
             structure("matrix_capacity", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getStorageCap);
@@ -78,6 +78,12 @@ public final class QuestweftMekanism {
                 var conversion = IEnergyConversionHelper.INSTANCE.feConversion();
                 return conversion.isEnabled() ? conversion.convertTo(matrix.getStorageCap()) : -1;
             });
+            structure("matrix_cells", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getCellCount);
+            structure("matrix_providers", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getProviderCount);
+            structure("matrix_transfer", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getTransferCap);
+            structure("matrix_energy", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getEnergy);
+            structure("evaporation_height", "minecraft:item/bucket", EvaporationMultiblockData.class, EvaporationMultiblockData::height);
+            structure("evaporation_output", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> plant.outputTank.getFluidAmount());
             structure("matrix_input", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getLastInput);
             structure("matrix_output", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getLastOutput);
             structure("boiler_rate", "minecraft:item/water_bucket", BoilerMultiblockData.class, boiler -> boiler.lastBoilRate);
@@ -169,6 +175,13 @@ public final class QuestweftMekanism {
         }
         if (!(storage instanceof TileEntityMekanism machine)) return -1;
         return Measurements.total(machine.getEnergyContainers(null), IEnergyContainer::getEnergy);
+    }
+
+    private static void qio(String name, ToLongFunction<QIOFrequency> read) {
+        Metrics.register(ID + ":" + name, "minecraft:item/ender_pearl", (tile, filter) -> {
+            QIOFrequency current = frequency(tile);
+            return current == null || !filter.isEmpty() ? -1 : read.applyAsLong(current);
+        }, QuestweftMekanism::frequency);
     }
 
     private static QIOFrequency frequency(BlockEntity tile) {

@@ -58,10 +58,10 @@ public final class LegacyMetrics {
         Processing.register(FactoryOperation.TASK, "minecraft:item/iron_ingot");
         Processing.register(FactoryOperation.MACHINE_TASK, "minecraft:item/iron_ingot");
         Metrics.register(ID + ":qio_stock", "minecraft:item/ender_pearl", LegacyMetrics::qioStock, LegacyMetrics::frequency);
-        Metrics.register(ID + ":qio_capacity", "minecraft:item/ender_pearl", (tile, filter) -> {
-            QIOFrequency qio = frequency(tile);
-            return qio == null || !filter.isEmpty() ? -1 : qio.getTotalItemCountCapacity();
-        }, LegacyMetrics::frequency);
+        qio("qio_capacity", QIOFrequency::getTotalItemCountCapacity);
+        qio("qio_types", frequency -> frequency.getTotalItemTypes(false));
+        qio("qio_drives", frequency -> frequency.getAllDrives().size());
+        qio("qio_type_capacity", QIOFrequency::getTotalItemTypeCapacity);
         matrix("matrix_capacity_fe", data -> MekanismConfig.general.blacklistForge.get() ? -1
                 : data.getStorageCap().multiply(MekanismConfig.general.TO_FORGE.get()).longValue());
         structure("boiler_rate", "minecraft:item/water_bucket", BoilerMultiblockData.class, boiler -> boiler.lastBoilRate);
@@ -74,6 +74,10 @@ public final class LegacyMetrics {
         Metrics.register(ID + ":energy_stored", "minecraft:item/redstone", LegacyMetrics::energy, LegacyMetrics::stockIdentity);
         matrix("matrix_formed", data -> 1);
         matrix("matrix_capacity", data -> data.getStorageCap().longValue());
+        matrix("matrix_transfer", matrix -> matrix.getTransferCap().longValue());
+        matrix("matrix_energy", matrix -> matrix.getEnergy().longValue());
+        structure("evaporation_height", "minecraft:item/bucket", EvaporationMultiblockData.class, EvaporationMultiblockData::height);
+        structure("evaporation_output", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> plant.outputTank.getFluidAmount());
         matrix("matrix_input", data -> data.getLastInput().longValue());
         matrix("matrix_output", data -> data.getLastOutput().longValue());
         matrix("matrix_cells", MatrixMultiblockData::getCellCount);
@@ -105,6 +109,13 @@ public final class LegacyMetrics {
             Object source = storage(tile);
             return filter.isEmpty() && type.isInstance(source) ? read.applyAsLong(type.cast(source)) : -1;
         }, LegacyMetrics::storage);
+    }
+
+    private static void qio(String name, ToLongFunction<QIOFrequency> read) {
+        Metrics.register(ID + ":" + name, "minecraft:item/ender_pearl", (tile, filter) -> {
+            QIOFrequency current = frequency(tile);
+            return current == null || !filter.isEmpty() ? -1 : read.applyAsLong(current);
+        }, LegacyMetrics::frequency);
     }
 
     private static QIOFrequency frequency(TileEntity tile) {

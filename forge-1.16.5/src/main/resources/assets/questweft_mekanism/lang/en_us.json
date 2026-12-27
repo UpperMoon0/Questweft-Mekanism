@@ -24,5 +24,12 @@
   "ftbquests.task.questweft_mekanism.fission_burning": "Fission reactor burning",
   "ftbquests.task.questweft_mekanism.fission_boil": "Fission reactor boiling (mB/t)",
   "ftbquests.task.questweft_mekanism.turbine_flow": "Industrial Turbine steam flow (mB/t)",
-  "ftbquests.task.questweft_mekanism.machine_processing": "Completed standalone smelting, enriching or crushing operations"
+  "ftbquests.task.questweft_mekanism.machine_processing": "Completed standalone smelting, enriching or crushing operations",
+  "ftbquests.task.questweft_mekanism.matrix_transfer": "Induction Matrix transfer limit (J/t)",
+  "ftbquests.task.questweft_mekanism.matrix_energy": "Induction Matrix stored energy (J)",
+  "ftbquests.task.questweft_mekanism.evaporation_height": "Thermal Evaporation Plant height",
+  "ftbquests.task.questweft_mekanism.evaporation_output": "Evaporation output stock (mB)",
+  "ftbquests.task.questweft_mekanism.qio_drives": "QIO drives installed",
+  "ftbquests.task.questweft_mekanism.qio_types": "QIO distinct stored item types",
+  "ftbquests.task.questweft_mekanism.qio_type_capacity": "QIO item type capacity"
 }
