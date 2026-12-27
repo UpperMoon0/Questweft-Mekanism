@@ -8,7 +8,7 @@ Use Java 21 with the Gradle wrapper. The build resolves the core from the NsTut 
 ./gradlew :neoforge-1.21.1:runGameTestServer -Pacceptance -PwithGenerators
 ```
 
-The chemical tank fixture checks stock, filtering and stale readings. The factory fixture checks FTB task registration, powers a basic smelting factory with two independent inputs, checks active lanes and energy use, then interrupts power. It restores power and checks that two distinct completed operations reach the core and produce two iron ingots. Run both variants to validate optional class loading. Jar generation is disabled under the acceptance flag. Repeat the normal build without acceptance flags before packaging.
+The Gradle task checks the current server log for both passing tests because a loader crash can return a zero exit code. Keep the core artifact immutable for the duration of each launch. The chemical tank fixture checks stock, filtering and stale readings. The factory fixture checks FTB task registration, powers a basic smelting factory with two independent inputs, checks active lanes and energy use, then interrupts power. It restores power and checks that two distinct completed operations reach the core and produce two iron ingots. Run both variants to validate optional class loading. Jar generation is disabled under the acceptance flag. Repeat the normal build without acceptance flags before packaging.
 
 The default artifact is `dev.nstut.questweft:questweft_mekanism-neoforge-1.21.1:0.0.1`. Keep mod_version and core_version independent. Test the distributed jar with the matching core and FTB dependencies on a dedicated server and client before promoting it.
 
@@ -24,6 +24,6 @@ For each example in examples/tasks.snbt, copy one task into a separate quest usi
 
 The NeoForge 21.1.240 build on Java 21 used the local Maven publication of Questweft 0.0.1, Mekanism 10.7.20.86 and the FTB versions listed in the README. Seven JUnit tests passed, including three ASM checks against the actual Mekanism jar for the accessor fields, recipe constructor call and input/output invocation order.
 
-Two NeoForge GameTests passed without Generators. The chemical tank test replaced hydrogen with oxygen and checked exact readings and invalid filters. The smelting test ran two independent raw iron inputs, stopped the machine mid-process and restored power. The factory made two ingots and emitted two distinct events at the Questweft processing API. It also checked that optional fusion tasks were absent.
+Both NeoForge GameTests passed in separate runs with and without Mekanism Generators 10.7.20.86. The chemical tank test replaced hydrogen with oxygen and checked exact readings and invalid filters. The smelting test ran two independent raw iron inputs, stopped the machine mid-process and restored power. The factory made two ingots and emitted two distinct events at the Questweft processing API. It also confirmed that the fusion task registered only when Generators was loaded.
 
 This test suite does not cover player-facing quest credit, multiplayer synchronization, formed reactor operation or the graphical editor. Keep those as pack acceptance gates.
