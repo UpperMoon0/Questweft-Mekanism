@@ -1,0 +1,35 @@
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://modmaven.dev/' } }
+        filter { includeGroup 'mekanism' }
+    }
+}
+dependencies {
+    implementation('mekanism:Mekanism:1.21.1-10.7.20.86') { transitive = false }
+    compileOnly('mekanism:Mekanism:1.21.1-10.7.20.86:generators') { transitive = false }
+    if (providers.gradleProperty('withGenerators').isPresent()) {
+        runtimeOnly('mekanism:Mekanism:1.21.1-10.7.20.86:generators') { transitive = false }
+    }
+}
+
+// Include acceptance fixtures in development runs only. Never ship the test or its structure.
+if (providers.gradleProperty('acceptance').isPresent()) {
+    sourceSets.main.java.srcDir 'src/acceptance/java'
+    sourceSets.main.resources.srcDir 'src/acceptance/resources'
+    neoForge.runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'questweft_mekanism'
+        }
+    }
+    // Observe the core entry point in a test run, without adding test hooks to production code.
+    tasks.named('processResources') {
+        filesMatching('questweft_mekanism.mixins.json') {
+            filter { line -> line.replace('"FactoryProcessing"', '"FactoryProcessing", "AcceptanceProcessing"') }
+        }
+    }
+    tasks.withType(Jar).configureEach {
+        enabled = false
+    }
+}

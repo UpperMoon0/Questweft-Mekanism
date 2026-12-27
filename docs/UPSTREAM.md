@@ -1,0 +1,34 @@
+# Mekanism integration source review
+
+These are upstream candidates only. FTB dependencies, game startup and machine acceptance remain separate checks.
+
+| Minecraft | Loader | Mekanism | Modrinth release | Optional Generators release |
+|---|---|---|---|---|
+| 1.12.2 | Forge | 9.8.3.390 | KIzASRO5 | b84Y8s7p |
+| 1.16.5 | Forge | 10.1.2.457 | DlhxRTKL | mUCrqgw0 |
+| 1.20.1 | Forge | 10.4.16.80 | uxe1WQp4 | Th4Czz4N |
+| 1.21.1 | NeoForge | 10.7.20.86 | FySlQ9qE | iOQs2QhH |
+| 26.1.2 | NeoForge | development only | — | — |
+| 26.2 | NeoForge | development only | — | — |
+
+Checked [Mekanism](https://api.modrinth.com/v2/project/Ce6I4WUE/version), [Generators](https://api.modrinth.com/v2/project/OFVYKsAk/version), [ModMaven](https://modmaven.dev/mekanism/Mekanism/maven-metadata.xml) and [upstream refs](https://github.com/mekanism/Mekanism). No matching stable build for 26.1.2 or 26.2 in those catalogs. Modrinth NeoForge searches yielded add-ons only. 26.4.1 is a different target. Branches 26.1 (4718860a0c98598cf1b34e9f631b24eaa7c7ff47) and 26.2 (ac2e47a6bb0a7d6228cafc28987b1f7603998283) declare the requested game versions in gradle.properties. Both introduce transaction commit in src/api/java/mekanism/api/recipes/cache/CachedRecipe.java around line 285. Observing finishProcessing before commit would award rolled-back operations.
+
+For 1.16.5 through 1.21.1, ModMaven serves the main jar and generators classifier for `mekanism:Mekanism:<minecraft>-<version>`. Inspected corresponding sources jars including API and generators classes. SHA-256 in ascending game version order
+
+```
+2a47af2cb7957fce959e459d50dfcebe11116b5afda221863e11c5b2ce3ebf9e
+6e86d0f84a15fb0b2e95c9b5bdd8a464b3ea2140cc907ef177ca9b20b1b282a7
+a5b058ec1cd3cf2a6d1461e1f483b6bbb673918c20c004e6aac73fbdf8581dca
+```
+
+For 1.12.2 use Modrinth Maven `maven.modrinth:Ce6I4WUE:KIzASRO5` or the [release jar](https://cdn.modrinth.com/data/Ce6I4WUE/versions/9.8.3/Mekanism-1.12.2-9.8.3.390.jar) whose SHA-512 matched Modrinth. ModMaven sources returned 404. Reviewed [9.8.3 version bump](https://github.com/mekanism/Mekanism/tree/81ef5fb990829c39e54b31e0463f4c15b1b57c1d/src/main/java/mekanism) on the official 1.12 branch. Factory class timestamp 2019-12-01 07:55 follows that commit by two minutes. The release binary was also checked with javap and invokes operate(II)V at bytecode offset 474. No exact 390 tag found, so full binary hook validation is outstanding. Current branch head includes later miner and factory changes.
+
+## Measurement boundaries
+
+Paths below are relative to mekanism/ in each source jar, or src/main/java/mekanism/ on 1.12.
+
+* **Completion** — 1.12 common/tile/TileEntityFactory.java:281–296 runs operate per process, clears progress and consumes energy. Its NBT progress is resumable. Verify the successful recipe dispatch in operate at 655 onward. A progress reset alone can also happen when inputs disappear. In v10 common/tile/factory/TileEntityFactory creates a recipe monitor per process. api/recipes/cache/CachedRecipe.java:222,321,347 respectively calls finishProcessing(operations) then onFinish. The callback runs once per batch. In 1.16 ItemStackToItemStackCachedRecipe and later OneInputCachedRecipe, invalid cached inputs can skip the actual output. Capture recipe identity, machine and lane, confirm output handler execution and distinguish operations from produced amounts. Deduplicate lane events by execution sequence, including multiple completions within a tick. Never award both the outer callback and the inner output. Energy is spent on intermediate ticks as well.
+* **Chemicals** — 1.12 api/gas/GasStack.amount is int. v10 api/chemical/ChemicalStack.getAmount is long. Keep gas, infusion, pigment and slurry namespaces distinct before 1.21.1, where chemicals are unified. common/content/sps/SPSMultiblockData.java:155,156,189 inserts whole antimatter units only after enough input. Count executed insertion less remainder, excluding simulations. lastProcessed describes input. Never infer nuclear processing from waste entering a tank. Use a verified processing recipe and its actual input and output.
+* **Energy** — common/tile/prefab/TileEntityElectricBlock.getEnergy is double on 1.12. v10 api/energy/IEnergyContainer uses FloatingLong through 1.20.1 and long in 1.21.1. Preserve native joules, fractions and overflow checks. Use RFIntegration on 1.12, common/config/GeneralConfig.TO_FORGE on 1.16 and api/energy/IEnergyConversionHelper.INSTANCE.feConversion() thereafter. Ratios are configurable. In common/content/matrix/SynchronizedMatrixData (legacy), getEnergyPostQueue accounts for queued transfers. MatrixMultiblockData in v10 exposes getStorageCap, getEnergy, getLastInput and getLastOutput separately. Cable movement via common/content/network/EnergyNetwork is transfer only. Re-resolve after adoptTransmittersAndAcceptorsFrom. Never count cached contents once per cable.
+* **Infrastructure** — check common/lib/multiblock/MultiblockData.isFormed and non-null inventoryID on v10, deduplicate all ports, and invalidate on disassembly. common/content/boiler/BoilerMultiblockData.lastBoilRate measures boiling. common/content/evaporation/EvaporationMultiblockData.lastGain assumes unit output and cannot certify exact production. Under generators/common/content, fission/FissionReactorMultiblockData.lastBurnRate tracks fuel burned, fusion/FusionReactorMultiblockData.isBurning tracks activity and turbine/TurbineMultiblockData inserts generated energy internally at lines 127,140,154. lastSteamInput measures intake. Isolate all these classes behind Generators presence. Legacy generators/common/FusionReactor.isBurning exists but legacy lacks fission, SPS and QIO.
+* **Access and lifecycle** — use common/tile/component/TileComponentSecurity.getOwnerUUID on supported secured tiles, with server access checks and explicit authorized binding where ownership is absent. Recheck on replacement, ownership changes and reload. TileComponentUpgrade.getUpgrades returns installed count. In v10 common/content/qio/QIOFrequency.getTotalItemCount is aggregate stock. getStored takes HashedItem in 1.16, either HashedItem or ItemStack in 1.20 and ItemStack in 1.21.1. Deduplicate by frequency identity including security scope and invalidate on deactivation. Never trust client mirrors. common/tile/machine/TileEntityDigitalMiner.tryMineBlock may fail. Verify successful replacement/removal and drop handling. Legacy common/tile/TileEntityDigitalMiner.java:240 checks canInsert and setReplace before adding drops. Ejection is separate logistics.

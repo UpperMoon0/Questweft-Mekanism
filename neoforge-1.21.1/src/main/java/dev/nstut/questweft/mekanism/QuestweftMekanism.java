@@ -1,0 +1,168 @@
+package dev.nstut.questweft.mekanism;
+
+import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Processing;
+import java.util.List;
+import java.util.function.ToLongFunction;
+import mekanism.api.MekanismAPI;
+import mekanism.api.Upgrade;
+import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.IChemicalTank;
+import mekanism.api.energy.IEnergyContainer;
+import mekanism.api.energy.IEnergyConversionHelper;
+import mekanism.common.content.boiler.BoilerMultiblockData;
+import mekanism.common.content.evaporation.EvaporationMultiblockData;
+import mekanism.common.content.matrix.MatrixMultiblockData;
+import mekanism.common.content.qio.IQIOFrequencyHolder;
+import mekanism.common.content.qio.QIOFrequency;
+import mekanism.common.content.sps.SPSMultiblockData;
+import mekanism.common.lib.multiblock.IMultiblock;
+import mekanism.common.lib.multiblock.MultiblockData;
+import mekanism.common.tile.base.TileEntityMekanism;
+import mekanism.common.tile.factory.TileEntityFactory;
+import mekanism.common.tile.machine.TileEntityDigitalMiner;
+import dev.nstut.questweft.mekanism.mixin.FactoryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+
+@Mod(QuestweftMekanism.ID)
+public final class QuestweftMekanism {
+    static final String ID = "questweft_mekanism";
+    private static final String FACTORY = "minecraft:item/iron_ingot";
+    private static final String POWER = "minecraft:item/redstone";
+    private static final String STORAGE = "minecraft:item/ender_pearl";
+
+    public QuestweftMekanism(IEventBus bus) {
+        bus.addListener(this::setup);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> FactoryOperation.clearIndexes());
+    }
+
+    private void setup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            Processing.register(FactoryOperation.TASK, FACTORY);
+            register("machine_active", FACTORY, (tile, filter) ->
+                    tile instanceof TileEntityMekanism machine && machine.isActivatable() && matches(tile, filter)
+                            ? flag(machine.getActive()) : -1);
+            register("upgrades", "minecraft:item/diamond", QuestweftMekanism::upgrades);
+            register("factory_lanes", FACTORY, QuestweftMekanism::factoryLanes);
+            register("factory_usage", POWER, (tile, filter) ->
+                    tile instanceof TileEntityFactory<?> factory && matches(tile, filter) ? factory.getLastUsage() : -1);
+            register("miner_active", "minecraft:item/diamond_pickaxe", (tile, filter) ->
+                    tile instanceof TileEntityDigitalMiner miner && filter.isEmpty() ? flag(miner.getActive()) : -1);
+            register("chemical_stock", "minecraft:item/glass_bottle", QuestweftMekanism::chemicalStock);
+            register("energy_stored", POWER, QuestweftMekanism::energyStored);
+            register("qio_stock", STORAGE, QuestweftMekanism::qioStock);
+            register("qio_capacity", STORAGE, (tile, filter) -> {
+                QIOFrequency qio = frequency(tile);
+                return qio == null || !filter.isEmpty() ? -1 : qio.getTotalItemCountCapacity();
+            });
+
+            structure("matrix_formed", POWER, MatrixMultiblockData.class, matrix -> 1);
+            structure("matrix_capacity", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getStorageCap);
+            structure("matrix_capacity_fe", POWER, MatrixMultiblockData.class, matrix -> {
+                var conversion = IEnergyConversionHelper.INSTANCE.feConversion();
+                return conversion.isEnabled() ? conversion.convertTo(matrix.getStorageCap()) : -1;
+            });
+            structure("matrix_input", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getLastInput);
+            structure("matrix_output", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getLastOutput);
+            structure("boiler_rate", "minecraft:item/water_bucket", BoilerMultiblockData.class, boiler -> boiler.lastBoilRate);
+            structure("evaporation_formed", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> 1);
+            structure("sps_energy", POWER, SPSMultiblockData.class, sps -> sps.lastReceivedEnergy);
+            structure("sps_antimatter", "minecraft:item/nether_star", SPSMultiblockData.class, sps -> sps.outputTank.getStored());
+
+            if (ModList.get().isLoaded("mekanismgenerators")) GeneratorMetrics.registerAll();
+        });
+    }
+
+    static long flag(boolean value) {
+        return value ? 1 : 0;
+    }
+
+    private static boolean matches(BlockEntity tile, String filter) {
+        return filter.isEmpty() || BuiltInRegistries.BLOCK.getKey(tile.getBlockState().getBlock()).toString().equals(filter);
+    }
+
+    private static void register(String name, String icon, Metrics.Probe probe) {
+        Metrics.register(ID + ":" + name, icon, probe);
+    }
+
+    private static MultiblockData formed(BlockEntity tile) {
+        if (!(tile instanceof IMultiblock<?> part)) return null;
+        MultiblockData data = part.getMultiblock();
+        return data.isFormed() && data.inventoryID != null ? data : null;
+    }
+
+    static <T extends MultiblockData> void structure(String name, String icon, Class<T> type, ToLongFunction<T> measure) {
+        register(name, icon, (tile, filter) -> {
+            MultiblockData data = formed(tile);
+            return filter.isEmpty() && type.isInstance(data) ? measure.applyAsLong(type.cast(data)) : -1;
+        });
+    }
+
+    static long factoryLanes(BlockEntity tile, String filter) {
+        if (!(tile instanceof TileEntityFactory<?> factory) || !matches(tile, filter)) return -1;
+        return Measurements.activeLanes(((FactoryAccess) factory).questweft$activeStates());
+    }
+
+    private static long upgrades(BlockEntity tile, String filter) {
+        if (!(tile instanceof TileEntityMekanism machine) || !machine.supportsUpgrades()) return -1;
+        long total = 0;
+        for (Upgrade type : machine.getSupportedUpgrade()) {
+            if (type.getSerializedName().equals(filter)) return machine.getComponent().getUpgrades(type);
+            total += machine.getComponent().getUpgrades(type);
+        }
+        return filter.isEmpty() ? total : -1;
+    }
+
+    static long chemicalStock(BlockEntity tile, String filter) {
+        ResourceLocation id = ResourceLocation.tryParse(filter);
+        if (id == null || !MekanismAPI.CHEMICAL_REGISTRY.containsKey(id)) return -1;
+        Chemical chemical = MekanismAPI.CHEMICAL_REGISTRY.get(id);
+        if (id.equals(MekanismAPI.EMPTY_CHEMICAL_KEY.location())) return -1;
+        List<IChemicalTank> tanks;
+        if (tile instanceof IMultiblock<?>) {
+            MultiblockData data = formed(tile);
+            if (data == null) return -1;
+            tanks = data.getChemicalTanks(null);
+        } else if (tile instanceof TileEntityMekanism machine) {
+            tanks = machine.getChemicalTanks(null);
+        } else return -1;
+        return Measurements.total(tanks, tank -> tank.getStack().getChemical() == chemical ? tank.getStored() : 0);
+    }
+
+    static long energyStored(BlockEntity tile, String filter) {
+        if (!matches(tile, filter)) return -1;
+        if (tile instanceof IMultiblock<?>) {
+            MultiblockData data = formed(tile);
+            if (data instanceof MatrixMultiblockData matrix) return matrix.getEnergy();
+            return data == null ? -1 : Measurements.total(data.getEnergyContainers(null), IEnergyContainer::getEnergy);
+        }
+        if (!(tile instanceof TileEntityMekanism machine)) return -1;
+        return Measurements.total(machine.getEnergyContainers(null), IEnergyContainer::getEnergy);
+    }
+
+    private static QIOFrequency frequency(BlockEntity tile) {
+        if (!(tile instanceof IQIOFrequencyHolder holder)) return null;
+        QIOFrequency frequency = holder.getQIOFrequency();
+        return frequency != null && frequency.isValid() && !frequency.isRemoved() ? frequency : null;
+    }
+
+    private static long qioStock(BlockEntity tile, String filter) {
+        QIOFrequency qio = frequency(tile);
+        if (qio == null) return -1;
+        if (filter.isEmpty()) return qio.getTotalItemCount();
+        ResourceLocation id = ResourceLocation.tryParse(filter);
+        if (id == null) return -1;
+        Item item = BuiltInRegistries.ITEM.get(id);
+        return item == Items.AIR ? -1 : qio.getStored(item.getDefaultInstance());
+    }
+}

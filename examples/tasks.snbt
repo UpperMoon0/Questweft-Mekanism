@@ -1,0 +1,36 @@
+{
+    tasks: [
+        {
+            id: "456AA10100000004"
+            type: "questweft_mekanism:factory_processing"
+            count: 10000L
+            input: "minecraft:raw_iron"
+            output: "minecraft:iron_ingot"
+            recipe: ""
+        }
+        {
+            id: "456AA10100000001"
+            type: "questweft_mekanism:factory_lanes"
+            comparison: "MINIMUM"
+            threshold: 2L
+            filter: "mekanism:basic_smelting_factory"
+            duration: 100
+        }
+        {
+            id: "456AA10100000002"
+            type: "questweft_mekanism:matrix_capacity_fe"
+            comparison: "MINIMUM"
+            threshold: 1000000000L
+            filter: ""
+            duration: 0
+        }
+        {
+            id: "456AA10100000003"
+            type: "questweft_mekanism:fusion_burning"
+            comparison: "MINIMUM"
+            threshold: 1L
+            filter: ""
+            duration: 12000
+        }
+    ]
+}

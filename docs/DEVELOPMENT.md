@@ -1,0 +1,21 @@
+# Development
+
+Use Java 21 with the Gradle wrapper. The build resolves the core from the NsTut Maven repository by default. To use an already published local core binary, set `-PquestweftMaven=file://$HOME/.m2/repository`. The integration never compiles core sources.
+
+```sh
+./gradlew :neoforge-1.21.1:build
+./gradlew :neoforge-1.21.1:runGameTestServer -Pacceptance
+./gradlew :neoforge-1.21.1:runGameTestServer -Pacceptance -PwithGenerators
+```
+
+The chemical tank fixture checks stock, filtering and stale readings. The factory fixture checks FTB task registration, powers a basic smelting factory with two independent inputs, checks active lanes and energy use, then interrupts power. It restores power and checks that two distinct completed operations reach the core and produce two iron ingots. Run both variants to validate optional class loading. Jar generation is disabled under the acceptance flag. Repeat the normal build without acceptance flags before packaging.
+
+The default artifact is `dev.nstut.questweft:questweft_mekanism-neoforge-1.21.1:0.0.1`. Keep mod_version and core_version independent. Test the distributed jar with the matching core and FTB dependencies on a dedicated server and client before promoting it.
+
+## Extending the integration
+
+Register probes from the common setup queue. Resolve the current frequency and formed multiblock for each reading. Never retain block entities, inspect unloaded chunks or mutate machine inventories in a probe. Return -1 for an unavailable reading. All optional Generators class references belong in GeneratorMetrics.
+
+The mixin accessor reads TileEntityFactory.activeStates and processInfoSlots. A separate mixin wraps the construction of cached smelting, enriching and crushing recipes. The delegated input and output handlers verify consumption and insertion before recording a completion. The recipe index follows upstream immutable recipe lists, including synthetic smelting IDs, and clears on server stop. The pinned upstream resets an inactive lane each server update and computes its overall active flag after all lane updates. Preserve this behavior when updating the pin and rerun the powered and stalled factory checks. A nonzero progress bar alone can be stale.
+
+For each example in examples/tasks.snbt, copy one task into a separate quest using unique IDs. Bind the corresponding machine before evaluating that quest. Fusion requires Generators. Verify maximum and exact comparisons with both an invalid filter and an empty valid container. Confirm the former cannot satisfy the objective. Test the same target across unload, replacement and restart.

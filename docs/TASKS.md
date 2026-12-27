@@ -1,0 +1,43 @@
+# Task reference
+
+Task IDs start with `questweft_mekanism:`. Set a nonnegative threshold and choose minimum, maximum or exact comparison in FTB Quests. Duration is measured in consecutive server ticks. Zero requests a single qualifying reading. At 20 TPS, 12,000 ticks is ten minutes.
+
+An unavailable reading never satisfies a comparison, even a maximum of zero. Missing targets, missing tank or power interfaces, invalid filters and unformed structures are unavailable. Leave the filter blank unless a row specifies a filter. Use block registry IDs, for example `mekanism:basic_smelting_factory`, for block filters.
+
+| ID | Reading | Filter |
+|---|---|---|
+| machine_active | Server active flag, 1 or 0 | Optional block |
+| factory_lanes | Number of lanes actively processing in this factory tick | Optional block |
+| factory_usage | Energy spent processing across factory lanes in J/t | Optional block |
+| upgrades | Installed upgrade count | Optional speed, energy, filter, chemical, muffling, anchor or stone_generator |
+| miner_active | Digital Miner active flag, including the delay between attempts | |
+| chemical_stock | Sum of matching internal chemical tank contents in mB | Required chemical ID, e.g. `mekanism:hydrogen` |
+| energy_stored | Internal energy in joules, including matrix storage | Optional block |
+| qio_stock | Item count on the currently linked valid QIO frequency | Optional item ID with default components |
+| qio_capacity | Maximum item count on that frequency | |
+| matrix_formed | 1 for a formed Induction Matrix | |
+| matrix_capacity | Cell storage capacity in J | |
+| matrix_capacity_fe | Cell capacity converted to whole FE by Mekanism when enabled | |
+| matrix_input | Input in J during the last matrix tick | |
+| matrix_output | Output in J during the last matrix tick | |
+| boiler_rate | Thermoelectric Boiler water boiled in mB/t | |
+| evaporation_formed | 1 for a formed Thermal Evaporation Plant | |
+| sps_energy | Energy received by the Supercritical Phase Shifter in J/t | |
+| sps_antimatter | Antimatter held in the SPS output tank in mB | |
+| fusion_burning | Fusion burning flag, 1 or 0, requires Generators | |
+| fission_burning | Fission burn rate positive, 1 or 0, requires Generators | |
+| fission_boil | Fission coolant boiled in mB/t, requires Generators | |
+| turbine_flow | Industrial Turbine steam processed in whole mB/t, requires Generators | |
+
+## Factory completion count
+
+Use `questweft_mekanism:factory_processing` to count completed smelting, enriching or crushing operations at the bound factory. Set `count` to the desired number of operations. The optional `input` and `output` fields take item registry IDs. The `recipe` field takes the exact Mekanism recipe holder ID. Vanilla smelting recipes adapted by Mekanism use a synthetic path, such as `minecraft:/mekanism_generated/iron_ingot_from_smelting_raw_iron`. Leave the recipe field blank to accept any recipe satisfying the item filters.
+
+Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. Single machines, chemical processing and other factory types do not contribute to this task.
+
+## Authoring limits
+
+- Factory activity and miner activity show operation. Neither counts completed recipes or mined blocks.
+- QIO and tank objectives measure stock at the assigned target. A player can satisfy stock requirements by supplying existing resources. Matrix I/O can include recirculation. These measurements cannot establish provenance.
+- Binding authorizes a location and block type. A replacement of the same type or a change to a QIO frequency may change whose resources are visible. Use operator-controlled assignments and revoke them before ownership changes. Bind a QIO component only when its full frequency is in scope.
+- For a machine activity task, specify the exact block when identity matters. Different machine types use their active flag for different purposes.
