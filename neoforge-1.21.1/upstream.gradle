@@ -33,4 +33,17 @@ if (providers.gradleProperty('acceptance').isPresent()) {
     tasks.withType(Jar).configureEach {
         enabled = false
     }
+
+    // A loader failure may exit Java with code zero. Require this run's actual test results.
+    def latestLog = project.file('run/gametest/logs/latest.log')
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+        long startedAt
+        doFirst { startedAt = System.currentTimeMillis() }
+        doLast {
+            if (!latestLog.isFile() || latestLog.lastModified() < startedAt ||
+                    !latestLog.getText('UTF-8').contains('All 2 required tests passed')) {
+                throw new GradleException("Mekanism GameTests did not pass. Inspect ${latestLog}")
+            }
+        }
+    }
 }
