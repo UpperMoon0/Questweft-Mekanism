@@ -56,6 +56,7 @@ public final class LegacyMetrics {
 
     private static void register() {
         Processing.register(FactoryOperation.TASK, "minecraft:item/iron_ingot");
+        ChemicalEvents.register();
         Processing.register(FactoryOperation.MACHINE_TASK, "minecraft:item/iron_ingot");
         Metrics.register(ID + ":qio_stock", "minecraft:item/ender_pearl", LegacyMetrics::qioStock, LegacyMetrics::frequency);
         qio("qio_capacity", QIOFrequency::getTotalItemCountCapacity);

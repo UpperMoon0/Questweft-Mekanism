@@ -1,0 +1,31 @@
+{
+    tasks: [
+        {
+            id: "456AA10100000020"
+            type: "questweft_mekanism:chemical_production"
+            count: 100L
+            input: "minecraft:coal"
+            output: "mekanism:carbon"
+            recipe: ""
+            scope: "LINKED"
+        }
+        {
+            id: "456AA10100000021"
+            type: "questweft_mekanism:chemical_consumption"
+            count: 200L
+            input: ""
+            output: "mekanism:clean_iron"
+            recipe: ""
+            scope: "LINKED"
+        }
+        {
+            id: "456AA10100000022"
+            type: "questweft_mekanism:sps_antimatter_produced"
+            count: 1000L
+            input: ""
+            output: ""
+            recipe: ""
+            scope: "LINKED"
+        }
+    ]
+}

@@ -11,6 +11,23 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Check the actual binary used by this build without bootstrapping game registries. */
 class HookCompatibilityTest {
+    @Test void chemicalProcessingHasExactlyOneTransactionBoundary() throws IOException {
+        for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer"}) {
+            ClassNode tile = inspect("mekanism/common/tile/machine/TileEntity" + machine);
+            int transactions = 0;
+            for (org.objectweb.asm.tree.MethodNode method : tile.methods) {
+                if (!method.name.equals("onUpdateServer")) continue;
+                for (org.objectweb.asm.tree.AbstractInsnNode node : method.instructions.toArray()) {
+                    if (!(node instanceof MethodInsnNode)) continue;
+                    MethodInsnNode call = (MethodInsnNode)node;
+                    if (call.owner.equals("mekanism/common/recipe/lookup/monitor/RecipeCacheLookupMonitor")
+                            && call.name.equals("updateAndProcess") && call.desc.equals("()Z")) transactions++;
+                }
+            }
+            assertEquals(1, transactions, machine);
+        }
+    }
+
     @Test void spsTransactionMatchesPinnedImplementation() throws IOException {
         ClassNode sps = inspect("mekanism/common/content/sps/SPSMultiblockData");
         assertEquals(1, sps.methods.stream().filter(m -> m.name.equals("tick")).count());

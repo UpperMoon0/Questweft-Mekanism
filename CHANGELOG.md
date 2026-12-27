@@ -3,6 +3,8 @@
 ## 0.0.1 — Unreleased
 
 - SPS rates use the previous 20 completed ticks so sampling before or after the machine tick gives the same result.
+- Added cumulative oxidizer production and crystallizer consumption. Linked verified item yields to the core item production task on all four targets.
+- Added SPS-specific chemical orders and an endpoint identification task for Mekanism 10.
 - Added rolling SPS chemical throughput, fission burn rate, damage and fuel and waste stocks, plus fusion temperatures and D-T stock on every supported Generators version.
 - Added an example for crushing, enriching and smelting iron clumps.
 - Added matrix equipment, transfer limit, charge, FE capacity and evaporation measurements across all four targets.

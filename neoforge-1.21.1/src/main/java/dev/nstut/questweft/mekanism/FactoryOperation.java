@@ -91,7 +91,11 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
         if (id == null) return;
         String task = machine instanceof TileEntityElectricMachine ? MACHINE_TASK : TASK;
         // A speed upgrade can complete more than one operation per lane in the same tick.
-        for (int i = 0; i < count; i++) Processing.record(machine, task, new Object(), id, used, stack);
+        for (int i = 0; i < count; i++) {
+            Object token = new Object();
+            Processing.record(machine, task, token, id, used, stack);
+            dev.nstut.questweft.api.ResourceEvents.produced(machine, token, id, used, stack);
+        }
     }
 
     // Mekanism replaces its immutable recipe list on reload, including synthetic vanilla smelting recipes.

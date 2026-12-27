@@ -10,6 +10,7 @@ public class RecipeTransformerTest {
     @Test public void redirectsOnlyOneCommitOnEachRealTile() throws Exception {
         RecipeTransformer transformer = new RecipeTransformer();
         for (String target : new String[]{"mekanism.common.tile.TileEntityFactory",
+                "mekanism.common.tile.TileEntityChemicalOxidizer", "mekanism.common.tile.TileEntityChemicalCrystallizer",
                 "mekanism.common.tile.prefab.TileEntityElectricMachine"}) {
             byte[] original;
             try (InputStream stream = getClass().getResourceAsStream("/" + target.replace('.', '/') + ".class")) {
@@ -40,7 +41,10 @@ public class RecipeTransformerTest {
                     assertEquals("operate", method.name);
                     assertEquals("run", call.name);
                     assertEquals(org.objectweb.asm.Opcodes.INVOKESTATIC, call.getOpcode());
-                    assertEquals("(Lmekanism/common/recipe/machines/BasicMachineRecipe;Lnet/minecraft/util/NonNullList;IILnet/minecraft/tileentity/TileEntity;)V", call.desc);
+                    if (target.contains("Chemical")) {
+                        assertTrue(call.desc.contains("Lmekanism/api/gas/GasTank;"));
+                        assertTrue(call.desc.endsWith("Lnet/minecraft/tileentity/TileEntity;)V"));
+                    } else assertEquals("(Lmekanism/common/recipe/machines/BasicMachineRecipe;Lnet/minecraft/util/NonNullList;IILnet/minecraft/tileentity/TileEntity;)V", call.desc);
                 }
             }
             assertEquals(1, hooks);

@@ -28,6 +28,11 @@ public final class SpsWindow {
         outputs[index] += inserted;
     }
 
+    public long committed(long tick, boolean production) {
+        if (samples == 0 || tick != last) return 0;
+        return production ? outputs[index] : inputs[index];
+    }
+
     public long read(long now, boolean production) {
         // Both sides of the machine tick read [now - WIDTH, now). Exclude the open bucket.
         boolean open = last == now;

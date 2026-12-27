@@ -1,6 +1,12 @@
 package dev.nstut.questweft.mekanism;
 
 import dev.nstut.questweft.api.Processing;
+import dev.nstut.questweft.api.ResourceEvents;
+import dev.nstut.questweft.ProcessingTask;
+import mekanism.api.gas.GasTank;
+import mekanism.common.recipe.machines.CrystallizerRecipe;
+import mekanism.common.recipe.machines.OxidationRecipe;
+import net.minecraft.util.ResourceLocation;
 import mekanism.common.recipe.machines.BasicMachineRecipe;
 import mekanism.common.tile.TileEntityFactory;
 import net.minecraft.item.ItemStack;
@@ -26,6 +32,34 @@ public final class RecipeCommit {
                 || !ItemHandlerHelper.canItemStacksStack(produced, actual)) return;
         before.setCount(used);
         String task = machine instanceof TileEntityFactory ? FACTORY : MACHINE;
-        Processing.record(machine, task, new Object(), null, before, produced.copy());
+        Object operation = new Object();
+        Processing.record(machine, task, operation, null, before, produced.copy());
+        ResourceEvents.produced(machine, operation, null, before, produced.copy());
+    }
+
+    public static void run(OxidationRecipe recipe, NonNullList<ItemStack> slots, GasTank tank, TileEntity machine) {
+        ItemStack input = slots.get(0).copy();
+        int before = tank.getStored();
+        recipe.operate(slots, tank);
+        int made = tank.getStored() - before;
+        if (made <= 0 || input.getCount() <= slots.get(0).getCount() || tank.getGasType() == null) return;
+        ProcessingTask.quantity(machine, new ResourceLocation(LegacyMetrics.ID, "chemical_production"),
+                new Object(), null, input, ItemStack.EMPTY, tank.getGasType().getName(), made);
+    }
+
+    public static void run(CrystallizerRecipe recipe, GasTank tank, NonNullList<ItemStack> slots, TileEntity machine) {
+        String gas = tank.getGasType() == null ? null : tank.getGasType().getName();
+        int before = tank.getStored();
+        int output = slots.get(1).getCount();
+        recipe.operate(tank, slots);
+        int used = before - tank.getStored();
+        int made = slots.get(1).getCount() - output;
+        if (gas == null || used <= 0 || made <= 0) return;
+        ItemStack product = slots.get(1).copy();
+        product.setCount(made);
+        Object token = new Object();
+        ProcessingTask.quantity(machine, new ResourceLocation(LegacyMetrics.ID, "chemical_consumption"),
+                token, null, ItemStack.EMPTY, ItemStack.EMPTY, gas, used);
+        ResourceEvents.produced(machine, token, null, ItemStack.EMPTY, product);
     }
 }

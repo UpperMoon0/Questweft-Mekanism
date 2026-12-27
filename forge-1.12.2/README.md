@@ -10,6 +10,8 @@ All IDs use the `questweft_mekanism` namespace. Filters are optional namespaced 
 
 | Task | Server reading |
 | --- | --- |
+| chemical_production | Total Chemical Oxidizer output in mB. Set Output to a gas name, optionally restrict Input to an item ID |
+| chemical_consumption | Total Chemical Crystallizer gas consumed in mB. Set Output to the gas name, leave Input blank |
 | machine_processing | Completed standalone smelting, crushing or enrichment operations |
 | factory_processing | Completed smelting, crushing or enrichment factory operations |
 | factory_active_lanes | Lanes that executed a processing step in the last factory update |

@@ -64,6 +64,8 @@ public final class MekanismGameTest {
         test.setBlock(position, MekanismBlocks.SPS_CASING.defaultState());
         mekanism.common.tile.multiblock.TileEntitySPSCasing casing = test.getBlockEntity(position);
         var data = new mekanism.common.content.sps.SPSMultiblockData(casing);
+        spsSource = casing;
+        spsProduced = spsUsed = 0;
         data.setFormedForce(true);
         var rates = ((SpsWindow.Source)data).questweft$window();
         int amount = mekanism.common.config.MekanismConfig.general.spsInputPerAntimatter.get();
@@ -82,6 +84,9 @@ public final class MekanismGameTest {
             }
             test.assertTrue(data.outputTank.getStored() == 1, "Reaction failed");
             data.outputTank.setEmpty();
+            ChemicalEvents.publishAmounts(casing, rates, now);
+            ChemicalEvents.publishAmounts(casing, rates, now + 1);
+            test.assertTrue(spsProduced == 1 && spsUsed == amount, "Stale or missing cumulative SPS event");
             test.assertTrue(rates.read(now, true) == 0, "Open tick changed a completed interval");
         });
         test.runAfterDelay(22, () -> {
@@ -90,6 +95,7 @@ public final class MekanismGameTest {
             data.tick(test.getLevel());
             test.assertTrue(rates.read(now, false) == amount, "Polonium overcounted requested input");
             test.assertTrue(rates.read(now, true) == 1, "Ejecting antimatter lost the reaction");
+            spsSource = null;
             data.setFormedForce(false);
             test.succeed();
         });
@@ -102,6 +108,7 @@ public final class MekanismGameTest {
     @GameTest(template = "empty", timeoutTicks = 950)
     public static void ironChain(GameTestHelper test) {
         reactions.clear();
+        ironYield = 0;
         var iron = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("mekanism:clump_iron"));
         processStage(test, 0, new ItemStack(iron));
     }
@@ -133,9 +140,67 @@ public final class MekanismGameTest {
             test.assertTrue(reactions.size() == stage + 1 && reactions.get(stage).equals(expected),
                     "Wrong operation attribution " + reactions);
             if (stage == 2) {
+                test.assertTrue(ironYield == 3, "Universal output bridge mismatch");
                 chain = null;
                 test.succeed();
             } else processStage(test, stage + 1, next);
+        });
+    }
+
+    private static BlockEntity oxidizer, crystal, spsSource;
+    private static long spsProduced, spsUsed;
+    private static long produced, consumed, itemYield, ironYield;
+
+    public static void quantity(BlockEntity source, ResourceLocation id, ItemStack input, ItemStack output,
+                                String chemical, long amount) {
+        if (source == spsSource && id.toString().equals("questweft_mekanism:sps_antimatter_produced")
+                && "mekanism:antimatter".equals(chemical)) spsProduced += amount;
+        if (source == spsSource && id.toString().equals("questweft_mekanism:sps_polonium_consumed")
+                && "mekanism:polonium".equals(chemical)) spsUsed += amount;
+        if (source == oxidizer && id.toString().equals("questweft_mekanism:chemical_production")
+                && input.is(Items.COAL) && "mekanism:carbon".equals(chemical)) produced += amount;
+        if (source == crystal && id.toString().equals("questweft_mekanism:chemical_consumption")
+                && "mekanism:clean_iron".equals(chemical)) consumed += amount;
+        if (id.toString().equals("questweft:item_production")) {
+            if (source == crystal && key(output).equals("mekanism:crystal_iron")) itemYield += amount;
+            if (source == chain) ironYield += amount;
+        }
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 700)
+    public static void chemicalReactions(GameTestHelper test) {
+        produced = consumed = itemYield = 0;
+        BlockPos left = new BlockPos(0, 1, 1);
+        BlockPos right = new BlockPos(2, 1, 1);
+        test.setBlock(left, MekanismBlocks.CHEMICAL_OXIDIZER.defaultState());
+        test.setBlock(right, MekanismBlocks.CHEMICAL_CRYSTALLIZER.defaultState());
+        mekanism.common.tile.machine.TileEntityChemicalOxidizer ox = test.getBlockEntity(left);
+        mekanism.common.tile.machine.TileEntityChemicalCrystallizer cr = test.getBlockEntity(right);
+        oxidizer = ox;
+        crystal = cr;
+        ox.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow().setStack(new ItemStack(Items.COAL));
+        var clean = mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getHolder(ResourceLocation.parse("mekanism:clean_iron")).orElseThrow();
+        cr.inputTank.setStack(new mekanism.api.chemical.ChemicalStack(clean, 200));
+        var output = cr.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.OutputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow();
+        test.runAfterDelay(10, () -> {
+            test.assertTrue(produced == 0 && consumed == 0 && itemYield == 0, "Unpowered stock counted");
+            ox.getEnergyContainer().setEnergy(ox.getEnergyContainer().getMaxEnergy());
+            cr.getEnergyContainer().setEnergy(cr.getEnergyContainer().getMaxEnergy());
+        });
+        long delay = 35L + Math.max(ox.getTicksRequired(), cr.getTicksRequired());
+        test.runAfterDelay(delay, () -> {
+            test.assertTrue(ox.gasTank.getStored() == 10 && cr.inputTank.isEmpty() && output.getCount() == 1,
+                    "Chemical machines did not complete");
+            ox.gasTank.setEmpty();
+            output.setEmpty();
+        });
+        test.runAfterDelay(delay + 10, () -> {
+            test.assertTrue(produced == 10 && consumed == 200 && itemYield == 1,
+                    "Chemical or item credit mismatch " + produced + "/" + consumed + "/" + itemYield);
+            oxidizer = crystal = null;
+            test.succeed();
         });
     }
 

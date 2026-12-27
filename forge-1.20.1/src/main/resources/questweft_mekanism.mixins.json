@@ -3,5 +3,5 @@
   "minVersion": "0.8",
   "package": "dev.nstut.questweft.mekanism.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["FactoryAccess", "FactoryProcessing", "MachineProcessing", "SpsProcessing"]
+  "mixins": ["FactoryAccess", "FactoryProcessing", "MachineProcessing", "SpsProcessing", "SpsPublisher", "Oxidation", "Crystallization"]
 }

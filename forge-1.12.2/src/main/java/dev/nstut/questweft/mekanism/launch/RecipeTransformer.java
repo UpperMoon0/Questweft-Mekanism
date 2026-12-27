@@ -22,10 +22,17 @@ public final class RecipeTransformer implements IClassTransformer {
 
     @Override public byte[] transform(String name, String mapped, byte[] bytes) {
         boolean factory = "mekanism.common.tile.TileEntityFactory".equals(mapped);
-        if (bytes == null || (!factory && !"mekanism.common.tile.prefab.TileEntityElectricMachine".equals(mapped))) {
+        boolean oxidizer = "mekanism.common.tile.TileEntityChemicalOxidizer".equals(mapped);
+        boolean crystal = "mekanism.common.tile.TileEntityChemicalCrystallizer".equals(mapped);
+        if (bytes == null || (!factory && !oxidizer && !crystal && !"mekanism.common.tile.prefab.TileEntityElectricMachine".equals(mapped))) {
             return bytes;
         }
-        String expected = factory ? "(II)V" : "(L" + RECIPE + ";)V";
+        String recipe = oxidizer ? "mekanism/common/recipe/machines/OxidationRecipe"
+                : crystal ? "mekanism/common/recipe/machines/CrystallizerRecipe" : RECIPE;
+        String items = "Lnet/minecraft/util/NonNullList;";
+        String gas = "Lmekanism/api/gas/GasTank;";
+        String arguments = oxidizer ? items + gas : crystal ? gas + items : SLOTS;
+        String expected = factory ? "(II)V" : "(L" + recipe + ";)V";
         ClassNode type = new ClassNode();
         new ClassReader(bytes).accept(type, 0);
         int changes = 0;
@@ -34,11 +41,11 @@ public final class RecipeTransformer implements IClassTransformer {
             for (AbstractInsnNode insn : method.instructions.toArray()) {
                 if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL) continue;
                 MethodInsnNode call = (MethodInsnNode)insn;
-                if (!RECIPE.equals(call.owner) || !"operate".equals(call.name)
-                        || !("(" + SLOTS + ")V").equals(call.desc)) continue;
+                if (!recipe.equals(call.owner) || !"operate".equals(call.name)
+                        || !("(" + arguments + ")V").equals(call.desc)) continue;
                 method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
                 method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "run",
-                        "(L" + RECIPE + ";" + SLOTS + "Lnet/minecraft/tileentity/TileEntity;)V", false));
+                        "(L" + recipe + ";" + arguments + "Lnet/minecraft/tileentity/TileEntity;)V", false));
                 changes++;
             }
         }

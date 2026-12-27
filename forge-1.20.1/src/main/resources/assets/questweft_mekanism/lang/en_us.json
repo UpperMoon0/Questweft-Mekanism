@@ -40,5 +40,10 @@
   "ftbquests.task.questweft_mekanism.fission_damage": "Fission reactor damage (percent)",
   "ftbquests.task.questweft_mekanism.fission_burn_rate": "Fissile fuel burned (µB/t)",
   "ftbquests.task.questweft_mekanism.sps_production": "SPS antimatter produced (mB per 20 ticks)",
-  "ftbquests.task.questweft_mekanism.sps_consumption": "SPS polonium consumed (mB per 20 ticks)"
+  "ftbquests.task.questweft_mekanism.sps_consumption": "SPS polonium consumed (mB per 20 ticks)",
+  "ftbquests.task.questweft_mekanism.chemical_production": "Oxidizer chemical produced (mB)",
+  "ftbquests.task.questweft_mekanism.chemical_consumption": "Crystallizer chemical consumed (mB)",
+  "ftbquests.task.questweft_mekanism.sps_master": "SPS reaction source (bind here)",
+  "ftbquests.task.questweft_mekanism.sps_antimatter_produced": "SPS antimatter produced (total mB)",
+  "ftbquests.task.questweft_mekanism.sps_polonium_consumed": "SPS polonium consumed (total mB)"
 }

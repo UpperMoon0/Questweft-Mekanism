@@ -4,15 +4,17 @@ The table covers the Questweft Mekanism 0.0.1 development builds. Use the same v
 
 | Minecraft | Loader | Mekanism and optional Generators | Tasks with Generators |
 |---|---|---|---:|
-| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 30 |
-| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 42 |
-| [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 42 |
-| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 42 |
+| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 32 |
+| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 47 |
+| [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 47 |
+| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 47 |
 
 There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 or 26.2 in the [reviewed catalogs](UPSTREAM.md). Development branches use a different recipe transaction lifecycle.
 
 | Task IDs | 1.12.2 | 1.16.5 | 1.20.1 | 1.21.1 |
 |---|---|---|---|---|
+| `chemical_production`, `chemical_consumption` | Gas | Yes | Yes | Yes |
+| `sps_master`, `sps_antimatter_produced`, `sps_polonium_consumed` | — | Yes | Yes | Yes |
 | `machine_processing`, `factory_processing` | Yes | Yes | Yes | Yes |
 | `machine_active`, `miner_active`, `upgrades`, `factory_usage` | Yes | Yes | Yes | Yes |
 | `factory_lanes` | Installed | Active | Active | Active |
@@ -34,6 +36,7 @@ There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 or 26.2 in t
 
 ## Moving a quest between versions
 
+- For oxidizer and crystallizer totals, use the gas name on 1.12.2 or the chemical ID on later releases. See the [filter rules](TASKS.md#chemical-orders). The universal `questweft:item_production` task accepts verified output from standalone and factory item processing and crystallizers on all four targets.
 - For parallel work use `factory_active_lanes` on 1.12.2 and `factory_lanes` on later versions. The original 1.12.2 lane ID retains its installed-slot meaning for saved quests.
 - On 1.12.2 use input and output item IDs and leave the recipe field blank. Mekanism 9.8 has no registry IDs for these recipes. Only smelting, enriching and crushing emit verified operation events on these builds.
 - For gas storage use a gas name on 1.12.2. Use a chemical registry ID on the other releases. On 1.16.5 and 1.20.1 overlapping names across distinct chemical registries are unavailable. On 1.21.1 the chemical registry is unified.

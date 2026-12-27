@@ -33,6 +33,11 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | evaporation_height | Formed plant height in blocks | |
 | evaporation_output | Current contents of the output tank in mB | |
 | evaporation_formed | 1 for a formed Thermal Evaporation Plant | |
+| chemical_production | Total Chemical Oxidizer output in mB | Input item and output chemical ID |
+| chemical_consumption | Total Chemical Crystallizer input consumed in mB | Chemical ID in Output |
+| sps_master | 1 at the casing or port that ticks the formed SPS, 0 at its other casings and ports | |
+| sps_antimatter_produced | Total antimatter inserted by SPS reactions in mB | |
+| sps_polonium_consumed | Total polonium consumed by SPS reactions in mB | |
 | sps_energy | Energy received by the Supercritical Phase Shifter in J/t | |
 | sps_antimatter | Antimatter held in the SPS output tank in mB | |
 | sps_production | Antimatter inserted by SPS processing in the last 20 ticks, mB | |
@@ -46,6 +51,17 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | fission_burning | Fission burn rate positive, 1 or 0, requires Generators | |
 | fission_boil | Fission coolant boiled in mB/t, requires Generators | |
 | turbine_flow | Industrial Turbine steam processed in whole mB/t, requires Generators | |
+
+## Chemical orders
+
+Use **Count** for mB. A window of zero accumulates committed quantities. For rolling production choose a window in server ticks. Leave **Recipe** blank for chemical and SPS tasks. They verify actual tank and item changes around the processing method and do not supply a recipe ID.
+
+- For a Chemical Oxidizer, bind the machine, select **Oxidizer chemical produced**, set Input to `minecraft:coal`, Output to `mekanism:carbon` and Count to 100 on 1.21.1. Stock changes caused by draining a tank do not count.
+- For a Chemical Crystallizer, put the chemical **consumed** in the Output field and leave Input blank. For example, `mekanism:clean_iron` with Count 200 requires consumption of 200 mB of clean iron slurry. To count the crystals themselves, use the core **Item production** task with Output `mekanism:crystal_iron`. The crystallizer supplies no input item or recipe ID.
+- Leave both item fields empty for SPS tasks. Bind the master casing or port. Use **SPS reaction source** with a minimum of 1 on a single endpoint to identify it. Alternatively link all owned SPS casings and ports, then select LINKED. Only the master emits the cumulative events. Recheck the binding after rebuilding the SPS. For a bucket of freshly made antimatter set **SPS antimatter produced (total mB)** to Count 1000. Converting a pellet in an oxidizer cannot advance this task.
+- Forge 1.12.2 uses gas names. On 1.16.5 and 1.20.1 only, if multiple chemical registries contain the same ID, prefix the crystallizer filter with `gas/`, `slurry/`, `pigment/` or `infusion/` as applicable. Use the bare ID for unambiguous names. The oxidizer processes gases only on these two releases.
+
+The [example orders](../examples/chemical-orders.snbt) target 1.21.1. They each belong in a separate quest. These tasks count actual conversions. A pack with reversible recipes can permit repeated processing of the same materials. Restrict inputs or use the dedicated SPS tasks if that matters.
 
 ## Chemical throughput and reactor safety
 
@@ -78,6 +94,8 @@ Use `questweft_mekanism:machine_processing` for a standalone Energized Smelter, 
 Use `questweft_mekanism:factory_processing` to count completed smelting, enriching or crushing operations at the bound factory. Set `count` to the desired number of operations. The optional `input` and `output` fields take item registry IDs. The `recipe` field takes the exact Mekanism recipe holder ID. Vanilla smelting recipes adapted by Mekanism use a synthetic path, such as `minecraft:/mekanism_generated/iron_ingot_from_smelting_raw_iron`. Leave the recipe field blank to accept any recipe satisfying the item filters.
 
 Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. Single machines, chemical processing and other factory types do not contribute to this task.
+
+The core `questweft:item_production` task also receives the actual item yield of these verified operations. A batch producing three items credits three units to this task and one operation to the machine task. Only count final products if intermediate stages should not contribute.
 
 ## Rate and batch settings
 

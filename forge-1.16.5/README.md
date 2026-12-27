@@ -17,6 +17,8 @@ All names below use the `questweft_mekanism` namespace. Supply an optional exact
 | qio_types, qio_type_capacity, qio_drives | Distinct stored types, maximum type count and installed drives per frequency |
 | matrix_capacity_fe | Cell capacity in whole FE using the configured conversion when enabled |
 | boiler_rate, evaporation_formed | Boiler output in mB/t and thermal plant formation flag |
+| chemical_production, chemical_consumption | Chemical Oxidizer output and Chemical Crystallizer consumption totals in mB. See [filter rules](../docs/TASKS.md#chemical-orders) |
+| sps_master, sps_antimatter_produced, sps_polonium_consumed | Identify the master for binding, count SPS antimatter and polonium in mB |
 | sps_energy, sps_antimatter | Received energy in whole J/t and stored antimatter in mB |
 | sps_production, sps_consumption | Actual antimatter inserted and polonium removed by the SPS over 20 consecutive server ticks, in mB |
 | fusion_plasma, fusion_case, fusion_fuel | Plasma and casing temperature in K and D-T stock in mB with Generators |

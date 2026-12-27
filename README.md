@@ -4,7 +4,7 @@
 
 Build FTB Quests chapters around a working Mekanism factory. Require two smelting lanes at once, one billion FE of Induction Matrix capacity, or ten minutes of continuous fusion. The server reads the machine your team has been assigned.
 
-**Development status** — See the [legacy guide](forge-1.12.2/README.md) for Forge 1.12.2, which uses joules, gas tanks and an iron-based linker recipe. The following setup and examples target NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in standalone Energized Smelters, Crushers and Enrichment Chambers or in their factory equivalents. On Mekanism 10, track polonium consumption and antimatter production over the last 20 server ticks. Other tasks measure live states or stock. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
+**Development status** — See the [legacy guide](forge-1.12.2/README.md) for Forge 1.12.2, which uses joules, gas tanks and an iron-based linker recipe. The following setup and examples target NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in standalone Energized Smelters, Crushers and Enrichment Chambers or in their factory equivalents. Use [chemical orders](docs/TASKS.md#chemical-orders) for oxidizer and crystallizer throughput. On Mekanism 10, track polonium consumption and antimatter production over the last 20 completed server ticks or set a cumulative quota for the SPS. Other tasks measure live states or stock. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
 
 
 ## Minecraft targets

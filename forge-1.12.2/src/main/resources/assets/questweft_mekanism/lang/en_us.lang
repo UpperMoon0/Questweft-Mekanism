@@ -28,3 +28,5 @@ ftbquests.task.questweft_mekanism.turbine_flow=Industrial Turbine steam flow (mB
 ftbquests.task.questweft_mekanism.fusion_plasma=Fusion plasma temperature (K)
 ftbquests.task.questweft_mekanism.fusion_case=Fusion casing temperature (K)
 ftbquests.task.questweft_mekanism.fusion_fuel=Fusion D-T fuel stock (mB)
+ftbquests.task.questweft_mekanism.chemical_production=Gas produced in an oxidizer (mB)
+ftbquests.task.questweft_mekanism.chemical_consumption=Gas consumed by a crystallizer (mB)

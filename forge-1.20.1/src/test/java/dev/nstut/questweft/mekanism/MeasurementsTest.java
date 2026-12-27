@@ -19,6 +19,9 @@ class MeasurementsTest {
         SpsWindow window = new SpsWindow();
         window.begin(1);
         window.commit(100, 1);
+        assertEquals(1, window.committed(1, true));
+        assertEquals(100, window.committed(1, false));
+        assertEquals(0, window.committed(2, false));
         window.begin(1);
         window.commit(0, 800);
         for (int t = 2; t < 20; t++) window.begin(t);

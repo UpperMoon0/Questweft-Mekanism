@@ -32,6 +32,8 @@ public final class LegacyMetrics {
     public static void register(RegistryEvent.Register<TaskType> event) {
         generators = net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators");
         if (generators) GeneratorMetrics.register(event);
+        Processing.register(event, ID + ":chemical_production", "minecraft:items/blaze_powder");
+        Processing.register(event, ID + ":chemical_consumption", "minecraft:items/quartz");
         Processing.register(event, RecipeCommit.FACTORY, "minecraft:items/iron_ingot");
         Processing.register(event, RecipeCommit.MACHINE, "minecraft:items/iron_ingot");
         local(event, "machine_active", t -> t instanceof TileEntityMachine ? bit(((IActiveState)t).getActive()) : -1);
