@@ -27,6 +27,8 @@ All IDs use the `questweft_mekanism` namespace. Filters are optional namespaced 
 | energy_joules | Local strict energy storage, whole J, excluding matrix blocks |
 | matrix_capacity_fe | Whole FE of capacity from the configured J to FE multiplier. Unavailable when Forge Energy is disabled |
 | matrix_transfer | Maximum transfer rating in whole J/t |
+| fusion_plasma, fusion_case | Current plasma and casing temperatures in whole kelvin. Requires Generators. Leave filter blank |
+| fusion_fuel | Current D-T fuel tank contents in mB. Requires Generators. Leave filter blank |
 | fusion_burning | Formed fusion reactor burning, 1 or 0. Requires Generators. Leave filter blank |
 | turbine_flow | Formed Industrial Turbine steam processed in whole mB/t. Requires Generators. Leave filter blank |
 | matrix_formed | 1 for a formed matrix. Unformed casings are unavailable |

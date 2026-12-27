@@ -2,6 +2,8 @@
 
 ## 0.0.1 — Unreleased
 
+- Added rolling SPS chemical throughput, fission burn rate, damage and fuel and waste stocks, plus fusion temperatures and D-T stock on every supported Generators version.
+- Added an example for crushing, enriching and smelting iron clumps.
 - Added matrix equipment, transfer limit, charge, FE capacity and evaporation measurements across all four targets.
 - Added three QIO measurements on Mekanism 10 and optional fusion and turbine tasks on Mekanism 9.
 - Added a [per-version task matrix](docs/COMPATIBILITY.md).

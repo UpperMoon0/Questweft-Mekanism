@@ -4,10 +4,10 @@ The table covers the Questweft Mekanism 0.0.1 development builds. Use the same v
 
 | Minecraft | Loader | Mekanism and optional Generators | Tasks with Generators |
 |---|---|---|---:|
-| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 27 |
-| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 33 |
-| [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 33 |
-| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 33 |
+| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 30 |
+| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 42 |
+| [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 42 |
+| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 42 |
 
 There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 or 26.2 in the [reviewed catalogs](UPSTREAM.md). Development branches use a different recipe transaction lifecycle.
 
@@ -26,6 +26,9 @@ There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 or 26.2 in t
 | `boiler_rate`, `evaporation_formed`, `evaporation_height`, `evaporation_output` | Yes | Yes | Yes | Yes |
 | `qio_stock`, `qio_capacity`, `qio_types`, `qio_type_capacity`, `qio_drives` | — | Yes | Yes | Yes |
 | `sps_energy`, `sps_antimatter` | — | Yes | Yes | Yes |
+| `sps_production`, `sps_consumption` | — | Yes | Yes | Yes |
+| `fusion_plasma`, `fusion_case`, `fusion_fuel` | G | G | G | G |
+| `fission_fuel`, `fission_waste`, `fission_damage`, `fission_burn_rate` | — | G | G | G |
 | `fusion_burning`, `turbine_flow` | G | G | G | G |
 | `fission_burning`, `fission_boil` | — | G | G | G |
 

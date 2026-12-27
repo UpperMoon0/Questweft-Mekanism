@@ -1,6 +1,6 @@
 # Questweft Mekanism
 
-Turn a working Mekanism installation into FTB Quests objectives. Challenge a team to keep multiple factory lanes processing, maintain a QIO reserve, or charge a formed Induction Matrix. Add Mekanism Generators for sustained fusion, fission and turbine tasks.
+Turn a working Mekanism installation into FTB Quests objectives. Challenge a team to keep multiple factory lanes processing, maintain a QIO reserve, or charge a formed Induction Matrix. On Mekanism 10, measure polonium consumed and antimatter produced by an SPS even when the output is extracted immediately. Add Mekanism Generators for fusion temperatures and turbine flow. Mekanism 10 Generators also supports fission fuel, waste, burn rate and damage checks.
 
 Authors configure thresholds, filters and duration in the FTB Quests editor. Operators assign a loaded machine to a team with the Questweft bind command. The measurements distinguish stored resources, energy transfer and machine activity.
 

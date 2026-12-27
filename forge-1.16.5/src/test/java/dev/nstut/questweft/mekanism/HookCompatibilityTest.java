@@ -11,6 +11,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Check the actual binary used by this build without bootstrapping game registries. */
 class HookCompatibilityTest {
+    @Test void spsTransactionMatchesPinnedImplementation() throws IOException {
+        ClassNode sps = inspect("mekanism/common/content/sps/SPSMultiblockData");
+        assertEquals(1, sps.methods.stream().filter(m -> m.name.equals("tick")).count());
+        org.objectweb.asm.tree.MethodNode process = sps.methods.stream().filter(m -> m.name.equals("process") && m.desc.equals("(J)J"))
+                .findFirst().get();
+        java.util.List<String> calls = new java.util.ArrayList<>();
+        for (org.objectweb.asm.tree.AbstractInsnNode insn : process.instructions.toArray()) {
+            if (insn instanceof MethodInsnNode) calls.add(((MethodInsnNode)insn).name);
+        }
+        assertTrue(calls.indexOf("shrinkStack") >= 0);
+        assertTrue(calls.indexOf("insert") > calls.indexOf("shrinkStack"));
+    }
+
     @Test void matrixAndFrequencyReadingsMatchServerApi() throws IOException {
         ClassNode matrix = inspect("mekanism/common/content/matrix/MatrixMultiblockData");
         for (String method : new String[]{"getCellCount", "getProviderCount"}) {

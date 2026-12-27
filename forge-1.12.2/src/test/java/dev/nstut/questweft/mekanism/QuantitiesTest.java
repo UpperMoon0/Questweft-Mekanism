@@ -25,6 +25,9 @@ public class QuantitiesTest {
         for (String name : new String[]{"isFormed", "isBurning"}) {
             assertTrue(reactor.methods.stream().anyMatch(m -> m.name.equals(name) && m.desc.equals("()Z")));
         }
+        for (String name : new String[]{"getPlasmaTemp", "getCaseTemp"}) {
+            assertTrue(reactor.methods.stream().anyMatch(m -> m.name.equals(name) && m.desc.equals("()D")));
+        }
         org.objectweb.asm.tree.ClassNode turbine = new org.objectweb.asm.tree.ClassNode();
         bytecode("mekanism/generators/common/content/turbine/SynchronizedTurbineData").accept(turbine, 0);
         assertTrue(turbine.fields.stream().anyMatch(f -> f.name.equals("clientFlow") && f.desc.equals("I")));

@@ -4,7 +4,7 @@
 
 Build FTB Quests chapters around a working Mekanism factory. Require two smelting lanes at once, one billion FE of Induction Matrix capacity, or ten minutes of continuous fusion. The server reads the machine your team has been assigned.
 
-**Development status** — See the [legacy guide](forge-1.12.2/README.md) for Forge 1.12.2, which uses joules, gas tanks and an iron-based linker recipe. The following setup and examples target NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in standalone Energized Smelters, Crushers and Enrichment Chambers or in their factory equivalents. Other tasks measure live states or stock. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
+**Development status** — See the [legacy guide](forge-1.12.2/README.md) for Forge 1.12.2, which uses joules, gas tanks and an iron-based linker recipe. The following setup and examples target NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in standalone Energized Smelters, Crushers and Enrichment Chambers or in their factory equivalents. On Mekanism 10, track polonium consumption and antimatter production over the last 20 server ticks. Other tasks measure live states or stock. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
 
 
 ## Minecraft targets
@@ -32,7 +32,7 @@ Install Questweft Mekanism, [Questweft](https://github.com/UpperMoon0/Questweft)
 | Forge 1.12.2 | 9.8.3.390 | [Legacy measurements](forge-1.12.2/README.md), binary and unit checks available. In-game checks pending |
 | Forge 1.16.5 | 10.1.2.457 | Experimental adapter, game checks pending |
 | Forge 1.20.1 | 10.4.16.80 | Empty energy cube GameTest passed |
-| NeoForge 1.21.1 | 10.7.20.86 | Build, 10 unit and binary checks, 6 machine GameTests passed |
+| NeoForge 1.21.1 | 10.7.20.86 | Build and 13 unit and binary checks passed |
 | NeoForge 26.1.2 | none verified | Upstream development branch only |
 | NeoForge 26.2 | none verified | Upstream development branch only |
 

@@ -31,5 +31,14 @@
   "ftbquests.task.questweft_mekanism.evaporation_output": "Evaporation output stock (mB)",
   "ftbquests.task.questweft_mekanism.qio_drives": "QIO drives installed",
   "ftbquests.task.questweft_mekanism.qio_types": "QIO distinct stored item types",
-  "ftbquests.task.questweft_mekanism.qio_type_capacity": "QIO item type capacity"
+  "ftbquests.task.questweft_mekanism.qio_type_capacity": "QIO item type capacity",
+  "ftbquests.task.questweft_mekanism.fusion_plasma": "Fusion plasma temperature (K)",
+  "ftbquests.task.questweft_mekanism.fusion_case": "Fusion casing temperature (K)",
+  "ftbquests.task.questweft_mekanism.fusion_fuel": "Fusion D-T fuel stock (mB)",
+  "ftbquests.task.questweft_mekanism.fission_fuel": "Fissile fuel stock (mB)",
+  "ftbquests.task.questweft_mekanism.fission_waste": "Reactor nuclear waste stock (mB)",
+  "ftbquests.task.questweft_mekanism.fission_damage": "Fission reactor damage (percent)",
+  "ftbquests.task.questweft_mekanism.fission_burn_rate": "Fissile fuel burned (µB/t)",
+  "ftbquests.task.questweft_mekanism.sps_production": "SPS antimatter produced (mB per 20 ticks)",
+  "ftbquests.task.questweft_mekanism.sps_consumption": "SPS polonium consumed (mB per 20 ticks)"
 }

@@ -1,0 +1,31 @@
+{
+    tasks: [
+        {
+            id: "456AA10100000010"
+            type: "questweft_mekanism:machine_processing"
+            scope: "LINKED"
+            count: 64L
+            input: "mekanism:clump_iron"
+            output: "mekanism:dirty_dust_iron"
+            recipe: ""
+        }
+        {
+            id: "456AA10100000011"
+            type: "questweft_mekanism:machine_processing"
+            scope: "LINKED"
+            count: 64L
+            input: "mekanism:dirty_dust_iron"
+            output: "mekanism:dust_iron"
+            recipe: ""
+        }
+        {
+            id: "456AA10100000012"
+            type: "questweft_mekanism:machine_processing"
+            scope: "LINKED"
+            count: 64L
+            input: "mekanism:dust_iron"
+            output: "minecraft:iron_ingot"
+            recipe: ""
+        }
+    ]
+}

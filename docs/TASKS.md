@@ -35,10 +35,27 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | evaporation_formed | 1 for a formed Thermal Evaporation Plant | |
 | sps_energy | Energy received by the Supercritical Phase Shifter in J/t | |
 | sps_antimatter | Antimatter held in the SPS output tank in mB | |
+| sps_production | Antimatter inserted by SPS processing in the last 20 ticks, mB | |
+| sps_consumption | Polonium removed by SPS processing in the last 20 ticks, mB | |
+| fusion_plasma, fusion_case | Current plasma and casing temperatures in whole K, requires Generators | |
+| fusion_fuel | D-T fuel tank stock in mB, requires Generators | |
+| fission_fuel, fission_waste | Fissile fuel and nuclear waste tank stock in mB, requires Generators | |
+| fission_damage | Rounded reactor damage percentage from Mekanism, requires Generators | |
+| fission_burn_rate | Actual fuel consumption on the most recent reactor tick in whole µB/t, requires Generators | |
 | fusion_burning | Fusion burning flag, 1 or 0, requires Generators | |
 | fission_burning | Fission burn rate positive, 1 or 0, requires Generators | |
 | fission_boil | Fission coolant boiled in mB/t, requires Generators | |
 | turbine_flow | Industrial Turbine steam processed in whole mB/t, requires Generators | |
+
+## Chemical throughput and reactor safety
+
+Link the SPS casing or port. To require at least 1 mB of newly manufactured antimatter per server second for one minute, select **SPS antimatter produced**, minimum 1, duration 1200. The output is credited inside the reaction before automatic ejection. Input consumption counts the actual polonium removed even when the batch has yet to yield antimatter. Neither moving stored chemicals nor supplying power without processing earns credit. Both readings require 20 consecutive ticks and restart their warm-up after a gap. These are rates. Use `sps_antimatter` to require 1,000 mB physically present in the output tank.
+
+For a reactor challenge, require **Fissile fuel burned** at minimum 500 µB/t (0.5 mB/t) while limiting **Reactor nuclear waste stock** with a separate maximum task. Use a single reactor link when all conditions must describe one structure. The burn probe reads actual consumption, independent of the configured limit. Damage follows Mekanism's rounded display and can read zero with small amounts of damage.
+
+## Three-stage iron processing
+
+Use [the 1.21.1 example](../examples/iron-chain.snbt) with a linked Crusher, Enrichment Chamber and Energized Smelter. Require all three tasks in the same quest. Each input and output pair must be verified at its own machine. The tasks establish that the team performed each step. They cannot trace an individual stack after it leaves a machine or require the steps to occur in order.
 
 ## Equipment and performance
 

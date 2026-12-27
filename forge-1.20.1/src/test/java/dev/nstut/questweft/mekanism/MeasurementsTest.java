@@ -8,6 +8,35 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class MeasurementsTest {
+    @Test void reactorUnits() {
+        assertEquals(125, Measurements.whole(0.125 * 1_000));
+        assertEquals(-1, Measurements.whole(Double.POSITIVE_INFINITY));
+        assertEquals(-1, Measurements.whole(-0.1));
+        assertEquals(250, Measurements.whole(250.99));
+    }
+
+    @Test void spsRequiresContinuousTicksAndActualTransactions() {
+        SpsWindow window = new SpsWindow();
+        window.begin(1);
+        window.commit(100, 1);
+        window.begin(1);
+        window.commit(0, 800);
+        for (int t = 2; t < 20; t++) window.begin(t);
+        assertEquals(-1, window.read(19, true));
+        window.begin(20);
+        window.commit(50, 0);
+        assertEquals(150, window.read(20, false));
+        assertEquals(1, window.read(20, true));
+        assertEquals(-1, window.read(21, true));
+        window.begin(21);
+        assertEquals(50, window.read(21, false));
+        assertEquals(0, window.read(21, true));
+        window.begin(23);
+        assertEquals(-1, window.read(23, true));
+        for (int t = 24; t <= 42; t++) window.begin(t);
+        assertEquals(0, window.read(42, false));
+    }
+
     @Test void sharedInventoryFrequencyExcludesStaleAndUnlinkedPorts() {
         Object shared = new String("same");
         Object otherOwner = new String("same");

@@ -68,6 +68,8 @@ public final class LegacyMetrics {
         structure("evaporation_formed", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> 1);
         structure("sps_energy", "minecraft:item/redstone", SPSMultiblockData.class, sps -> sps.lastReceivedEnergy.longValue());
         structure("sps_antimatter", "minecraft:item/nether_star", SPSMultiblockData.class, sps -> sps.outputTank.getStored());
+        spsRate("sps_production", true);
+        spsRate("sps_consumption", false);
         if (ModList.get().isLoaded("mekanismgenerators")) GeneratorMetrics.registerAll();
         machine("factory_lanes", LegacyMetrics::factoryLanes);
         Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle", LegacyMetrics::chemical, LegacyMetrics::stockIdentity);
@@ -102,6 +104,14 @@ public final class LegacyMetrics {
     private static void machine(String name, java.util.function.ToLongFunction<TileEntityMekanism> probe) {
         Metrics.register(ID + ":" + name, "minecraft:item/redstone", (tile, filter) ->
                 tile instanceof TileEntityMekanism && matches(tile, filter) ? probe.applyAsLong((TileEntityMekanism)tile) : -1);
+    }
+
+    private static void spsRate(String name, boolean production) {
+        Metrics.register(ID + ":" + name, "minecraft:item/nether_star", (tile, filter) -> {
+            Object data = storage(tile);
+            if (!(data instanceof SPSMultiblockData) || !filter.isEmpty() || tile.getLevel() == null) return -1;
+            return ((SpsWindow.Source)data).questweft$window().read(tile.getLevel().getGameTime(), production);
+        }, LegacyMetrics::storage);
     }
 
     static <T extends MultiblockData> void structure(String name, String icon, Class<T> type, ToLongFunction<T> read) {

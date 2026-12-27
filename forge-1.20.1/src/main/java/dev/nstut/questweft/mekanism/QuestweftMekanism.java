@@ -91,6 +91,8 @@ public final class QuestweftMekanism {
             structure("evaporation_formed", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> 1);
             structure("sps_energy", POWER, SPSMultiblockData.class, sps -> sps.lastReceivedEnergy.longValue());
             structure("sps_antimatter", "minecraft:item/nether_star", SPSMultiblockData.class, sps -> sps.outputTank.getStored());
+            spsRate("sps_production", true);
+            spsRate("sps_consumption", false);
 
             if (ModList.get().isLoaded("mekanismgenerators")) GeneratorMetrics.registerAll();
         });
@@ -128,6 +130,14 @@ public final class QuestweftMekanism {
     private static Object storageIdentity(BlockEntity tile) {
         if (tile instanceof IMultiblock<?> || tile instanceof IInternalMultiblock) return formed(tile);
         return tile;
+    }
+
+    private static void spsRate(String name, boolean production) {
+        Metrics.register(ID + ":" + name, "minecraft:item/nether_star", (tile, filter) -> {
+            Object data = formed(tile);
+            if (!(data instanceof SPSMultiblockData) || !filter.isEmpty() || tile.getLevel() == null) return -1;
+            return ((SpsWindow.Source)data).questweft$window().read(tile.getLevel().getGameTime(), production);
+        }, QuestweftMekanism::formed);
     }
 
     static <T extends MultiblockData> void structure(String name, String icon, Class<T> type, ToLongFunction<T> measure) {

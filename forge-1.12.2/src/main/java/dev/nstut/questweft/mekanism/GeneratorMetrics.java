@@ -22,6 +22,18 @@ final class GeneratorMetrics {
             FusionReactor reactor = fusion(tile);
             return reactor == null || !filter.isEmpty() ? -1 : (reactor.isBurning() ? 1 : 0);
         }, GeneratorMetrics::fusion);
+        Metrics.register(event, LegacyMetrics.ID + ":fusion_plasma", "minecraft:items/blaze_powder", (tile, filter) -> {
+            FusionReactor reactor = fusion(tile);
+            return reactor == null || !filter.isEmpty() ? -1 : Quantities.whole(reactor.getPlasmaTemp());
+        }, GeneratorMetrics::fusion);
+        Metrics.register(event, LegacyMetrics.ID + ":fusion_case", "minecraft:items/blaze_powder", (tile, filter) -> {
+            FusionReactor reactor = fusion(tile);
+            return reactor == null || !filter.isEmpty() ? -1 : Quantities.whole(reactor.getCaseTemp());
+        }, GeneratorMetrics::fusion);
+        Metrics.register(event, LegacyMetrics.ID + ":fusion_fuel", "minecraft:items/blaze_powder", (tile, filter) -> {
+            FusionReactor reactor = fusion(tile);
+            return reactor == null || !filter.isEmpty() ? -1 : Quantities.whole(reactor.getFuelTank().getStored());
+        }, GeneratorMetrics::fusion);
         Metrics.register(event, LegacyMetrics.ID + ":turbine_flow", "minecraft:items/feather", (tile, filter) -> {
             SynchronizedTurbineData turbine = turbine(tile);
             return turbine == null || !filter.isEmpty() ? -1 : turbine.clientFlow;

@@ -18,6 +18,10 @@ All names below use the `questweft_mekanism` namespace. Supply an optional exact
 | matrix_capacity_fe | Cell capacity in whole FE using the configured conversion when enabled |
 | boiler_rate, evaporation_formed | Boiler output in mB/t and thermal plant formation flag |
 | sps_energy, sps_antimatter | Received energy in whole J/t and stored antimatter in mB |
+| sps_production, sps_consumption | Actual antimatter inserted and polonium removed by the SPS over 20 consecutive server ticks, in mB |
+| fusion_plasma, fusion_case, fusion_fuel | Plasma and casing temperature in K and D-T stock in mB with Generators |
+| fission_fuel, fission_waste | Stored fissile fuel and nuclear waste in mB with Generators |
+| fission_damage, fission_burn_rate | Displayed damage percent and consumed fuel in µB/t with Generators |
 | fusion_burning, fission_burning | Reactor burn flags with Mekanism Generators 10.1.2.457 |
 | fission_boil, turbine_flow | Fission boil rate and turbine flow in mB/t with Generators |
 | machine_active, miner_active | Activatable machine or Digital Miner state, 0 or 1 |

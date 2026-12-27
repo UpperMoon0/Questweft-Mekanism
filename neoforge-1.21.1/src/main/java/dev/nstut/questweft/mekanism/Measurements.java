@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.function.ToLongFunction;
 
 final class Measurements {
+    static long whole(double value) {
+        return Double.isFinite(value) && value >= 0 && value < 0x1p63 ? (long)value : -1;
+    }
+
     private Measurements() {}
 
     static Object liveFrequency(boolean active, Object frequency) {

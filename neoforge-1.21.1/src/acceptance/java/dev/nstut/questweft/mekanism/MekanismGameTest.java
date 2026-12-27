@@ -33,6 +33,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(QuestweftMekanism.ID)
 @PrefixGameTestTemplate(false)
 public final class MekanismGameTest {
+    private static BlockEntity chain;
+    private static final java.util.List<String> reactions = new java.util.ArrayList<>();
     private static BlockEntity standalone;
     private static int standaloneCalls;
     private static int standaloneMatches;
@@ -42,6 +44,9 @@ public final class MekanismGameTest {
 
     public static void observe(BlockEntity source, String id, Object operation, ResourceLocation recipe,
                                ItemStack input, ItemStack output) {
+        if (source == chain && id.equals(FactoryOperation.MACHINE_TASK) && recipe != null) {
+            reactions.add(key(input) + ">" + key(output));
+        }
         if (source == standalone) {
             standaloneCalls++;
             if (id.equals(FactoryOperation.MACHINE_TASK) && recipe != null
@@ -51,6 +56,81 @@ public final class MekanismGameTest {
         calls++;
         if (id.equals(FactoryOperation.TASK) && recipe != null && input.is(Items.RAW_IRON)
                 && output.is(Items.IRON_INGOT)) operations.add(operation);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void spsTransactions(GameTestHelper test) {
+        BlockPos position = new BlockPos(1, 1, 1);
+        test.setBlock(position, MekanismBlocks.SPS_CASING.defaultState());
+        mekanism.common.tile.multiblock.TileEntitySPSCasing casing = test.getBlockEntity(position);
+        var data = new mekanism.common.content.sps.SPSMultiblockData(casing);
+        data.setFormedForce(true);
+        var rates = ((SpsWindow.Source)data).questweft$window();
+        int amount = mekanism.common.config.MekanismConfig.general.spsInputPerAntimatter.get();
+        data.inputTank.setStack(MekanismChemicals.POLONIUM.asStack(amount));
+        for (int i = 1; i <= 20; i++) test.runAfterDelay(i, () -> data.tick(test.getLevel()));
+        test.runAfterDelay(21, () -> {
+            data.tick(test.getLevel());
+            long now = test.getLevel().getGameTime();
+            test.assertTrue(rates.read(now, true) == 0, "Input stock counted as a reaction");
+            try {
+                var process = data.getClass().getDeclaredMethod("process", long.class);
+                process.setAccessible(true);
+                process.invoke(data, amount + 1L);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException(error);
+            }
+            test.assertTrue(data.outputTank.getStored() == 1, "Reaction failed");
+            data.outputTank.setEmpty();
+            test.assertTrue(rates.read(now, false) == amount, "Polonium overcounted requested input");
+            test.assertTrue(rates.read(now, true) == 1, "Ejecting antimatter lost the reaction");
+            data.setFormedForce(false);
+            test.succeed();
+        });
+    }
+
+    private static String key(ItemStack stack) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 950)
+    public static void ironChain(GameTestHelper test) {
+        reactions.clear();
+        var iron = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("mekanism:clump_iron"));
+        processStage(test, 0, new ItemStack(iron));
+    }
+
+    private static void processStage(GameTestHelper test, int stage, ItemStack ingredient) {
+        String[] products = {"mekanism:dirty_dust_iron", "mekanism:dust_iron", "minecraft:iron_ingot"};
+        BlockPos pos = new BlockPos(stage, 1, 1);
+        test.setBlock(pos, switch (stage) {
+            case 0 -> MekanismBlocks.CRUSHER.defaultState();
+            case 1 -> MekanismBlocks.ENRICHMENT_CHAMBER.defaultState();
+            default -> MekanismBlocks.ENERGIZED_SMELTER.defaultState();
+        });
+        mekanism.common.tile.prefab.TileEntityElectricMachine machine = test.getBlockEntity(pos);
+        chain = machine;
+        var slots = machine.getInventorySlots(null);
+        var input = slots.stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow();
+        var output = slots.stream().filter(mekanism.common.inventory.slot.OutputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow();
+        String expected = key(ingredient) + ">" + products[stage];
+        input.setStack(ingredient);
+        var energy = machine.getEnergyContainer();
+        energy.setEnergy(energy.getMaxEnergy());
+        test.runAfterDelay(25L + machine.getTicksRequired(), () -> {
+            test.assertTrue(input.isEmpty() && output.getCount() == 1 && key(output.getStack()).equals(products[stage]),
+                    "Wrong output at stage " + stage);
+            var next = output.getStack().copy();
+            output.setEmpty();
+            test.assertTrue(reactions.size() == stage + 1 && reactions.get(stage).equals(expected),
+                    "Wrong operation attribution " + reactions);
+            if (stage == 2) {
+                chain = null;
+                test.succeed();
+            } else processStage(test, stage + 1, next);
+        });
     }
 
     private static Object identity(String metric, BlockEntity target) {
