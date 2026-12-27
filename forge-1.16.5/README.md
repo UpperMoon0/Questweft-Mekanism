@@ -1,0 +1,26 @@
+# Questweft Mekanism for Forge 1.16.5
+
+Install Mekanism 10.1.2.457 and Questweft 0.0.1 with Forge 36.2.42 and the matching core FTB dependencies. This adapter is experimental. Publish the 1.16.5 core locally first and run `../gradlew build -PquestweftMaven="file://$HOME/.m2/repository"` here.
+
+## Native tasks
+
+Use the Quest Linker to assign a machine to your team. Choose a task in FTB Quests and set the threshold, comparison and duration in ticks. For example, choose **Active factory lanes**, minimum 2 and duration 1200 to require two concurrently active lanes for one minute at 20 TPS. For **Stored chemical** enter `mekanism:oxygen` and minimum 1000 to check one bucket of oxygen.
+
+All names below use the `questweft_mekanism` namespace. Supply an optional exact machine block ID except for upgrades and chemical stock.
+
+| Task | Reading |
+| --- | --- |
+| machine_active, miner_active | Activatable machine or Digital Miner state, 0 or 1 |
+| upgrades | Installed upgrades. Filter by upgrade name such as `speed` or leave blank for all |
+| factory_lanes | Number of lanes reporting active processing in the last factory update |
+| factory_usage | Factory energy consumption in whole joules per tick |
+| chemical_stock | Stored mB for one required chemical ID in the gas, slurry, pigment or infusion registry |
+| energy_stored | Stored energy in whole joules, including formed matrices |
+| matrix_formed | 1 for a formed Induction Matrix |
+| matrix_capacity | Maximum storage in whole joules |
+| matrix_input, matrix_output | Last gross input and output in whole joules per tick |
+| matrix_cells, matrix_providers | Installed cells and providers |
+
+Bind a casing or port. Multiple links to one formed structure share its live identity and count once per objective. Standalone induction cells are excluded from energy stock to avoid double counting. Mekanism's FloatingLong conversion drops fractions and saturates at the signed long maximum. Unknown or ambiguous chemical IDs, missing tanks, unformed structures and overflowing chemical totals are unavailable. Stock can come from transfers and gross flow can include recirculation. Neither proves recipe completion.
+
+The factory adapter reads the private boolean array `TileEntityFactory.activeStates` because its public progress counters also include stalled work. A binary test checks this field against the pinned jar. If it is absent or inaccessible the task reports unavailable. The other probes use Mekanism's chemical registries, native tank and energy accessors, and MatrixMultiblockData. Client, server and machine acceptance remain pending.

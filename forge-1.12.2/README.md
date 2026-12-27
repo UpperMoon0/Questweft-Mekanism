@@ -1,0 +1,36 @@
+# Questweft Mekanism for Forge 1.12.2
+
+This experimental adapter uses Java 8, Forge 14.23.5.2864, Mekanism 1.12.2-9.8.3.390, Questweft 0.0.1, FTB Quests 1202.9.0.15, FTBLib 5.4.7.2 and Item Filters 1.0.4.2. Install these on client and server. The Generators add-on is unnecessary. Legacy tasks and units differ from modern targets.
+
+## Authoring
+
+Use the Questweft Linker on a machine you placed, or have an operator run `/questweft bind Alex x y z`. In FTB Quests select **Operating Digital Miner**, set MINIMUM 1 and duration 1200 to require 60 seconds of continuous operation at 20 TPS. Merely pressing Start is insufficient. Set a separate **Induction Matrix capacity (J)** task to MINIMUM 1,000,000,000 with duration zero to check one billion joules. Link a casing or port and choose LINKED when the team monitors multiple devices.
+
+All IDs use the `questweft_mekanism` namespace. Filters are optional namespaced block IDs except where specified. Legacy block IDs often cover several metadata variants.
+
+| Task | Server reading |
+| --- | --- |
+| machine_active | Machine's active flag, 0 or 1 |
+| factory_lanes | Number of installed processing lanes |
+| factory_partial | Lanes with positive progress, including stalled work |
+| factory_usage | Last processing energy used by the factory, whole J/t |
+| miner_active | Digital Miner active flag, 0 or 1 |
+| upgrades | Installed upgrades, optionally restricted to a supported enum name such as SPEED or ENERGY |
+| gas_stored | Gas stock across the handler's tanks, mB. Filter by Mekanism gas name such as oxygen |
+| evaporation_height | Formed thermal evaporation plant height in blocks, via controller |
+| evaporation_output | Formed controller's output tank stock in mB |
+| energy_joules | Local strict energy storage, whole J, excluding matrix blocks |
+| matrix_formed | 1 for a formed matrix. Unformed casings are unavailable |
+| matrix_storage, matrix_energy | Capacity and stored energy including queued changes, whole J |
+| matrix_input, matrix_output | Gross input and output on the matrix's last completed tick, whole J/t |
+| matrix_cells, matrix_providers | Installed cells and providers |
+
+Shared matrix readings count once per live structure even with multiple linked ports. A changed structure identity restarts a sustained task. Positive fractional joules round down. Invalid or unrepresentable values are unavailable. Circulation can satisfy gross flow goals. Flow, gas stock, activity and partial work cannot establish manufacture, completed recipes or sustained parallel work. Reactor, QIO, and recipe-completion tasks are absent here.
+
+## Developer notes
+
+Run `./gradlew --max-workers=1 build` here using JDK 8. Supply the pinned binary core via Maven local or `-PcoreRepo=https://your.maven.repository/`. The build pins ForgeGradle 3.0.197, MCP stable 39 and [Mekanism KIzASRO5](https://modrinth.com/mod/mekanism/version/KIzASRO5). Use the reobfuscated main jar from `build/libs`.
+
+The [upstream version-bump source](https://github.com/mekanism/Mekanism/tree/81ef5fb990829c39e54b31e0463f4c15b1b57c1d/src/main/java/mekanism) and release binary informed the probes. See TileEntityFactory.onUpdate, TileEntityDigitalMiner.onUpdate, IGasHandler.getTankInfo, TileEntityThermalEvaporationController.getActive and SynchronizedMatrixData.tick. The version-bump revision is not an exact release tag. The pinned binary SHA-256 is `17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1`. Real server, client, editor and machine acceptance are pending.
+
+For ForgeGradle development launches, the build selects the official Forge 2864 Side enum and applies FTBLib's access rules. The normal mod jar includes neither the Forge enum nor dependency access rules.

@@ -1,0 +1,100 @@
+package dev.nstut.questweft.mekanism;
+
+import com.feed_the_beast.ftbquests.quest.task.TaskType;
+import dev.nstut.questweft.api.Metrics;
+import java.util.function.ToLongFunction;
+import mekanism.api.energy.IStrictEnergyStorage;
+import mekanism.api.gas.*;
+import mekanism.common.Upgrade;
+import mekanism.common.base.IActiveState;
+import mekanism.common.base.IUpgradeTile;
+import mekanism.common.content.matrix.SynchronizedMatrixData;
+import mekanism.common.tile.*;
+import mekanism.common.tile.component.TileComponentUpgrade;
+import mekanism.common.tile.prefab.TileEntityMachine;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+@Mod(modid = LegacyMetrics.ID, name = "Questweft Mekanism", acceptedMinecraftVersions = "[1.12.2]",
+        dependencies = "required-after:questweft@[0.0.1,);required-after:mekanism@[1.12.2-9.8.3.390,);required-after:ftbquests")
+@Mod.EventBusSubscriber(modid = LegacyMetrics.ID)
+public final class LegacyMetrics {
+    static final String ID = "questweft_mekanism";
+    private static final String POWER = "minecraft:items/redstone_dust";
+
+    @SubscribeEvent
+    public static void register(RegistryEvent.Register<TaskType> event) {
+        local(event, "machine_active", t -> t instanceof TileEntityMachine ? bit(((IActiveState)t).getActive()) : -1);
+        local(event, "factory_usage", t -> t instanceof TileEntityFactory
+                ? Quantities.whole(((TileEntityFactory)t).lastUsage) : -1);
+        local(event, "factory_lanes", t -> t instanceof TileEntityFactory
+                ? ((TileEntityFactory)t).progress.length : -1);
+        local(event, "factory_partial", t -> t instanceof TileEntityFactory
+                ? Quantities.partial(((TileEntityFactory)t).progress) : -1);
+        local(event, "miner_active", t -> t instanceof TileEntityDigitalMiner ? bit(((IActiveState)t).getActive()) : -1);
+        local(event, "evaporation_height", t -> t instanceof TileEntityThermalEvaporationController
+                && ((IActiveState)t).getActive() ? ((TileEntityThermalEvaporationController)t).height : -1);
+        local(event, "evaporation_output", t -> t instanceof TileEntityThermalEvaporationController
+                && ((IActiveState)t).getActive() ? ((TileEntityThermalEvaporationController)t).outputTank.getFluidAmount() : -1);
+        local(event, "energy_joules", t -> t instanceof IStrictEnergyStorage && !(t instanceof TileEntityInductionCasing)
+                ? Quantities.whole(((IStrictEnergyStorage)t).getEnergy()) : -1);
+        Metrics.register(event, ID + ":upgrades", "minecraft:items/diamond", LegacyMetrics::upgrades);
+        Metrics.register(event, ID + ":gas_stored", "minecraft:items/bucket_empty", LegacyMetrics::gas);
+        matrix(event, "matrix_formed", data -> 1);
+        matrix(event, "matrix_storage", data -> Quantities.whole(data.getStorageCap()));
+        matrix(event, "matrix_energy", data -> Quantities.whole(data.getEnergyPostQueue()));
+        matrix(event, "matrix_input", data -> Quantities.whole(data.getLastInput()));
+        matrix(event, "matrix_output", data -> Quantities.whole(data.getLastOutput()));
+        matrix(event, "matrix_cells", SynchronizedMatrixData::getCellCount);
+        matrix(event, "matrix_providers", SynchronizedMatrixData::getProviderCount);
+    }
+
+    private static long bit(boolean value) { return value ? 1 : 0; }
+
+    private static boolean matches(TileEntity tile, String filter) {
+        return filter.isEmpty() || filter.equals(String.valueOf(tile.getBlockType().getRegistryName()));
+    }
+
+    private static void local(RegistryEvent.Register<TaskType> event, String name, ToLongFunction<TileEntity> read) {
+        Metrics.register(event, ID + ":" + name, POWER, (tile, filter) -> matches(tile, filter) ? read.applyAsLong(tile) : -1);
+    }
+
+    private static SynchronizedMatrixData structure(TileEntity tile) {
+        return tile instanceof TileEntityInductionCasing ? ((TileEntityInductionCasing)tile).structure : null;
+    }
+
+    private static void matrix(RegistryEvent.Register<TaskType> event, String name, ToLongFunction<SynchronizedMatrixData> read) {
+        Metrics.register(event, ID + ":" + name, "minecraft:blocks/redstone_block", (tile, filter) -> {
+            SynchronizedMatrixData data = structure(tile);
+            return data == null || !matches(tile, filter) ? -1 : read.applyAsLong(data);
+        }, LegacyMetrics::structure);
+    }
+
+    private static long upgrades(TileEntity tile, String filter) {
+        if (!(tile instanceof IUpgradeTile)) return -1;
+        TileComponentUpgrade component = ((IUpgradeTile)tile).getComponent();
+        if (component == null) return -1;
+        long total = 0;
+        for (Upgrade type : component.getSupportedTypes()) {
+            if (filter.equalsIgnoreCase(type.name())) return component.getUpgrades(type);
+            total += component.getUpgrades(type);
+        }
+        return filter.isEmpty() ? total : -1;
+    }
+
+    private static long gas(TileEntity tile, String filter) {
+        if (!(tile instanceof IGasHandler)) return -1;
+        Gas wanted = filter.isEmpty() ? null : GasRegistry.getGas(filter);
+        if (!filter.isEmpty() && wanted == null) return -1;
+        GasTankInfo[] tanks = ((IGasHandler)tile).getTankInfo();
+        if (tanks.length == 0) return -1;
+        long amount = 0;
+        for (GasTankInfo tank : tanks) {
+            GasStack stack = tank.getGas();
+            if (stack != null && (wanted == null || wanted == stack.getGas())) amount += tank.getStored();
+        }
+        return amount;
+    }
+}

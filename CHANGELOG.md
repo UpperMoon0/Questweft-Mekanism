@@ -8,3 +8,4 @@
 - Added optional Mekanism Generators measurements for reactor operation and turbine flow.
 - Added a real factory GameTest fixture and measurement unit tests.
 - Added team linking, detection scopes and shared measurement identity for NeoForge 1.21.1.
+- Added experimental ports for Forge 1.12.2, 1.16.5 and 1.20.1. See the version guides for task differences.

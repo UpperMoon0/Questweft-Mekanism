@@ -4,10 +4,20 @@
 
 Build FTB Quests chapters around a working Mekanism factory. Require two smelting lanes at once, one billion FE of Induction Matrix capacity, or ten minutes of continuous fusion. The server reads the machine your team has been assigned.
 
-**Development status** — 0.0.1 targets NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in smelting, enriching and crushing factories. Other tasks measure live states or stock. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
+**Development status** — See the [legacy guide](forge-1.12.2/README.md) for Forge 1.12.2, which uses joules, gas tanks and an iron-based linker recipe. The following setup and examples target NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in smelting, enriching and crushing factories. Other tasks measure live states or stock. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
 
 
-## Choosing targets
+## Minecraft targets
+
+The main guide describes NeoForge 1.21.1. Use the matching loader build on both sides. These experimental ports have separate dependency pins and task lists. Test on a copy of your world.
+
+- [Forge 1.12.2](forge-1.12.2/README.md)
+- [Forge 1.16.5](forge-1.16.5/README.md)
+- [Forge 1.20.1](forge-1.20.1/README.md)
+
+On 1.12.2 and 1.16.5 craft the linker with iron, a compass and redstone. On newer targets use copper in place of iron. A team can use a primary link, several links or an area of loaded machines. Claim discovery uses FTB Utilities on 1.12.2 and FTB Chunks on later versions. The core item stock task can also read one online member or combine team inventories.
+
+## Choosing targets on NeoForge 1.21.1
 
 Use a **Quest Linker** on a team machine and check `/questweft links`. Craft it with a compass, copper ingot and redstone dust. Select **Primary link** for one endpoint or **All team links** to include multiple devices. Radius, area, dimension and FTB Chunks scopes support automatic team attribution. See the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) for ownership, aggregation and loaded chunk requirements. The operator command `bind` replaces all team links. Use `add` to preserve existing links.
 
@@ -17,9 +27,9 @@ Install Questweft Mekanism, [Questweft](https://github.com/UpperMoon0/Questweft)
 
 | Target | Mekanism release | Status |
 |---|---|---|
-| Forge 1.12.2 | 9.8.3.390 | Source reviewed, adapter pending |
-| Forge 1.16.5 | 10.1.2.457 | Source reviewed, adapter pending |
-| Forge 1.20.1 | 10.4.16.80 | Source reviewed, adapter pending |
+| Forge 1.12.2 | 9.8.3.390 | [17 legacy measurements](forge-1.12.2/README.md), build and two unit tests passed. In-game checks pending |
+| Forge 1.16.5 | 10.1.2.457 | Experimental adapter, game checks pending |
+| Forge 1.20.1 | 10.4.16.80 | Empty energy cube GameTest passed |
 | NeoForge 1.21.1 | 10.7.20.86 | Build, 7 unit and binary checks, 4 machine GameTests passed |
 | NeoForge 26.1.2 | none verified | Upstream development branch only |
 | NeoForge 26.2 | none verified | Upstream development branch only |

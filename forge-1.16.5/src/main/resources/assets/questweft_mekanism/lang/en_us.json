@@ -1,0 +1,15 @@
+{
+  "ftbquests.task.questweft_mekanism.factory_lanes": "Active factory lanes",
+  "ftbquests.task.questweft_mekanism.machine_active": "Mekanism machine active",
+  "ftbquests.task.questweft_mekanism.factory_usage": "Factory energy consumption (J/t)",
+  "ftbquests.task.questweft_mekanism.miner_active": "Digital Miner active",
+  "ftbquests.task.questweft_mekanism.upgrades": "Installed Mekanism upgrades",
+  "ftbquests.task.questweft_mekanism.chemical_stock": "Stored chemical (mB)",
+  "ftbquests.task.questweft_mekanism.energy_stored": "Stored Mekanism energy (J)",
+  "ftbquests.task.questweft_mekanism.matrix_formed": "Induction Matrix formed",
+  "ftbquests.task.questweft_mekanism.matrix_capacity": "Induction Matrix capacity (J)",
+  "ftbquests.task.questweft_mekanism.matrix_input": "Induction Matrix charging (J/t)",
+  "ftbquests.task.questweft_mekanism.matrix_output": "Induction Matrix discharge (J/t)",
+  "ftbquests.task.questweft_mekanism.matrix_cells": "Induction Matrix cells",
+  "ftbquests.task.questweft_mekanism.matrix_providers": "Induction Matrix providers"
+}

@@ -1,0 +1,17 @@
+ftbquests.task.questweft_mekanism.machine_active=Active Mekanism machine
+ftbquests.task.questweft_mekanism.factory_usage=Factory energy use (J/t)
+ftbquests.task.questweft_mekanism.factory_lanes=Installed factory lanes
+ftbquests.task.questweft_mekanism.factory_partial=Factory lanes with partial work
+ftbquests.task.questweft_mekanism.miner_active=Operating Digital Miner
+ftbquests.task.questweft_mekanism.evaporation_height=Formed evaporation plant height
+ftbquests.task.questweft_mekanism.evaporation_output=Evaporation output stock (mB)
+ftbquests.task.questweft_mekanism.energy_joules=Stored Mekanism energy (J)
+ftbquests.task.questweft_mekanism.upgrades=Installed Mekanism upgrades
+ftbquests.task.questweft_mekanism.gas_stored=Stored gas (mB)
+ftbquests.task.questweft_mekanism.matrix_formed=Formed Induction Matrix
+ftbquests.task.questweft_mekanism.matrix_storage=Induction Matrix capacity (J)
+ftbquests.task.questweft_mekanism.matrix_energy=Induction Matrix energy (J)
+ftbquests.task.questweft_mekanism.matrix_input=Induction Matrix last input (J/t)
+ftbquests.task.questweft_mekanism.matrix_output=Induction Matrix last output (J/t)
+ftbquests.task.questweft_mekanism.matrix_cells=Induction Matrix cells
+ftbquests.task.questweft_mekanism.matrix_providers=Induction Matrix providers
