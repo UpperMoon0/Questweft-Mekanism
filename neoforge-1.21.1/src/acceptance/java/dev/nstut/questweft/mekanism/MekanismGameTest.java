@@ -8,6 +8,7 @@ import mekanism.api.security.SecurityMode;
 import mekanism.common.lib.frequency.Frequency.FrequencyIdentity;
 import mekanism.common.lib.frequency.FrequencyType;
 import mekanism.common.tile.qio.TileEntityQIODriveArray;
+import mekanism.common.tile.TileEntityQuantumEntangloporter;
 import mekanism.common.tile.multiblock.TileEntityInductionCasing;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -54,6 +55,39 @@ public final class MekanismGameTest {
 
     private static Object identity(String metric, BlockEntity target) {
         return Metrics.identity(ResourceLocation.fromNamespaceAndPath(QuestweftMekanism.ID, metric), target);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void entangloporterScope(GameTestHelper test) {
+        BlockPos a = new BlockPos(0, 1, 1);
+        BlockPos b = new BlockPos(2, 1, 1);
+        test.setBlock(a, MekanismBlocks.QUANTUM_ENTANGLOPORTER.defaultState());
+        test.setBlock(b, MekanismBlocks.QUANTUM_ENTANGLOPORTER.defaultState());
+        TileEntityQuantumEntangloporter first = test.getBlockEntity(a);
+        TileEntityQuantumEntangloporter second = test.getBlockEntity(b);
+        test.assertTrue(identity("energy_stored", first) == null, "Unlinked Entangloporter endpoint is available");
+        UUID owner = UUID.fromString("00000000-0000-4000-8000-000000000001");
+        UUID other = UUID.fromString("00000000-0000-4000-8000-000000000002");
+        var shared = new FrequencyIdentity("SharedBuffers", SecurityMode.PRIVATE, owner);
+        var distinct = new FrequencyIdentity("SharedBuffers", SecurityMode.PRIVATE, other);
+        try {
+            first.setFrequency(FrequencyType.INVENTORY, shared, owner);
+            second.setFrequency(FrequencyType.INVENTORY, shared, owner);
+            for (String metric : new String[]{"energy_stored", "chemical_stock"}) {
+                Object key = identity(metric, first);
+                test.assertTrue(key != null && key == identity(metric, second), "Shared Entangloporter frequency counted twice");
+            }
+            test.assertTrue(identity("machine_active", first) != identity("machine_active", second), "Local tasks merged");
+            second.setFrequency(FrequencyType.INVENTORY, distinct, other);
+            test.assertTrue(identity("energy_stored", second) != null && identity("energy_stored", first) != identity("energy_stored", second),
+                    "Independent private frequencies with the same name merged");
+            first.removeFrequency(FrequencyType.INVENTORY, shared, owner);
+            test.assertTrue(identity("energy_stored", first) == null, "Removed Entangloporter frequency still available");
+        } finally {
+            first.removeFrequency(FrequencyType.INVENTORY, shared, owner);
+            second.removeFrequency(FrequencyType.INVENTORY, distinct, other);
+        }
+        test.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 40)

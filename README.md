@@ -30,7 +30,7 @@ Install Questweft Mekanism, [Questweft](https://github.com/UpperMoon0/Questweft)
 | Forge 1.12.2 | 9.8.3.390 | [Legacy measurements](forge-1.12.2/README.md), binary and unit checks available. In-game checks pending |
 | Forge 1.16.5 | 10.1.2.457 | Experimental adapter, game checks pending |
 | Forge 1.20.1 | 10.4.16.80 | Empty energy cube GameTest passed |
-| NeoForge 1.21.1 | 10.7.20.86 | Build, 8 unit and binary checks, 5 machine GameTests passed |
+| NeoForge 1.21.1 | 10.7.20.86 | Build, 9 unit and binary checks, 6 machine GameTests passed |
 | NeoForge 26.1.2 | none verified | Upstream development branch only |
 | NeoForge 26.2 | none verified | Upstream development branch only |
 

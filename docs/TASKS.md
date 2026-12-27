@@ -35,6 +35,8 @@ Use SINGLE for the team's primary link or LINKED for all its links. An operator 
 
 When a task includes several targets, two QIO drive arrays on the same frequency represent one stock and capacity reading. Changing one array to a different frequency gives it a separate reading. Frequencies with the same private name belonging to different owners remain separate. An unlinked array has no QIO reading.
 
+The same rule applies to energy and chemical stock on Quantum Entangloporters. Frequency identity comes from the current server frequency object. Two links to the same frequency count once. An unlinked port is unavailable. Forge 1.12.2 excludes these shared endpoints entirely.
+
 A formed multiblock contributes once through any number of its ports, casings or linked internal components. For example, measuring a matrix through both induction ports and a cell reports the whole matrix energy once. An energy block filter still applies to the bound block. Disassembly makes the structure unavailable, including any internal cell that loses its link. Standalone tanks and machines remain separate. Machine activity, upgrades, factory lanes and energy consumption stay local to each machine.
 
 ## Machine and factory completion counts

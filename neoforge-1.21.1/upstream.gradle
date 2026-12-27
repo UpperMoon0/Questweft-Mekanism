@@ -48,7 +48,7 @@ if (providers.gradleProperty('acceptance').isPresent()) {
         doFirst { startedAt = System.currentTimeMillis() }
         doLast {
             if (!latestLog.isFile() || latestLog.lastModified() < startedAt ||
-                    !latestLog.getText('UTF-8').contains('All 5 required tests passed')) {
+                    !latestLog.getText('UTF-8').contains('All 6 required tests passed')) {
                 throw new GradleException("Mekanism GameTests did not pass. Inspect ${latestLog}")
             }
         }

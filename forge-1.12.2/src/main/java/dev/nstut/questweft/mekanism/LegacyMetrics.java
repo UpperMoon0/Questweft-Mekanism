@@ -11,6 +11,7 @@ import mekanism.common.base.IActiveState;
 import mekanism.common.base.IUpgradeTile;
 import mekanism.common.content.matrix.SynchronizedMatrixData;
 import mekanism.common.tile.*;
+import mekanism.common.tile.transmitter.TileEntityTransmitter;
 import mekanism.common.tile.component.TileComponentUpgrade;
 import mekanism.common.tile.prefab.TileEntityMachine;
 import net.minecraft.tileentity.TileEntity;
@@ -50,7 +51,8 @@ public final class LegacyMetrics {
                 && ((IActiveState)t).getActive() ? ((TileEntityThermalEvaporationController)t).height : -1);
         local(event, "evaporation_output", t -> t instanceof TileEntityThermalEvaporationController
                 && ((IActiveState)t).getActive() ? ((TileEntityThermalEvaporationController)t).outputTank.getFluidAmount() : -1);
-        local(event, "energy_joules", t -> t instanceof IStrictEnergyStorage && !(t instanceof TileEntityInductionCasing) && !(t instanceof TileEntityInductionCell)
+        local(event, "energy_joules", t -> localStock(t.getClass()) && t instanceof IStrictEnergyStorage
+                && !(t instanceof TileEntityInductionCasing) && !(t instanceof TileEntityInductionCell)
                 ? Quantities.whole(((IStrictEnergyStorage)t).getEnergy()) : -1);
         Metrics.register(event, ID + ":upgrades", "minecraft:items/diamond", LegacyMetrics::upgrades);
         Metrics.register(event, ID + ":gas_stored", "minecraft:items/bucket_empty", LegacyMetrics::gas);
@@ -97,8 +99,15 @@ public final class LegacyMetrics {
         return filter.isEmpty() ? total : -1;
     }
 
+    // 9.8 exposes network buffers from transmitters and frequency storage from
+    // entangloporters. Neither represents a local machine stock.
+    static boolean localStock(Class<?> type) {
+        return !TileEntityTransmitter.class.isAssignableFrom(type)
+                && !TileEntityQuantumEntangloporter.class.isAssignableFrom(type);
+    }
+
     private static long gas(TileEntity tile, String filter) {
-        if (!(tile instanceof IGasHandler)) return -1;
+        if (!localStock(tile.getClass()) || !(tile instanceof IGasHandler)) return -1;
         Gas wanted = filter.isEmpty() ? null : GasRegistry.getGas(filter);
         if (!filter.isEmpty() && wanted == null) return -1;
         GasTankInfo[] tanks = ((IGasHandler)tile).getTankInfo();

@@ -6,6 +6,17 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MeasurementsTest {
+    @Test void sharedInventoryFrequencyExcludesStaleAndUnlinkedPorts() {
+        Object shared = new String("same");
+        Object otherOwner = new String("same");
+        java.util.Set<Object> identities = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        assertTrue(identities.add(Measurements.liveFrequency(true, shared)));
+        assertFalse(identities.add(Measurements.liveFrequency(true, shared)));
+        assertTrue(identities.add(Measurements.liveFrequency(true, otherOwner)));
+        assertNull(Measurements.liveFrequency(false, shared));
+        assertNull(Measurements.liveFrequency(true, null));
+    }
+
     @Test void absentEmptyAndOverflowAreDistinct() {
         assertEquals(-1, Measurements.total(Collections.<Long>emptyList(), Long::longValue));
         assertEquals(0, Measurements.total(Arrays.asList(0L, 0L), Long::longValue));

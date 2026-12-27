@@ -44,3 +44,9 @@ Paths below are relative to mekanism/ in each source jar, or src/main/java/mekan
 - `common/lib/frequency/TileComponentFrequency.setFrequencyFromData` obtains a selected frequency through the relevant owner and security manager. `common/content/qio/IQIOFrequencyHolder.getQIOFrequency` retrieves that selected object. Each task resolves the current valid frequency, ignoring removed frequencies. Private frequencies may have identical display names.
 - `common/lib/multiblock/IMultiblock.getMultiblock` returns default data for an unformed structure. Check formation and the inventory UUID before accepting a reading. `MultiblockData.onCreated` associates internal components with the live structure and `remove` clears those associations. Use that structure for both the energy reading and the identity of a linked induction cell.
 - `common/util/MekanismUtils.getLastKnownUsername` consults the NeoForge username cache before the Minecraft server profile cache. GameTestServer lacks the latter. The isolated acceptance run seeds the former with two fictional private frequency owners. Its QIO endpoints and frequency managers are real Mekanism instances.
+
+## Shared storage and transport
+
+In 9.8.3.390 `TileEntityQuantumEntangloporter.getEnergy` and `getTankInfo` read frequency fields, while `TileEntityUniversalCable.getEnergy` and `TileEntityPressurizedTube.getTankInfo` can return whole network buffers. The legacy local-stock probes exclude those endpoints. The regression exercises the pinned classes and checks that an energy cube remains eligible.
+
+In 10.1, 10.4 and 10.7, the entangloporter delegates to `InventoryFrequency`. Use the port to read the contents, and the live frequency as the shared identity. Version 10.1 needs an additional exact manager lookup because `hasFrequency()` only checks validity. The later methods also check removal. The v10 cable and tube inherit from `TileEntityTransmitter`, outside the eligible machine hierarchy.

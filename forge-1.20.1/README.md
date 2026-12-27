@@ -17,3 +17,5 @@ Build and publish the Forge core to Maven Local once. Then run the following fro
 Dedicated server and combined pack acceptance remain necessary before release.
 
 The combined development server verified an empty basic energy cube at exactly zero joules. Run the core GameTests with `-Pacceptance -PstoragePack -PallIntegrations` after publishing the matching adapters locally. Recipe attribution on this Forge build still needs in-game testing.
+
+For stored chemicals and energy, all linked Quantum Entangloporters on a single active inventory frequency contribute one reading. Unlinked and invalid frequencies are unavailable. A private frequency with the same name and another owner is separate.

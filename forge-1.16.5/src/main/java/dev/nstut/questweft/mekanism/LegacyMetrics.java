@@ -7,6 +7,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import mekanism.common.tile.base.TileEntityMekanism;
+import mekanism.common.tile.TileEntityQuantumEntangloporter;
+import mekanism.common.content.entangloporter.InventoryFrequency;
 import mekanism.common.tile.factory.TileEntityFactory;
 import mekanism.common.tile.machine.TileEntityDigitalMiner;
 import mekanism.api.Upgrade;
@@ -68,8 +70,8 @@ public final class LegacyMetrics {
         structure("sps_antimatter", "minecraft:item/nether_star", SPSMultiblockData.class, sps -> sps.outputTank.getStored());
         if (ModList.get().isLoaded("mekanismgenerators")) GeneratorMetrics.registerAll();
         machine("factory_lanes", LegacyMetrics::factoryLanes);
-        Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle", LegacyMetrics::chemical, LegacyMetrics::storage);
-        Metrics.register(ID + ":energy_stored", "minecraft:item/redstone", LegacyMetrics::energy, LegacyMetrics::storage);
+        Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle", LegacyMetrics::chemical, LegacyMetrics::stockIdentity);
+        Metrics.register(ID + ":energy_stored", "minecraft:item/redstone", LegacyMetrics::energy, LegacyMetrics::stockIdentity);
         matrix("matrix_formed", data -> 1);
         matrix("matrix_capacity", data -> data.getStorageCap().longValue());
         matrix("matrix_input", data -> data.getLastInput().longValue());
@@ -126,6 +128,16 @@ public final class LegacyMetrics {
     private static long factoryLanes(TileEntityMekanism tile) {
         return tile instanceof TileEntityFactory
                 ? Measurements.activeLanes(((FactoryAccess)tile).questweft$activeStates()) : -1;
+    }
+
+    // Read through the selected endpoint, but count a live inventory frequency only once.
+    private static Object stockIdentity(TileEntity tile) {
+        if (!(tile instanceof TileEntityQuantumEntangloporter)) return storage(tile);
+        TileEntityQuantumEntangloporter port = (TileEntityQuantumEntangloporter) tile;
+        InventoryFrequency freq = port.getFreq();
+        if (freq == null || (!freq.isPublic() && freq.getOwner() == null)) return null;
+        return Measurements.liveFrequency(port.hasFrequency()
+                && FrequencyType.INVENTORY.getFrequencyManager(freq).getFrequency(freq.getKey()) == freq, freq);
     }
 
     private static Object storage(TileEntity tile) {

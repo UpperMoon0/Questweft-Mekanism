@@ -5,8 +5,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class MeasurementsTest {
+    @Test void sharedInventoryFrequencyExcludesStaleAndUnlinkedPorts() {
+        Object shared = new String("same");
+        Object otherOwner = new String("same");
+        java.util.Set<Object> identities = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        assertTrue(identities.add(Measurements.liveFrequency(true, shared)));
+        assertFalse(identities.add(Measurements.liveFrequency(true, shared)));
+        assertTrue(identities.add(Measurements.liveFrequency(true, otherOwner)));
+        assertNull(Measurements.liveFrequency(false, shared));
+        assertNull(Measurements.liveFrequency(true, null));
+    }
+
     @Test void batchesRequireEveryItemAndPositiveQuantities() {
         assertTrue(Measurements.exactBatch(12, 3, 4));
         assertFalse(Measurements.exactBatch(11, 3, 4));

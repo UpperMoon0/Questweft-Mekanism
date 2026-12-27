@@ -4,6 +4,41 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class QuantitiesTest {
+    private org.objectweb.asm.ClassReader bytecode(String name) throws java.io.IOException {
+        try (java.io.InputStream input = getClass().getResourceAsStream("/" + name + ".class")) {
+            assertNotNull(input);
+            return new org.objectweb.asm.ClassReader(input);
+        }
+    }
+
+    @Test public void sharedBuffersAreNeverLocalStock() throws Exception {
+        // Forge strips optional interfaces during launch. Inspect real bytes without loading
+        // those unrelated APIs (Redstone Flux and IC2) in the unit test JVM.
+        String root = "mekanism/common/tile/";
+        for (String name : new String[]{"transmitter/TileEntityUniversalCable", "transmitter/TileEntityPressurizedTube"}) {
+            org.objectweb.asm.ClassReader tile = bytecode(root + name);
+            assertEquals(root + "transmitter/TileEntityTransmitter", tile.getSuperName());
+        }
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        bytecode("dev/nstut/questweft/mekanism/LegacyMetrics").accept(node, 0);
+        java.util.Set<String> guards = new java.util.HashSet<>();
+        java.util.Set<String> calls = new java.util.HashSet<>();
+        for (org.objectweb.asm.tree.MethodNode method : node.methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
+                if ("localStock".equals(method.name) && insn instanceof org.objectweb.asm.tree.LdcInsnNode) {
+                    Object value = ((org.objectweb.asm.tree.LdcInsnNode)insn).cst;
+                    if (value instanceof org.objectweb.asm.Type) guards.add(((org.objectweb.asm.Type)value).getInternalName());
+                }
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode
+                        && "localStock".equals(((org.objectweb.asm.tree.MethodInsnNode)insn).name)) calls.add(method.name);
+            }
+        }
+        assertTrue(guards.contains(root + "TileEntityQuantumEntangloporter"));
+        assertTrue(guards.contains(root + "transmitter/TileEntityTransmitter"));
+        assertTrue(calls.contains("gas"));
+        assertEquals(2, calls.size());
+    }
+
     @Test public void requiresBothConsumptionAndOutput() {
         assertTrue(Quantities.committed(2, 2, 3, 3));
         assertFalse(Quantities.committed(0, 2, 3, 3));

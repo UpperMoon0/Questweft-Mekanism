@@ -2,6 +2,8 @@
 
 ## 0.0.1 — Unreleased
 
+- Prevented duplicate energy and chemical readings through shared Quantum Entangloporter frequencies and legacy transport networks.
+
 - Added standalone processing alongside factory processing for the four supported Mekanism releases.
 - Added Forge 1.16.5 QIO, boiler, evaporation, SPS, optional Generators and matrix FE measurements.
 - Added Forge 1.12.2 active lane, boiler, evaporation and matrix capacity readings. Kept the previous installed lane task separate.

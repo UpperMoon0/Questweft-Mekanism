@@ -6,6 +6,10 @@ import java.util.function.ToLongFunction;
 final class Measurements {
     private Measurements() {}
 
+    static Object liveFrequency(boolean active, Object frequency) {
+        return active ? frequency : null;
+    }
+
     static boolean exactBatch(int observed, int perOperation, int operations) {
         return perOperation > 0 && operations > 0 && observed == (long) perOperation * operations;
     }

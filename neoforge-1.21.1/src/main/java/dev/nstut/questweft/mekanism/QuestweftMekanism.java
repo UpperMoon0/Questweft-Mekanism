@@ -20,6 +20,7 @@ import mekanism.common.lib.multiblock.IInternalMultiblock;
 import mekanism.common.lib.multiblock.IMultiblock;
 import mekanism.common.lib.multiblock.MultiblockData;
 import mekanism.common.tile.base.TileEntityMekanism;
+import mekanism.common.tile.TileEntityQuantumEntangloporter;
 import mekanism.common.tile.factory.TileEntityFactory;
 import mekanism.common.tile.machine.TileEntityDigitalMiner;
 import dev.nstut.questweft.mekanism.mixin.FactoryAccess;
@@ -61,9 +62,9 @@ public final class QuestweftMekanism {
             register("miner_active", "minecraft:item/diamond_pickaxe", (tile, filter) ->
                     tile instanceof TileEntityDigitalMiner miner && filter.isEmpty() ? flag(miner.getActive()) : -1);
             Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle",
-                    QuestweftMekanism::chemicalStock, QuestweftMekanism::storageIdentity);
+                    QuestweftMekanism::chemicalStock, QuestweftMekanism::stockIdentity);
             Metrics.register(ID + ":energy_stored", POWER,
-                    QuestweftMekanism::energyStored, QuestweftMekanism::storageIdentity);
+                    QuestweftMekanism::energyStored, QuestweftMekanism::stockIdentity);
             Metrics.register(ID + ":qio_stock", STORAGE,
                     QuestweftMekanism::qioStock, QuestweftMekanism::frequency);
             Metrics.register(ID + ":qio_capacity", STORAGE, (tile, filter) -> {
@@ -110,6 +111,13 @@ public final class QuestweftMekanism {
 
     // A matrix's cell, port and casing all expose the same energy. Never cache a reference
     // across ticks, since Mekanism replaces the live structure when it reforms.
+    // Read through the selected endpoint, but count a live inventory frequency only once.
+    private static Object stockIdentity(BlockEntity tile) {
+        if (!(tile instanceof TileEntityQuantumEntangloporter)) return storageIdentity(tile);
+        TileEntityQuantumEntangloporter port = (TileEntityQuantumEntangloporter) tile;
+        return Measurements.liveFrequency(port.hasFrequency(), port.getFreq());
+    }
+
     private static Object storageIdentity(BlockEntity tile) {
         if (tile instanceof IMultiblock<?> || tile instanceof IInternalMultiblock) return formed(tile);
         return tile;

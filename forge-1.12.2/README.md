@@ -30,6 +30,8 @@ All IDs use the `questweft_mekanism` namespace. Filters are optional namespaced 
 | matrix_input, matrix_output | Gross input and output on the matrix's last completed tick, whole J/t |
 | matrix_cells, matrix_providers | Installed cells and providers |
 
+For `energy_joules` and `gas_stored`, links to Quantum Entangloporters, Universal Cables and Pressurized Tubes are unavailable. These blocks expose a remote buffer through multiple endpoints. Choose a machine, energy cube or gas tank instead. Matrix casings and cells use the dedicated matrix task.
+
 Shared matrix readings count once per live structure even with multiple linked ports. A changed structure identity restarts a sustained task. Positive fractional joules round down. Invalid or unrepresentable values are unavailable. Circulation can satisfy gross flow goals. Flow, gas stock, activity and partial work cannot establish manufacture, completed recipes or sustained parallel work. For a production objective choose **Completed standalone smelting, enriching or crushing operations**, bind an Energized Smelter and set input to `minecraft:iron_ore`, output to `minecraft:iron_ingot` and count to 64. Leave recipe blank. Mekanism 9.8 lacks registered recipe IDs. Factory and standalone tasks verify consumption and insertion separately. Additional processing types, reactors and QIO are outside this adapter.
 
 The Forge loading plugin checks the pinned item dispatch sites before wrapping them. Each original recipe runs once. The plugin counts running lanes from energy debit branches on both work and completion ticks. The temporary lane count resets each factory update. A different transformer replacing these sites can prevent readings. A changed binary requires revalidation.
