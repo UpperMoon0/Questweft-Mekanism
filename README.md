@@ -1,5 +1,6 @@
 # Questweft Mekanism
-\n![Project mark](mark.svg)
+
+![Project mark](mark.svg)
 
 Build FTB Quests chapters around a working Mekanism factory. Require two smelting lanes at once, one billion FE of Induction Matrix capacity, or ten minutes of continuous fusion. The server reads the machine your team has been assigned.
 
@@ -14,7 +15,7 @@ Install Questweft Mekanism, [Questweft](https://github.com/UpperMoon0/Questweft)
 | Forge 1.12.2 | 9.8.3.390 | Source reviewed, adapter pending |
 | Forge 1.16.5 | 10.1.2.457 | Source reviewed, adapter pending |
 | Forge 1.20.1 | 10.4.16.80 | Source reviewed, adapter pending |
-| NeoForge 1.21.1 | 10.7.20.86 | Development target |
+| NeoForge 1.21.1 | 10.7.20.86 | Build, 7 unit and binary checks, 2 machine GameTests passed |
 | NeoForge 26.1.2 | none verified | Upstream development branch only |
 | NeoForge 26.2 | none verified | Upstream development branch only |
 

@@ -5,6 +5,7 @@ repositories {
     }
 }
 dependencies {
+    testImplementation "org.ow2.asm:asm-tree:9.8"
     implementation('mekanism:Mekanism:1.21.1-10.7.20.86') { transitive = false }
     compileOnly('mekanism:Mekanism:1.21.1-10.7.20.86:generators') { transitive = false }
     if (providers.gradleProperty('withGenerators').isPresent()) {
