@@ -29,6 +29,14 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | fission_boil | Fission coolant boiled in mB/t, requires Generators | |
 | turbine_flow | Industrial Turbine steam processed in whole mB/t, requires Generators | |
 
+## Shared readings
+
+Use SINGLE for the team's primary link or LINKED for all its links. An operator can assign additional targets with `/questweft add Alex 13 64 30`. CLAIMED requires FTB Chunks. RADIUS centers on the primary link. Set a dimension ID for DIMENSION or AREA. AREA also needs two inclusive corners, such as `0 60 0 32 80 32`. SUM combines qualifying readings. LOWEST and HIGHEST select the extremes.
+
+When a task includes several targets, two QIO drive arrays on the same frequency represent one stock and capacity reading. Changing one array to a different frequency gives it a separate reading. Frequencies with the same private name belonging to different owners remain separate. An unlinked array has no QIO reading.
+
+A formed multiblock contributes once through any number of its ports, casings or linked internal components. For example, measuring a matrix through both induction ports and a cell reports the whole matrix energy once. An energy block filter still applies to the bound block. Disassembly makes the structure unavailable, including any internal cell that loses its link. Standalone tanks and machines remain separate. Machine activity, upgrades, factory lanes and energy consumption stay local to each machine.
+
 ## Factory completion count
 
 Use `questweft_mekanism:factory_processing` to count completed smelting, enriching or crushing operations at the bound factory. Set `count` to the desired number of operations. The optional `input` and `output` fields take item registry IDs. The `recipe` field takes the exact Mekanism recipe holder ID. Vanilla smelting recipes adapted by Mekanism use a synthetic path, such as `minecraft:/mekanism_generated/iron_ingot_from_smelting_raw_iron`. Leave the recipe field blank to accept any recipe satisfying the item filters.

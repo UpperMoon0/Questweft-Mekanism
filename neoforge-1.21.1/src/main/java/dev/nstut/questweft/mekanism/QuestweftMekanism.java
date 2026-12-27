@@ -16,6 +16,7 @@ import mekanism.common.content.matrix.MatrixMultiblockData;
 import mekanism.common.content.qio.IQIOFrequencyHolder;
 import mekanism.common.content.qio.QIOFrequency;
 import mekanism.common.content.sps.SPSMultiblockData;
+import mekanism.common.lib.multiblock.IInternalMultiblock;
 import mekanism.common.lib.multiblock.IMultiblock;
 import mekanism.common.lib.multiblock.MultiblockData;
 import mekanism.common.tile.base.TileEntityMekanism;
@@ -58,13 +59,16 @@ public final class QuestweftMekanism {
                     tile instanceof TileEntityFactory<?> factory && matches(tile, filter) ? factory.getLastUsage() : -1);
             register("miner_active", "minecraft:item/diamond_pickaxe", (tile, filter) ->
                     tile instanceof TileEntityDigitalMiner miner && filter.isEmpty() ? flag(miner.getActive()) : -1);
-            register("chemical_stock", "minecraft:item/glass_bottle", QuestweftMekanism::chemicalStock);
-            register("energy_stored", POWER, QuestweftMekanism::energyStored);
-            register("qio_stock", STORAGE, QuestweftMekanism::qioStock);
-            register("qio_capacity", STORAGE, (tile, filter) -> {
+            Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle",
+                    QuestweftMekanism::chemicalStock, QuestweftMekanism::storageIdentity);
+            Metrics.register(ID + ":energy_stored", POWER,
+                    QuestweftMekanism::energyStored, QuestweftMekanism::storageIdentity);
+            Metrics.register(ID + ":qio_stock", STORAGE,
+                    QuestweftMekanism::qioStock, QuestweftMekanism::frequency);
+            Metrics.register(ID + ":qio_capacity", STORAGE, (tile, filter) -> {
                 QIOFrequency qio = frequency(tile);
                 return qio == null || !filter.isEmpty() ? -1 : qio.getTotalItemCountCapacity();
-            });
+            }, QuestweftMekanism::frequency);
 
             structure("matrix_formed", POWER, MatrixMultiblockData.class, matrix -> 1);
             structure("matrix_capacity", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getStorageCap);
@@ -96,16 +100,25 @@ public final class QuestweftMekanism {
     }
 
     private static MultiblockData formed(BlockEntity tile) {
-        if (!(tile instanceof IMultiblock<?> part)) return null;
-        MultiblockData data = part.getMultiblock();
-        return data.isFormed() && data.inventoryID != null ? data : null;
+        MultiblockData data;
+        if (tile instanceof IMultiblock<?> part) data = part.getMultiblock();
+        else if (tile instanceof IInternalMultiblock inside) data = inside.getMultiblock();
+        else return null;
+        return data != null && data.isFormed() && data.inventoryID != null ? data : null;
+    }
+
+    // A matrix's cell, port and casing all expose the same energy. Never cache a reference
+    // across ticks, since Mekanism replaces the live structure when it reforms.
+    private static Object storageIdentity(BlockEntity tile) {
+        if (tile instanceof IMultiblock<?> || tile instanceof IInternalMultiblock) return formed(tile);
+        return tile;
     }
 
     static <T extends MultiblockData> void structure(String name, String icon, Class<T> type, ToLongFunction<T> measure) {
-        register(name, icon, (tile, filter) -> {
+        Metrics.register(ID + ":" + name, icon, (tile, filter) -> {
             MultiblockData data = formed(tile);
             return filter.isEmpty() && type.isInstance(data) ? measure.applyAsLong(type.cast(data)) : -1;
-        });
+        }, QuestweftMekanism::formed);
     }
 
     static long factoryLanes(BlockEntity tile, String filter) {
@@ -129,11 +142,10 @@ public final class QuestweftMekanism {
         Chemical chemical = MekanismAPI.CHEMICAL_REGISTRY.get(id);
         if (id.equals(MekanismAPI.EMPTY_CHEMICAL_KEY.location())) return -1;
         List<IChemicalTank> tanks;
-        if (tile instanceof IMultiblock<?>) {
-            MultiblockData data = formed(tile);
-            if (data == null) return -1;
+        Object storage = storageIdentity(tile);
+        if (storage instanceof MultiblockData data) {
             tanks = data.getChemicalTanks(null);
-        } else if (tile instanceof TileEntityMekanism machine) {
+        } else if (storage instanceof TileEntityMekanism machine) {
             tanks = machine.getChemicalTanks(null);
         } else return -1;
         return Measurements.total(tanks, tank -> tank.getStack().getChemical() == chemical ? tank.getStored() : 0);
@@ -141,12 +153,12 @@ public final class QuestweftMekanism {
 
     static long energyStored(BlockEntity tile, String filter) {
         if (!matches(tile, filter)) return -1;
-        if (tile instanceof IMultiblock<?>) {
-            MultiblockData data = formed(tile);
-            if (data instanceof MatrixMultiblockData matrix) return matrix.getEnergy();
-            return data == null ? -1 : Measurements.total(data.getEnergyContainers(null), IEnergyContainer::getEnergy);
+        Object storage = storageIdentity(tile);
+        if (storage instanceof MatrixMultiblockData matrix) return matrix.getEnergy();
+        if (storage instanceof MultiblockData data) {
+            return Measurements.total(data.getEnergyContainers(null), IEnergyContainer::getEnergy);
         }
-        if (!(tile instanceof TileEntityMekanism machine)) return -1;
+        if (!(storage instanceof TileEntityMekanism machine)) return -1;
         return Measurements.total(machine.getEnergyContainers(null), IEnergyContainer::getEnergy);
     }
 

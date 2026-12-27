@@ -2,6 +2,14 @@ package dev.nstut.questweft.mekanism;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
+import dev.nstut.questweft.api.Metrics;
+import mekanism.api.security.SecurityMode;
+import mekanism.common.lib.frequency.Frequency.FrequencyIdentity;
+import mekanism.common.lib.frequency.FrequencyType;
+import mekanism.common.tile.qio.TileEntityQIODriveArray;
+import mekanism.common.tile.multiblock.TileEntityInductionCasing;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import dev.ftb.mods.ftbquests.quest.task.TaskTypes;
 import mekanism.common.content.blocktype.FactoryType;
@@ -36,11 +44,83 @@ public final class MekanismGameTest {
                 && output.is(Items.IRON_INGOT)) operations.add(operation);
     }
 
+    private static Object identity(String metric, BlockEntity target) {
+        return Metrics.identity(ResourceLocation.fromNamespaceAndPath(QuestweftMekanism.ID, metric), target);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void qioFrequencyScope(GameTestHelper test) {
+        BlockPos a = new BlockPos(0, 1, 1);
+        BlockPos b = new BlockPos(2, 1, 1);
+        test.setBlock(a, MekanismBlocks.QIO_DRIVE_ARRAY.defaultState());
+        test.setBlock(b, MekanismBlocks.QIO_DRIVE_ARRAY.defaultState());
+        TileEntityQIODriveArray first = test.getBlockEntity(a);
+        TileEntityQIODriveArray second = test.getBlockEntity(b);
+        test.assertTrue(identity("qio_stock", first) == null, "Unlinked QIO endpoint is available");
+        UUID owner = UUID.fromString("00000000-0000-4000-8000-000000000001");
+        UUID other = UUID.fromString("00000000-0000-4000-8000-000000000002");
+        var shared = new FrequencyIdentity("QuestweftTest", SecurityMode.PRIVATE, owner);
+        var distinct = new FrequencyIdentity("QuestweftTest", SecurityMode.PRIVATE, other);
+        try {
+            first.setFrequency(FrequencyType.QIO, shared, owner);
+            second.setFrequency(FrequencyType.QIO, shared, owner);
+            for (String metric : new String[]{"qio_stock", "qio_capacity"}) {
+                Object key = identity(metric, first);
+                test.assertTrue(key != null && key == identity(metric, second), "Shared QIO frequency counted twice");
+            }
+            test.assertTrue(identity("machine_active", first) != identity("machine_active", second), "Local tasks merged");
+            second.setFrequency(FrequencyType.QIO, distinct, other);
+            test.assertTrue(identity("qio_stock", second) != null && identity("qio_stock", first) != identity("qio_stock", second),
+                    "Independent private frequencies with the same name merged");
+            first.removeFrequency(FrequencyType.QIO, shared, owner);
+            test.assertTrue(identity("qio_stock", first) == null, "Removed QIO frequency still available");
+        } finally {
+            first.removeFrequency(FrequencyType.QIO, shared, owner);
+            second.removeFrequency(FrequencyType.QIO, distinct, other);
+        }
+        test.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 140)
+    public static void inductionMatrixScope(GameTestHelper test) {
+        BlockPos a = new BlockPos(0, 1, 1);
+        BlockPos b = new BlockPos(2, 1, 1);
+        BlockPos cell = new BlockPos(1, 1, 1);
+        BlockPos frame = new BlockPos(1, 2, 1);
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(2, 2, 2))) {
+            var block = pos.equals(cell) ? MekanismBlocks.BASIC_INDUCTION_CELL.defaultState()
+                    : pos.equals(a) || pos.equals(b) ? MekanismBlocks.INDUCTION_PORT.defaultState()
+                    : MekanismBlocks.INDUCTION_CASING.defaultState();
+            test.setBlock(pos.immutable(), block);
+        }
+        TileEntityInductionCasing first = test.getBlockEntity(a);
+        TileEntityInductionCasing second = test.getBlockEntity(b);
+        test.runAfterDelay(40, () -> {
+            var matrix = first.getMultiblock();
+            test.assertTrue(matrix.isFormed() && matrix.getStorageCap() > 0, "Matrix did not form");
+            for (String metric : new String[]{"matrix_capacity", "matrix_formed", "matrix_input", "matrix_output",
+                    "matrix_capacity_fe", "energy_stored"}) {
+                test.assertTrue(identity(metric, first) == matrix && identity(metric, second) == matrix,
+                        "Duplicate matrix measurement for " + metric);
+            }
+            test.assertTrue(identity("energy_stored", test.getBlockEntity(cell)) == matrix, "Cell counted twice");
+            test.assertTrue(QuestweftMekanism.energyStored(first, "mekanism:induction_casing") == -1,
+                    "Energy filter ignored the bound port");
+            test.setBlock(frame, Blocks.AIR);
+        });
+        test.runAfterDelay(80, () -> {
+            test.assertTrue(identity("matrix_capacity", first) == null, "Dismantled matrix still counted");
+            test.assertTrue(QuestweftMekanism.energyStored(second, "") == -1, "Stale matrix energy");
+            test.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void chemicalStorage(GameTestHelper test) {
         BlockPos pos = new BlockPos(1, 1, 1);
         test.setBlock(pos, MekanismBlocks.BASIC_CHEMICAL_TANK.defaultState());
         TileEntityChemicalTank tank = test.getBlockEntity(pos);
+        test.assertTrue(identity("chemical_stock", tank) == tank, "Standalone tank should remain local");
         test.assertTrue(QuestweftMekanism.chemicalStock(tank, "mekanism:hydrogen") == 0, "Empty tank unavailable");
         tank.getChemicalTank().setStack(MekanismChemicals.HYDROGEN.asStack(1234));
         test.assertTrue(QuestweftMekanism.chemicalStock(tank, "mekanism:hydrogen") == 1234, "Wrong hydrogen amount");

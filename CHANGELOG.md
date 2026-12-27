@@ -4,5 +4,7 @@
 
 - Added NeoForge 1.21.1 snapshots for machine activity, parallel processing, installed upgrades, energy, chemical tanks, QIO and industrial multiblocks.
 - Added completion counting for smelting, enriching and crushing factories with optional recipe, input and output filters.
+- Prevented duplicate shared readings through multiple QIO endpoints or ports on one formed multiblock.
 - Added optional Mekanism Generators measurements for reactor operation and turbine flow.
 - Added a real factory GameTest fixture and measurement unit tests.
+- Added team linking, detection scopes and shared measurement identity for NeoForge 1.21.1.
