@@ -6,8 +6,9 @@ public final class SpsWindow {
         SpsWindow questweft$window();
     }
 
-    private final long[] inputs = new long[20];
-    private final long[] outputs = new long[20];
+    private static final int WIDTH = 20;
+    private final long[] inputs = new long[WIDTH + 1];
+    private final long[] outputs = new long[WIDTH + 1];
     private long last;
     private int index;
     private int samples;
@@ -28,9 +29,13 @@ public final class SpsWindow {
     }
 
     public long read(long now, boolean production) {
-        if (samples < inputs.length || now != last) return -1;
+        // Both sides of the machine tick read [now - WIDTH, now). Exclude the open bucket.
+        boolean open = last == now;
+        if ((!open && last != now - 1) || samples < (open ? WIDTH + 1 : WIDTH)) return -1;
+        long[] values = production ? outputs : inputs;
         long sum = 0;
-        for (long value : production ? outputs : inputs) {
+        for (int i = 0; i < WIDTH; i++) {
+            long value = values[(index + values.length - i - (open ? 1 : 0)) % values.length];
             if (value < 0 || value > Long.MAX_VALUE - sum) return -1;
             sum += value;
         }

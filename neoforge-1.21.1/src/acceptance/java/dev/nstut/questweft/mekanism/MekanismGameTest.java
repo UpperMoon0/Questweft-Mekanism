@@ -82,6 +82,12 @@ public final class MekanismGameTest {
             }
             test.assertTrue(data.outputTank.getStored() == 1, "Reaction failed");
             data.outputTank.setEmpty();
+            test.assertTrue(rates.read(now, true) == 0, "Open tick changed a completed interval");
+        });
+        test.runAfterDelay(22, () -> {
+            long now = test.getLevel().getGameTime();
+            test.assertTrue(rates.read(now, true) == 1, "Pre-tick sample missed the completed reaction");
+            data.tick(test.getLevel());
             test.assertTrue(rates.read(now, false) == amount, "Polonium overcounted requested input");
             test.assertTrue(rates.read(now, true) == 1, "Ejecting antimatter lost the reaction");
             data.setFormedForce(false);

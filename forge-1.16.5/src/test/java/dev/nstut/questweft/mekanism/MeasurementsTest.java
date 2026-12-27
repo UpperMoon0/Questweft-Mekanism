@@ -23,16 +23,23 @@ class MeasurementsTest {
         assertEquals(-1, window.read(19, true));
         window.begin(20);
         window.commit(50, 0);
-        assertEquals(150, window.read(20, false));
-        assertEquals(1, window.read(20, true));
-        assertEquals(-1, window.read(21, true));
+        assertEquals(-1, window.read(20, true));
+        assertEquals(150, window.read(21, false));
+        assertEquals(1, window.read(21, true));
         window.begin(21);
-        assertEquals(50, window.read(21, false));
-        assertEquals(0, window.read(21, true));
+        window.commit(20, 2);
+        assertEquals(150, window.read(21, false));
+        assertEquals(1, window.read(21, true));
+        assertEquals(70, window.read(22, false));
+        assertEquals(2, window.read(22, true));
+        assertEquals(-1, window.read(23, true));
         window.begin(23);
         assertEquals(-1, window.read(23, true));
         for (int t = 24; t <= 42; t++) window.begin(t);
-        assertEquals(0, window.read(42, false));
+        assertEquals(-1, window.read(42, false));
+        assertEquals(0, window.read(43, false));
+        window.begin(43);
+        assertEquals(0, window.read(43, true));
     }
 
     @Test void sharedInventoryFrequencyExcludesStaleAndUnlinkedPorts() {
