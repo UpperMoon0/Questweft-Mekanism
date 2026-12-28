@@ -9,9 +9,8 @@ These are upstream candidates only. FTB dependencies, game startup and machine a
 | 1.20.1 | Forge | 10.4.16.80 | uxe1WQp4 | Th4Czz4N |
 | 1.21.1 | NeoForge | 10.7.20.86 | FySlQ9qE | iOQs2QhH |
 | 26.1.2 | NeoForge | development only | — | — |
-| 26.2 | NeoForge | development only | — | — |
 
-Checked [Mekanism](https://api.modrinth.com/v2/project/Ce6I4WUE/version), [Generators](https://api.modrinth.com/v2/project/OFVYKsAk/version), [ModMaven](https://modmaven.dev/mekanism/Mekanism/maven-metadata.xml) and [upstream refs](https://github.com/mekanism/Mekanism). No matching stable build for 26.1.2 or 26.2 in those catalogs. Modrinth NeoForge searches yielded add-ons only. 26.4.1 is a different target. Branches 26.1 (4718860a0c98598cf1b34e9f631b24eaa7c7ff47) and 26.2 (ac2e47a6bb0a7d6228cafc28987b1f7603998283) declare the requested game versions in gradle.properties. Both introduce transaction commit in src/api/java/mekanism/api/recipes/cache/CachedRecipe.java around line 285. Observing finishProcessing before commit would award rolled-back operations.
+Checked [Mekanism](https://api.modrinth.com/v2/project/Ce6I4WUE/version), [Generators](https://api.modrinth.com/v2/project/OFVYKsAk/version), [ModMaven](https://modmaven.dev/mekanism/Mekanism/maven-metadata.xml) and [upstream refs](https://github.com/mekanism/Mekanism). No matching stable build for 26.1.2 in those catalogs. Modrinth NeoForge searches yielded add-ons only. 26.4.1 is a different target. The 26.1 branch (4718860a0c98598cf1b34e9f631b24eaa7c7ff47) introduces transaction commit in src/api/java/mekanism/api/recipes/cache/CachedRecipe.java around line 285. Observing finishProcessing before commit would award rolled-back operations.
 
 For 1.16.5 through 1.21.1, ModMaven serves the main jar and generators classifier for `mekanism:Mekanism:<minecraft>-<version>`. Inspected corresponding sources jars including API and generators classes. SHA-256 in ascending game version order
 

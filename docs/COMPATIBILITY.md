@@ -9,7 +9,7 @@ The table covers the Questweft Mekanism 0.0.1 development builds. Use the same v
 | [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 47 |
 | [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 47 |
 
-There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 or 26.2 in the [reviewed catalogs](UPSTREAM.md). Development branches use a different recipe transaction lifecycle.
+There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [reviewed catalogs](UPSTREAM.md). Development branches use a different recipe transaction lifecycle.
 
 | Task IDs | 1.12.2 | 1.16.5 | 1.20.1 | 1.21.1 |
 |---|---|---|---|---|

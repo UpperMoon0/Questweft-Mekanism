@@ -34,7 +34,6 @@ Install Questweft Mekanism, [Questweft](https://github.com/UpperMoon0/Questweft)
 | Forge 1.20.1 | 10.4.16.80 | Empty energy cube GameTest passed |
 | NeoForge 1.21.1 | 10.7.20.86 | Build, 14 JVM checks and 9 GameTests passed with Generators |
 | NeoForge 26.1.2 | none verified | Upstream development branch only |
-| NeoForge 26.2 | none verified | Upstream development branch only |
 
 The 1.21.1 build pins NeoForge 21.1.240, Questweft 0.0.1, FTB Quests 2101.1.42, Library 2101.1.41, Teams 2101.1.12 and Architectury 13.0.11. [Source evidence and compatibility notes](docs/UPSTREAM.md) cover all six targets.
 
