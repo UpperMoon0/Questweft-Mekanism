@@ -41,3 +41,14 @@ The SPS fixture constructs a seven-block-wide shell with a port and coil. It wai
 With Generators installed, the server builds a fission reactor with two fuel assemblies and a control rod. It supplies coolant and five units of fissile fuel, observes burning at one unit per tick and checks five units of waste after depletion. The fusion fixture fills a hohlraum and supplies a 2 GJ ignition pulse. The turbine fixture installs six blades, a coil, condensers and a vent, supplies 10,000 mB of steam and checks generation. Each fixture breaks a required component and verifies the invalidated structure no longer supplies a shared reading.
 
 The server places ordinary blocks, supplies test inputs and energy through machine APIs and waits for Mekanism's own formation and processing ticks. These are automated server tests with controlled resources. They do not exercise manual placement, player-facing quest credit, multiplayer synchronization or the graphical editor.
+
+## Forge acceptance profiles
+
+Run the project from the version directory, with Questweft 0.0.1 available in the configured Maven repository. Use the dependency versions listed in the corresponding README. Run acceptance in an isolated development directory. A successful launch alone is insufficient.
+
+| Version | Invocation | Expected evidence |
+| --- | --- | --- |
+| Forge 1.20.1 · Mekanism 10.4.16.80 | `../gradlew runGameTestServer -Pacceptance` | 4 required tests passed |
+| Forge 1.20.1 with matching Generators | `../gradlew runGameTestServer -Pacceptance -PwithGenerators` | 7 required tests passed |
+
+On Forge 1.20.1 the four structures are the SPS, evaporation plant, boiler and Induction Matrix. The optional three tests are fission, fusion and turbine. The matrix test replaces the broken casing, reads the remaining charge and checks both ports resolve to the same reformed structure.

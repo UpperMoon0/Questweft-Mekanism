@@ -76,3 +76,32 @@ publishing {
         }
     }
 }
+
+if (providers.gradleProperty('acceptance').isPresent()) {
+    def withGenerators = providers.gradleProperty('withGenerators').isPresent()
+    def expected = withGenerators ? 7 : 4
+    if (withGenerators) {
+        sourceSets.main.java.srcDir 'src/generatorTest/java'
+        dependencies {
+            runtimeOnly fg.deobf('mekanism:Mekanism:1.20.1-10.4.16.80:generators') { transitive = false }
+        }
+    }
+    sourceSets.main.java.srcDir 'src/acceptance/java'
+    sourceSets.main.resources.srcDir 'src/acceptance/resources'
+    minecraft.runs.create('gameTestServer') {
+        property 'forge.enabledGameTestNamespaces', 'questweft_mekanism'
+    }
+    tasks.withType(Jar).configureEach { enabled = false }
+    tasks.matching { it.name == 'downloadAssets' }.configureEach { enabled = false }
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+        def log = project.file('build/run-gameTestServer/logs/latest.log')
+        long started
+        doFirst { started = System.currentTimeMillis() }
+        doLast {
+            if (!log.isFile() || log.lastModified() < started ||
+                    !log.getText('UTF-8').contains("All ${expected} required tests passed")) {
+                throw new GradleException("Missing successful structure tests in ${log}")
+            }
+        }
+    }
+}
