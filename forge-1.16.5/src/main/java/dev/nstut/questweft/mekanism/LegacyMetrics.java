@@ -65,8 +65,13 @@ public final class LegacyMetrics {
         qio("qio_type_capacity", QIOFrequency::getTotalItemTypeCapacity);
         matrix("matrix_capacity_fe", data -> MekanismConfig.general.blacklistForge.get() ? -1
                 : data.getStorageCap().multiply(MekanismConfig.general.TO_FORGE.get()).longValue());
+        structure("boiler_formed", "minecraft:item/water_bucket", BoilerMultiblockData.class, b -> 1);
+        structure("boiler_heaters", "minecraft:item/water_bucket", BoilerMultiblockData.class, b -> b.superheatingElements);
+        structure("boiler_water", "minecraft:item/water_bucket", BoilerMultiblockData.class, b -> b.waterTank.getFluidAmount());
+        structure("boiler_steam", "minecraft:item/water_bucket", BoilerMultiblockData.class, b -> b.steamTank.getStored());
         structure("boiler_rate", "minecraft:item/water_bucket", BoilerMultiblockData.class, boiler -> boiler.lastBoilRate);
         structure("evaporation_formed", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> 1);
+        structure("sps_formed", "minecraft:item/nether_star", SPSMultiblockData.class, s -> 1);
         structure("sps_energy", "minecraft:item/redstone", SPSMultiblockData.class, sps -> sps.lastReceivedEnergy.longValue());
         structure("sps_antimatter", "minecraft:item/nether_star", SPSMultiblockData.class, sps -> sps.outputTank.getStored());
         spsRate("sps_production", true);

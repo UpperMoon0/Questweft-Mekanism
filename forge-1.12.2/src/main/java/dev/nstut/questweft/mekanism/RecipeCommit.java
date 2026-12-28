@@ -4,6 +4,9 @@ import dev.nstut.questweft.api.Processing;
 import dev.nstut.questweft.api.ResourceEvents;
 import dev.nstut.questweft.ProcessingTask;
 import mekanism.api.gas.GasTank;
+import mekanism.common.InfuseStorage;
+import mekanism.common.recipe.machines.AdvancedMachineRecipe;
+import mekanism.common.recipe.machines.MetallurgicInfuserRecipe;
 import mekanism.common.recipe.machines.CrystallizerRecipe;
 import mekanism.common.recipe.machines.OxidationRecipe;
 import net.minecraft.util.ResourceLocation;
@@ -24,8 +27,27 @@ public final class RecipeCommit {
         ItemStack before = slots.get(input).copy();
         int existing = slots.get(output).getCount();
         recipe.operate(slots, input, output);
-        ItemStack produced = recipe.getOutput().output;
-        int used = recipe.getInput().ingredient.getCount();
+        report(machine, slots, input, output, before, existing, recipe.getInput().ingredient.getCount(), recipe.getOutput().output);
+    }
+
+    public static void run(AdvancedMachineRecipe<?> recipe, NonNullList<ItemStack> slots,
+                           int input, int output, GasTank gas, int needed, TileEntity machine) {
+        ItemStack before = slots.get(input).copy();
+        int existing = slots.get(output).getCount();
+        recipe.operate(slots, input, output, gas, needed);
+        report(machine, slots, input, output, before, existing, recipe.getInput().itemStack.getCount(), recipe.getOutput().output);
+    }
+
+    public static void run(MetallurgicInfuserRecipe recipe, NonNullList<ItemStack> slots,
+                           int input, int output, InfuseStorage tank, TileEntity machine) {
+        ItemStack before = slots.get(input).copy();
+        int existing = slots.get(output).getCount();
+        recipe.output(slots, input, output, tank);
+        report(machine, slots, input, output, before, existing, recipe.getInput().inputStack.getCount(), recipe.getOutput().output);
+    }
+
+    private static void report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,
+                               ItemStack before, int existing, int used, ItemStack produced) {
         ItemStack actual = slots.get(output);
         if (before.isEmpty() || !Quantities.committed(before.getCount() - slots.get(input).getCount(), used,
                 actual.getCount() - existing, produced.getCount())

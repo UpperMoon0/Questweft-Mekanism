@@ -29,6 +29,11 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | matrix_capacity_fe | Cell capacity converted to whole FE by Mekanism when enabled | |
 | matrix_input | Input in J during the last matrix tick | |
 | matrix_output | Output in J during the last matrix tick | |
+| boiler_formed, turbine_formed, fusion_formed, fission_formed, sps_formed | 1 per distinct formed structure, including idle structures | |
+| boiler_heaters | Installed superheating elements | |
+| boiler_water, boiler_steam | Current tank contents in mB | |
+| turbine_blades, turbine_condensers, turbine_coils, turbine_vents | Installed components of the selected kind | |
+| turbine_input | Last steam intake in mB/t, including steam retained in the tank | |
 | boiler_rate | Thermoelectric Boiler water boiled in mB/t | |
 | evaporation_height | Formed plant height in blocks | |
 | evaporation_output | Current contents of the output tank in mB | |
@@ -89,11 +94,17 @@ A formed multiblock contributes once through any number of its ports, casings or
 
 ## Machine and factory completion counts
 
-Use `questweft_mekanism:machine_processing` for a standalone Energized Smelter, Crusher or Enrichment Chamber. For example, link an Energized Smelter, choose **Completed standalone smelting, enriching or crushing operations**, set input to `minecraft:raw_iron`, output to `minecraft:iron_ingot` and count to 64. Use `minecraft:iron_ore` as input on Minecraft 1.12.2 and 1.16.5. On 1.12.2 leave recipe blank because the upstream recipes have no registered IDs. Each task covers its own machine family, so upgrading to a factory changes which task receives credit.
+| Operation | Standalone | Factory |
+|---|---|---|
+| Smelting, crushing, enriching, compressing, injecting, purifying | All versions | All versions |
+| Metallurgic infusing | All versions | Mekanism 10 |
+| Painting, nucleosynthesis | Mekanism 10 | — |
 
-Use `questweft_mekanism:factory_processing` to count completed smelting, enriching or crushing operations at the bound factory. Set `count` to the desired number of operations. The optional `input` and `output` fields take item registry IDs. The `recipe` field takes the exact Mekanism recipe holder ID. Vanilla smelting recipes adapted by Mekanism use a synthetic path, such as `minecraft:/mekanism_generated/iron_ingot_from_smelting_raw_iron`. Leave the recipe field blank to accept any recipe satisfying the item filters.
+Use `questweft_mekanism:machine_processing` for standalone machines. For example, link an Energized Smelter, choose **Completed Mekanism machine operations**, set input to `minecraft:raw_iron`, output to `minecraft:iron_ingot` and count to 64. Use `minecraft:iron_ore` as input on Minecraft 1.12.2 and 1.16.5. On 1.12.2 leave recipe blank because the upstream recipes have no registered IDs. Each task covers its own machine family, so upgrading to a factory changes which task receives credit.
 
-Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. Single machines, chemical processing and other factory types do not contribute to this task.
+Use `questweft_mekanism:factory_processing` to count operations in the table above at the bound factory. Set `count` to the desired number of operations. The optional `input` and `output` fields take item registry IDs. The `recipe` field takes the exact Mekanism recipe holder ID. Vanilla smelting recipes adapted by Mekanism use a synthetic path, such as `minecraft:/mekanism_generated/iron_ingot_from_smelting_raw_iron`. Leave the recipe field blank to accept any recipe satisfying the item filters.
+
+Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. For chemical-assisted recipes, match the item input and output. Use the recipe ID on Mekanism 10 to distinguish chemicals. These events give no credit for chemical consumption. Combining and sawing are outside this table.
 
 The core `questweft:item_production` task also receives the actual item yield of these verified operations. A batch producing three items credits three units to this task and one operation to the machine task. Only count final products if intermediate stages should not contribute.
 

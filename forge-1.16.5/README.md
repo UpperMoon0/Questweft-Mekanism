@@ -10,7 +10,7 @@ All names below use the `questweft_mekanism` namespace. Supply an optional exact
 
 | Task | Reading |
 | --- | --- |
-| machine_processing, factory_processing | Completed smelting, crushing or enriching operations in standalone machines and factories respectively. Optional recipe, input and output registry IDs |
+| machine_processing, factory_processing | [Verified operations](../docs/TASKS.md#machine-and-factory-completion-counts) in standalone machines and factories respectively. Optional recipe, input and output registry IDs |
 | qio_stock, qio_capacity | Stored item count or capacity across a live QIO frequency, shared across endpoints. Stock accepts an optional default-stack item ID |
 | matrix_energy, matrix_transfer | Stored charge in J and transfer rating in J/t |
 | evaporation_height, evaporation_output | Formed plant height in blocks and output stock in mB |

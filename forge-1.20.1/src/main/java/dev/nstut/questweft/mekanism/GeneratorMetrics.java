@@ -32,6 +32,14 @@ final class GeneratorMetrics {
                 reactor -> flag(reactor.isBurning()));
         structure("fission_boil", "minecraft:item/water_bucket", FissionReactorMultiblockData.class,
                 reactor -> reactor.lastBoilRate);
+        structure("turbine_formed", "minecraft:item/feather", TurbineMultiblockData.class, t -> 1);
+        structure("turbine_blades", "minecraft:item/feather", TurbineMultiblockData.class, t -> t.blades);
+        structure("turbine_condensers", "minecraft:item/feather", TurbineMultiblockData.class, t -> t.condensers);
+        structure("turbine_coils", "minecraft:item/feather", TurbineMultiblockData.class, t -> t.coils);
+        structure("turbine_vents", "minecraft:item/feather", TurbineMultiblockData.class, t -> t.vents);
+        structure("turbine_input", "minecraft:item/feather", TurbineMultiblockData.class, t -> t.lastSteamInput);
+        structure("fusion_formed", "minecraft:item/blaze_powder", FusionReactorMultiblockData.class, r -> 1);
+        structure("fission_formed", "minecraft:item/blaze_rod", FissionReactorMultiblockData.class, r -> 1);
         structure("turbine_flow", "minecraft:item/feather", TurbineMultiblockData.class,
                 turbine -> turbine.clientFlow);
     }

@@ -11,7 +11,8 @@ public class RecipeTransformerTest {
         RecipeTransformer transformer = new RecipeTransformer();
         for (String target : new String[]{"mekanism.common.tile.TileEntityFactory",
                 "mekanism.common.tile.TileEntityChemicalOxidizer", "mekanism.common.tile.TileEntityChemicalCrystallizer",
-                "mekanism.common.tile.prefab.TileEntityElectricMachine"}) {
+                "mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine",
+                "mekanism.common.tile.TileEntityMetallurgicInfuser", "mekanism.common.tile.prefab.TileEntityElectricMachine"}) {
             byte[] original;
             try (InputStream stream = getClass().getResourceAsStream("/" + target.replace('.', '/') + ".class")) {
                 assertNotNull(stream);
@@ -44,10 +45,14 @@ public class RecipeTransformerTest {
                     if (target.contains("Chemical")) {
                         assertTrue(call.desc.contains("Lmekanism/api/gas/GasTank;"));
                         assertTrue(call.desc.endsWith("Lnet/minecraft/tileentity/TileEntity;)V"));
+                    } else if (call.desc.contains("AdvancedMachineRecipe;")) {
+                        assertTrue(call.desc.contains(";IILmekanism/api/gas/GasTank;I"));
+                    } else if (target.endsWith("MetallurgicInfuser")) {
+                        assertTrue(call.desc.contains(";IILmekanism/common/InfuseStorage;"));
                     } else assertEquals("(Lmekanism/common/recipe/machines/BasicMachineRecipe;Lnet/minecraft/util/NonNullList;IILnet/minecraft/tileentity/TileEntity;)V", call.desc);
                 }
             }
-            assertEquals(1, hooks);
+            assertEquals(factory ? 2 : 1, hooks);
             assertEquals(factory ? 3 : 0, laneWrites);
         }
     }

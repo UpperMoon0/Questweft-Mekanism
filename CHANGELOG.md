@@ -2,6 +2,9 @@
 
 ## 0.0.1 — Unreleased
 
+- Added boiler stock and component counts, turbine components and intake, and explicit formation objectives.
+- Extended verified item operations to compressing, injecting, purifying and metallurgic infusing. Mekanism 10 adds painting, nucleosynthesis and infusing factory lanes.
+
 - SPS rates use the previous 20 completed ticks so sampling before or after the machine tick gives the same result.
 - Added cumulative oxidizer production and crystallizer consumption. Linked verified item yields to the core item production task on all four targets.
 - Added SPS-specific chemical orders and an endpoint identification task for Mekanism 10.

@@ -48,6 +48,10 @@ public final class LegacyMetrics {
         local(event, "miner_active", t -> t instanceof TileEntityDigitalMiner ? bit(((IActiveState)t).getActive()) : -1);
         local(event, "evaporation_formed", t -> t instanceof TileEntityThermalEvaporationController
                 && ((IActiveState)t).getActive() ? 1 : -1);
+        boiler(event, "boiler_formed", b -> 1);
+        boiler(event, "boiler_heaters", b -> b.superheatingElements);
+        boiler(event, "boiler_water", b -> b.waterStored == null ? 0 : b.waterStored.amount);
+        boiler(event, "boiler_steam", b -> b.steamStored == null ? 0 : b.steamStored.amount);
         Metrics.register(event, ID + ":boiler_rate", "minecraft:items/bucket_water", (tile, filter) -> {
             if (!(tile instanceof TileEntityBoilerCasing) || !matches(tile, filter)) return -1;
             TileEntityBoilerCasing boiler = (TileEntityBoilerCasing)tile;
@@ -87,6 +91,15 @@ public final class LegacyMetrics {
 
     private static SynchronizedMatrixData structure(TileEntity tile) {
         return tile instanceof TileEntityInductionCasing ? ((TileEntityInductionCasing)tile).structure : null;
+    }
+
+    private static void boiler(RegistryEvent.Register<TaskType> event, String name,
+                               ToLongFunction<mekanism.common.content.boiler.SynchronizedBoilerData> read) {
+        Metrics.register(event, ID + ":" + name, "minecraft:items/bucket_water", (tile, filter) -> {
+            if (!(tile instanceof TileEntityBoilerCasing) || !filter.isEmpty()) return -1;
+            TileEntityBoilerCasing part = (TileEntityBoilerCasing) tile;
+            return part.structure == null ? -1 : read.applyAsLong(part.structure);
+        }, tile -> tile instanceof TileEntityBoilerCasing ? ((TileEntityBoilerCasing) tile).structure : null);
     }
 
     private static void matrix(RegistryEvent.Register<TaskType> event, String name, ToLongFunction<SynchronizedMatrixData> read) {

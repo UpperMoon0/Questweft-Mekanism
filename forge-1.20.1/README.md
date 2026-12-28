@@ -6,7 +6,7 @@ The optional Generators module uses the same version. Gas, infusion, pigment and
 
 Use the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) to select team links, dimension, area, radius or claims. Read the [task reference](../docs/TASKS.md) for units and supported operations.
 
-Use `machine_processing` for standalone smelting, crushing and enriching. Use `factory_processing` for their factory counterparts. Both support optional input, output and recipe IDs.
+Use `machine_processing` for [standalone operations](../docs/TASKS.md#machine-and-factory-completion-counts). Use `factory_processing` for their factory counterparts. Both support optional input, output and recipe IDs.
 
 Build and publish the Forge core to Maven Local once. Then run the following from this directory.
 

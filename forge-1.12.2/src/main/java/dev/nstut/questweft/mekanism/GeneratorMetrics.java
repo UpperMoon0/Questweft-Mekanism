@@ -34,9 +34,25 @@ final class GeneratorMetrics {
             FusionReactor reactor = fusion(tile);
             return reactor == null || !filter.isEmpty() ? -1 : Quantities.whole(reactor.getFuelTank().getStored());
         }, GeneratorMetrics::fusion);
+        turbineMetric(event, "turbine_formed", t -> 1);
+        turbineMetric(event, "turbine_blades", t -> t.blades);
+        turbineMetric(event, "turbine_condensers", t -> t.condensers);
+        turbineMetric(event, "turbine_coils", t -> t.coils);
+        turbineMetric(event, "turbine_vents", t -> t.vents);
+        turbineMetric(event, "turbine_input", t -> t.lastSteamInput);
+        Metrics.register(event, LegacyMetrics.ID + ":fusion_formed", "minecraft:items/blaze_powder",
+                (tile, filter) -> filter.isEmpty() && fusion(tile) != null ? 1 : -1, GeneratorMetrics::fusion);
         Metrics.register(event, LegacyMetrics.ID + ":turbine_flow", "minecraft:items/feather", (tile, filter) -> {
             SynchronizedTurbineData turbine = turbine(tile);
             return turbine == null || !filter.isEmpty() ? -1 : turbine.clientFlow;
+        }, GeneratorMetrics::turbine);
+    }
+
+    private static void turbineMetric(RegistryEvent.Register<TaskType> event, String name,
+                                      java.util.function.ToLongFunction<SynchronizedTurbineData> read) {
+        Metrics.register(event, LegacyMetrics.ID + ":" + name, "minecraft:items/feather", (tile, filter) -> {
+            SynchronizedTurbineData data = turbine(tile);
+            return data == null || !filter.isEmpty() ? -1 : read.applyAsLong(data);
         }, GeneratorMetrics::turbine);
     }
 

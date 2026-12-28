@@ -87,8 +87,13 @@ public final class QuestweftMekanism {
             structure("evaporation_output", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> plant.outputTank.getFluidAmount());
             structure("matrix_input", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getLastInput);
             structure("matrix_output", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getLastOutput);
+            structure("boiler_formed", "minecraft:item/water_bucket", BoilerMultiblockData.class, b -> 1);
+            structure("boiler_heaters", "minecraft:item/water_bucket", BoilerMultiblockData.class, b -> b.superheatingElements);
+            structure("boiler_water", "minecraft:item/water_bucket", BoilerMultiblockData.class, b -> b.waterTank.getFluidAmount());
+            structure("boiler_steam", "minecraft:item/water_bucket", BoilerMultiblockData.class, b -> b.steamTank.getStored());
             structure("boiler_rate", "minecraft:item/water_bucket", BoilerMultiblockData.class, boiler -> boiler.lastBoilRate);
             structure("evaporation_formed", "minecraft:item/bucket", EvaporationMultiblockData.class, plant -> 1);
+            structure("sps_formed", "minecraft:item/nether_star", SPSMultiblockData.class, s -> 1);
             structure("sps_energy", POWER, SPSMultiblockData.class, sps -> sps.lastReceivedEnergy);
             structure("sps_antimatter", "minecraft:item/nether_star", SPSMultiblockData.class, sps -> sps.outputTank.getStored());
             spsRate("sps_production", true);

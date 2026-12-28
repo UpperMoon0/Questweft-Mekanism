@@ -52,6 +52,48 @@ class HookCompatibilityTest {
         assertTrue(qio.methods.stream().anyMatch(m -> m.name.equals("getAllDrives") && m.desc.equals("()Ljava/util/Collection;")));
     }
 
+    @Test void hybridLaneCacheCommitsExactlyOnce() throws IOException {
+        ClassNode cached = inspect("mekanism/api/recipes/cache/CachedRecipe");
+        int commits = 0;
+        for (org.objectweb.asm.tree.MethodNode method : cached.methods) {
+            if (!method.name.equals("process") || !method.desc.equals("()V")) continue;
+            for (org.objectweb.asm.tree.AbstractInsnNode node : method.instructions.toArray()) {
+                if (!(node instanceof MethodInsnNode)) continue;
+                MethodInsnNode call = (MethodInsnNode) node;
+                if (call.owner.equals(cached.name) && call.name.equals("finishProcessing")
+                        && call.desc.equals("(I)V")) commits++;
+            }
+        }
+        assertEquals(1, commits);
+    }
+
+    @Test void hybridBindingsMatchThePinnedMachines() throws IOException {
+        String[][] cases = {
+                {"factory/TileEntityItemStackChemicalToItemStackFactory", "ItemStackChemicalToItemStackRecipe"},
+                {"machine/TileEntityAntiprotonicNucleosynthesizer", "NucleosynthesizingRecipe"},
+                {"machine/TileEntityMetallurgicInfuser", "ItemStackChemicalToItemStackRecipe"},
+                {"machine/TileEntityPaintingMachine", "ItemStackChemicalToItemStackRecipe"},
+                {"prefab/TileEntityAdvancedElectricMachine", "ItemStackChemicalToItemStackRecipe"}
+        };
+        for (String[] pair : cases) {
+            ClassNode type = inspect("mekanism/common/tile/" + pair[0]);
+            String desc = "(Lmekanism/api/recipes/" + pair[1] + ";I)Lmekanism/api/recipes/cache/CachedRecipe;";
+            assertEquals(1L, type.methods.stream().filter(m -> m.name.equals("createNewCachedRecipe")
+                    && m.desc.equals(desc)).count(), type.name);
+            if (pair[0].startsWith("factory/")) continue;
+            for (String slot : new String[]{"Input", "Output"}) {
+                assertTrue(type.fields.stream().anyMatch(f -> f.name.equals(slot.toLowerCase(java.util.Locale.ROOT) + "Slot")
+                        && f.desc.equals("Lmekanism/common/inventory/slot/" + slot + "InventorySlot;")), type.name);
+            }
+        }
+    }
+
+    @Test void boilerSensorsReadSharedTankFields() throws IOException {
+        ClassNode boiler = inspect("mekanism/common/content/boiler/BoilerMultiblockData");
+        for (String name : new String[]{"waterTank", "steamTank", "superheatingElements"})
+            assertTrue(boiler.fields.stream().anyMatch(field -> field.name.equals(name)), name);
+    }
+
     private static ClassNode inspect(String name) throws IOException {
         try (InputStream stream = HookCompatibilityTest.class.getResourceAsStream("/" + name + ".class")) {
             assertNotNull(stream, name);

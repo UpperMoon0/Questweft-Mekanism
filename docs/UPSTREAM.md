@@ -38,6 +38,12 @@ Paths below are relative to mekanism/ in each source jar, or src/main/java/mekan
 - 10.1.2.457 creates `ItemStackToItemStackCachedRecipe` in `TileEntityElectricMachine` and `TileEntityItemStackToItemStackFactory`. Decorate its constructor arguments, retaining the exact slot pair from the standalone tile or `ProcessInfo`. QIO removal clears drives without toggling validity, so verify that the owning frequency manager still holds that exact frequency.
 - 10.4.16.80 and 10.7.20.86 use `OneInputCachedRecipe.itemToItem` in the corresponding two classes. The standalone subclasses are Crusher, Energized Smelter and Enrichment Chamber. Match the holder through the current recipe list. Each cache wraps its own input and output handlers and emits only after both slot deltas match the batch.
 
+## Chemical-assisted machine commits and structure readings
+
+- In 9.8.3.390, inspect `TileEntityAdvancedElectricMachine` and `TileEntityFactory` dispatch to `AdvancedMachineRecipe.operate`, plus `TileEntityMetallurgicInfuser` dispatch to `MetallurgicInfuserRecipe.output`. Check both item slot deltas at that dispatch. Gas can already have been consumed on earlier ticks.
+- In 10.1.2.457, 10.4.16.80 and 10.7.20.86, bind the machine or lane slots at `createNewCachedRecipe` return. Pair the argument to `CachedRecipe.process`'s `finishProcessing(int)` call with the slot changes immediately after the call. Recipe cache creation, chemical drain and stalled ticks give no credit. Check the individual infusion and painting implementations before using the unified chemical types introduced in 10.7.
+- Compare 9.8 `SynchronizedBoilerData.waterStored` and `steamStored` with Mekanism 10 boiler water and steam tanks. The turbine data field `lastSteamInput` measures accepted steam. Flow through the rotors has a separate reading. Use live formed structure identity to collapse multiple ports.
+
 ## Shared scopes on 1.21.1
 
 - `common/lib/frequency/TileComponentFrequency.setFrequencyFromData` obtains a selected frequency through the relevant owner and security manager. `common/content/qio/IQIOFrequencyHolder.getQIOFrequency` retrieves that selected object. Each task resolves the current valid frequency, ignoring removed frequencies. Private frequencies may have identical display names.

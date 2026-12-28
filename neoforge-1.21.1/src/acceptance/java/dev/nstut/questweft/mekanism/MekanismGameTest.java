@@ -44,6 +44,12 @@ public final class MekanismGameTest {
 
     public static void observe(BlockEntity source, String id, Object operation, ResourceLocation recipe,
                                ItemStack input, ItemStack output) {
+        if ((source == infuser || source == infusionFactory) && input.is(Items.COPPER_INGOT)
+                && key(output).equals("mekanism:alloy_infused")
+                && ResourceLocation.parse("mekanism:metallurgic_infusing/alloy/infused").equals(recipe)) {
+            if (source == infuser && id.equals(FactoryOperation.MACHINE_TASK)) infusions++;
+            if (source == infusionFactory && id.equals(FactoryOperation.TASK)) factoryInfusions++;
+        }
         if (source == chain && id.equals(FactoryOperation.MACHINE_TASK) && recipe != null) {
             reactions.add(key(input) + ">" + key(output));
         }
@@ -162,6 +168,7 @@ public final class MekanismGameTest {
         if (source == crystal && id.toString().equals("questweft_mekanism:chemical_consumption")
                 && "mekanism:clean_iron".equals(chemical)) consumed += amount;
         if (id.toString().equals("questweft:item_production")) {
+            if ((source == infuser || source == infusionFactory) && key(output).equals("mekanism:alloy_infused")) alloys += amount;
             if (source == crystal && key(output).equals("mekanism:crystal_iron")) itemYield += amount;
             if (source == chain) ironYield += amount;
         }
@@ -403,6 +410,41 @@ public final class MekanismGameTest {
             test.assertTrue(ingots == 2, "Expected one ingot per lane");
             test.assertTrue(calls == 2 && operations.size() == 2, "Expected two distinct committed operations");
             observed = null;
+            test.succeed();
+        });
+    }
+    private static BlockEntity infuser, infusionFactory;
+    private static int infusions, factoryInfusions, alloys;
+
+    @GameTest(template = "empty", timeoutTicks = 550)
+    public static void chemicalInfusion(GameTestHelper test) {
+        var left = new BlockPos(0, 1, 1);
+        var right = new BlockPos(2, 1, 1);
+        test.setBlock(left, MekanismBlocks.METALLURGIC_INFUSER.defaultState());
+        test.setBlock(right, MekanismBlocks.getFactory(FactoryTier.BASIC, FactoryType.INFUSING).defaultState());
+        mekanism.common.tile.machine.TileEntityMetallurgicInfuser machine = test.getBlockEntity(left);
+        mekanism.common.tile.factory.TileEntityItemStackChemicalToItemStackFactory factory = test.getBlockEntity(right);
+        infuser = machine;
+        infusionFactory = factory;
+        infusions = factoryInfusions = alloys = 0;
+        var redstone = mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getHolder(ResourceLocation.parse("mekanism:redstone")).orElseThrow();
+        machine.infusionTank.setStack(new mekanism.api.chemical.ChemicalStack(redstone, 10));
+        factory.getChemicalTank().setStack(new mekanism.api.chemical.ChemicalStack(redstone, 20));
+        if (factory.isSorting()) factory.toggleSorting();
+        machine.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow().setStack(new ItemStack(Items.COPPER_INGOT));
+        factory.getInventorySlots(null).stream().filter(FactoryInputInventorySlot.class::isInstance).limit(2)
+                .forEach(slot -> slot.setStack(new ItemStack(Items.COPPER_INGOT)));
+        test.runAfterDelay(10, () -> {
+            test.assertTrue(infusions == 0 && factoryInfusions == 0 && alloys == 0, "Stalled infusion counted");
+            machine.getEnergyContainer().setEnergy(machine.getEnergyContainer().getMaxEnergy());
+            factory.getEnergyContainer().setEnergy(factory.getEnergyContainer().getMaxEnergy());
+        });
+        test.runAfterDelay(40L + Math.max(machine.getTicksRequired(), factory.getTicksRequired()), () -> {
+            test.assertTrue(machine.infusionTank.isEmpty() && factory.getChemicalTank().isEmpty(), "Infusion stalled");
+            test.assertTrue(infusions == 1 && factoryInfusions == 2 && alloys == 3,
+                    "Incorrect infusion counts " + infusions + "/" + factoryInfusions + "/" + alloys);
+            infuser = infusionFactory = null;
             test.succeed();
         });
     }

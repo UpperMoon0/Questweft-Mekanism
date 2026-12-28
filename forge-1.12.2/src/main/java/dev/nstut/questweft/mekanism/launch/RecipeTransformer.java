@@ -24,14 +24,20 @@ public final class RecipeTransformer implements IClassTransformer {
         boolean factory = "mekanism.common.tile.TileEntityFactory".equals(mapped);
         boolean oxidizer = "mekanism.common.tile.TileEntityChemicalOxidizer".equals(mapped);
         boolean crystal = "mekanism.common.tile.TileEntityChemicalCrystallizer".equals(mapped);
-        if (bytes == null || (!factory && !oxidizer && !crystal && !"mekanism.common.tile.prefab.TileEntityElectricMachine".equals(mapped))) {
+        boolean advanced = "mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine".equals(mapped);
+        boolean infuser = "mekanism.common.tile.TileEntityMetallurgicInfuser".equals(mapped);
+        if (bytes == null || (!advanced && !infuser && !factory && !oxidizer && !crystal && !"mekanism.common.tile.prefab.TileEntityElectricMachine".equals(mapped))) {
             return bytes;
         }
-        String recipe = oxidizer ? "mekanism/common/recipe/machines/OxidationRecipe"
+        String advancedRecipe = "mekanism/common/recipe/machines/AdvancedMachineRecipe";
+        String recipe = advanced ? advancedRecipe
+                : infuser ? "mekanism/common/recipe/machines/MetallurgicInfuserRecipe"
+                : oxidizer ? "mekanism/common/recipe/machines/OxidationRecipe"
                 : crystal ? "mekanism/common/recipe/machines/CrystallizerRecipe" : RECIPE;
         String items = "Lnet/minecraft/util/NonNullList;";
         String gas = "Lmekanism/api/gas/GasTank;";
-        String arguments = oxidizer ? items + gas : crystal ? gas + items : SLOTS;
+        String advancedArgs = SLOTS + gas + "I";
+        String arguments = advanced ? advancedArgs : infuser ? SLOTS + "Lmekanism/common/InfuseStorage;" : oxidizer ? items + gas : crystal ? gas + items : SLOTS;
         String expected = factory ? "(II)V" : "(L" + recipe + ";)V";
         ClassNode type = new ClassNode();
         new ClassReader(bytes).accept(type, 0);
@@ -41,16 +47,18 @@ public final class RecipeTransformer implements IClassTransformer {
             for (AbstractInsnNode insn : method.instructions.toArray()) {
                 if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL) continue;
                 MethodInsnNode call = (MethodInsnNode)insn;
-                if (!recipe.equals(call.owner) || !"operate".equals(call.name)
-                        || !("(" + arguments + ")V").equals(call.desc)) continue;
+                boolean hybridLane = factory && advancedRecipe.equals(call.owner);
+                String descriptor = hybridLane ? advancedArgs : arguments;
+                if ((!hybridLane && !recipe.equals(call.owner)) || !(infuser ? "output" : "operate").equals(call.name)
+                        || !("(" + descriptor + ")V").equals(call.desc)) continue;
                 method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
                 method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "run",
-                        "(L" + recipe + ";" + arguments + "Lnet/minecraft/tileentity/TileEntity;)V", false));
+                        "(L" + call.owner + ";" + descriptor + "Lnet/minecraft/tileentity/TileEntity;)V", false));
                 changes++;
             }
         }
         // A changed upstream dispatch should leave processing unavailable and gameplay intact.
-        if (changes != 1) return bytes;
+        if (changes != (factory ? 2 : 1)) return bytes;
         if (factory) addLaneReading(type);
         ClassWriter result = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         type.accept(result);
