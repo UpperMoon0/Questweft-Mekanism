@@ -17,8 +17,8 @@ All IDs use the `questweft_mekanism` namespace. Filters are optional namespaced 
 | boiler_heaters | Installed superheating elements |
 | turbine_blades, turbine_condensers, turbine_coils, turbine_vents | Component count |
 | turbine_input | Last steam intake in mB/t |
-| machine_processing | Completed standalone smelting, crushing, enriching, compressing, injecting, purifying or infusing operations |
-| factory_processing | Completed smelting, crushing, enriching, compressing, injecting, purifying or infusing factory operations |
+| machine_processing | Completed standalone smelting, crushing, enriching, compressing, injecting, purifying, infusing, combining or sawing operations |
+| factory_processing | Completed smelting, crushing, enriching, compressing, injecting, purifying, infusing, combining or sawing factory operations |
 | factory_active_lanes | Lanes that executed a processing step in the last factory update |
 | boiler_rate | Last Thermoelectric Boiler water boil rate in mB/t, shared across casings |
 | evaporation_formed | 1 for a formed thermal evaporation controller |

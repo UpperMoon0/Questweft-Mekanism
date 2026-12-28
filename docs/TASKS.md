@@ -97,14 +97,14 @@ A formed multiblock contributes once through any number of its ports, casings or
 | Operation | Standalone | Factory |
 |---|---|---|
 | Smelting, crushing, enriching, compressing, injecting, purifying | All versions | All versions |
-| Metallurgic infusing | All versions | All versions |
+| Metallurgic infusing, combining, sawing | All versions | All versions |
 | Painting, nucleosynthesis | Mekanism 10 | — |
 
 Use `questweft_mekanism:machine_processing` for standalone machines. For example, link an Energized Smelter, choose **Completed Mekanism machine operations**, set input to `minecraft:raw_iron`, output to `minecraft:iron_ingot` and count to 64. Use `minecraft:iron_ore` as input on Minecraft 1.12.2 and 1.16.5. On 1.12.2 leave recipe blank because the upstream recipes have no registered IDs. Each task covers its own machine family, so upgrading to a factory changes which task receives credit.
 
 Use `questweft_mekanism:factory_processing` to count operations in the table above at the bound factory. Set `count` to the desired number of operations. The optional `input` and `output` fields take item registry IDs. The `recipe` field takes the exact Mekanism recipe holder ID. Vanilla smelting recipes adapted by Mekanism use a synthetic path, such as `minecraft:/mekanism_generated/iron_ingot_from_smelting_raw_iron`. Leave the recipe field blank to accept any recipe satisfying the item filters.
 
-Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. For chemical-assisted recipes, match the item input and output. Use the recipe ID on Mekanism 10 to distinguish chemicals. These events give no credit for chemical consumption. Combining and sawing are outside this table.
+Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. For chemical-assisted recipes, match the item input and output. Use the recipe ID on Mekanism 10 to distinguish chemicals. These events give no credit for chemical consumption. Combining requires both inputs to be consumed. Match the main item in the input field. Sawing counts the primary output only. Random byproducts and recipes without primary output receive no credit.
 
 The core `questweft:item_production` task also receives the actual item yield of these verified operations. A batch producing three items credits three units to this task and one operation to the machine task. Only count final products if intermediate stages should not contribute.
 

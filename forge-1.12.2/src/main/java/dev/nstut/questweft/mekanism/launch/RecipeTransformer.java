@@ -21,25 +21,29 @@ public final class RecipeTransformer implements IClassTransformer {
     static final String HOOK = "dev/nstut/questweft/mekanism/RecipeCommit";
 
     @Override public byte[] transform(String name, String mapped, byte[] bytes) {
-        boolean factory = "mekanism.common.tile.TileEntityFactory".equals(mapped);
-        boolean oxidizer = "mekanism.common.tile.TileEntityChemicalOxidizer".equals(mapped);
-        boolean crystal = "mekanism.common.tile.TileEntityChemicalCrystallizer".equals(mapped);
-        boolean advanced = "mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine".equals(mapped);
-        boolean infuser = "mekanism.common.tile.TileEntityMetallurgicInfuser".equals(mapped);
-        if (bytes == null || (!advanced && !infuser && !factory && !oxidizer && !crystal && !"mekanism.common.tile.prefab.TileEntityElectricMachine".equals(mapped))) {
-            return bytes;
+        if (bytes == null || mapped == null) return bytes;
+        final String machines = "mekanism/common/recipe/machines/";
+        String advanced = machines + "AdvancedMachineRecipe";
+        String infusion = machines + "MetallurgicInfuserRecipe";
+        String combining = machines + "DoubleMachineRecipe";
+        String sawing = machines + "ChanceMachineRecipe";
+        String oxidizer = machines + "OxidationRecipe";
+        String crystal = machines + "CrystallizerRecipe";
+        String recipe;
+        switch (mapped) {
+            case "mekanism.common.tile.TileEntityFactory": recipe = null; break;
+            case "mekanism.common.tile.prefab.TileEntityElectricMachine": recipe = RECIPE; break;
+            case "mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine": recipe = advanced; break;
+            case "mekanism.common.tile.prefab.TileEntityDoubleElectricMachine": recipe = combining; break;
+            case "mekanism.common.tile.TileEntityChanceMachine": recipe = sawing; break;
+            case "mekanism.common.tile.TileEntityMetallurgicInfuser": recipe = infusion; break;
+            case "mekanism.common.tile.TileEntityChemicalOxidizer": recipe = oxidizer; break;
+            case "mekanism.common.tile.TileEntityChemicalCrystallizer": recipe = crystal; break;
+            default: return bytes;
         }
-        String advancedRecipe = "mekanism/common/recipe/machines/AdvancedMachineRecipe";
-        String infusionRecipe = "mekanism/common/recipe/machines/MetallurgicInfuserRecipe";
-        String recipe = advanced ? advancedRecipe
-                : infuser ? infusionRecipe
-                : oxidizer ? "mekanism/common/recipe/machines/OxidationRecipe"
-                : crystal ? "mekanism/common/recipe/machines/CrystallizerRecipe" : RECIPE;
+        boolean factory = recipe == null;
         String items = "Lnet/minecraft/util/NonNullList;";
         String gas = "Lmekanism/api/gas/GasTank;";
-        String advancedArgs = SLOTS + gas + "I";
-        String infusionArgs = SLOTS + "Lmekanism/common/InfuseStorage;";
-        String arguments = advanced ? advancedArgs : infuser ? infusionArgs : oxidizer ? items + gas : crystal ? gas + items : SLOTS;
         String expected = factory ? "(II)V" : "(L" + recipe + ";)V";
         ClassNode type = new ClassNode();
         new ClassReader(bytes).accept(type, 0);
@@ -49,11 +53,17 @@ public final class RecipeTransformer implements IClassTransformer {
             for (AbstractInsnNode insn : method.instructions.toArray()) {
                 if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL) continue;
                 MethodInsnNode call = (MethodInsnNode)insn;
-                boolean hybridLane = factory && advancedRecipe.equals(call.owner);
-                boolean infusionLane = factory && infusionRecipe.equals(call.owner);
-                String descriptor = hybridLane ? advancedArgs : infusionLane ? infusionArgs : arguments;
-                if ((!hybridLane && !infusionLane && !recipe.equals(call.owner)) || !(infuser || infusionLane ? "output" : "operate").equals(call.name)
-                        || !("(" + descriptor + ")V").equals(call.desc)) continue;
+                if (!factory && !recipe.equals(call.owner)) continue;
+                String descriptor;
+                if (RECIPE.equals(call.owner)) descriptor = SLOTS;
+                else if (advanced.equals(call.owner)) descriptor = SLOTS + gas + "I";
+                else if (infusion.equals(call.owner)) descriptor = SLOTS + "Lmekanism/common/InfuseStorage;";
+                else if (combining.equals(call.owner) || sawing.equals(call.owner)) descriptor = SLOTS + "I";
+                else if (!factory && oxidizer.equals(call.owner)) descriptor = items + gas;
+                else if (!factory && crystal.equals(call.owner)) descriptor = gas + items;
+                else continue;
+                String entryPoint = infusion.equals(call.owner) ? "output" : "operate";
+                if (!entryPoint.equals(call.name) || !("(" + descriptor + ")V").equals(call.desc)) continue;
                 method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
                 method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "run",
                         "(L" + call.owner + ";" + descriptor + "Lnet/minecraft/tileentity/TileEntity;)V", false));
@@ -61,7 +71,7 @@ public final class RecipeTransformer implements IClassTransformer {
             }
         }
         // A changed upstream dispatch should leave processing unavailable and gameplay intact.
-        if (changes != (factory ? 3 : 1)) return bytes;
+        if (changes != (factory ? 5 : 1)) return bytes;
         if (factory) addLaneReading(type);
         ClassWriter result = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         type.accept(result);

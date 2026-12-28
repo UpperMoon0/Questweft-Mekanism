@@ -69,6 +69,10 @@ class HookCompatibilityTest {
 
     @Test void hybridBindingsMatchThePinnedMachines() throws IOException {
         String[][] cases = {
+                {"factory/TileEntitySawingFactory", "SawmillRecipe"},
+                {"machine/TileEntityPrecisionSawmill", "SawmillRecipe"},
+                {"factory/TileEntityCombiningFactory", "CombinerRecipe"},
+                {"machine/TileEntityCombiner", "CombinerRecipe"},
                 {"factory/TileEntityItemStackChemicalToItemStackFactory", "ItemStackChemicalToItemStackRecipe"},
                 {"machine/TileEntityAntiprotonicNucleosynthesizer", "NucleosynthesizingRecipe"},
                 {"machine/TileEntityMetallurgicInfuser", "ItemStackChemicalToItemStackRecipe"},
@@ -80,6 +84,12 @@ class HookCompatibilityTest {
             String desc = "(Lmekanism/api/recipes/" + pair[1] + ";I)Lmekanism/api/recipes/cache/CachedRecipe;";
             assertEquals(1L, type.methods.stream().filter(m -> m.name.equals("createNewCachedRecipe")
                     && m.desc.equals(desc)).count(), type.name);
+            if (pair[1].equals("CombinerRecipe")) {
+                String[] fields = pair[0].startsWith("factory/") ? new String[]{"extraSlot"}
+                        : new String[]{"mainInputSlot", "extraInputSlot", "outputSlot"};
+                for (String field : fields) assertTrue(type.fields.stream().anyMatch(f -> f.name.equals(field)), field);
+                continue;
+            }
             if (pair[0].startsWith("factory/")) continue;
             for (String slot : new String[]{"Input", "Output"}) {
                 assertTrue(type.fields.stream().anyMatch(f -> f.name.equals(slot.toLowerCase(java.util.Locale.ROOT) + "Slot")

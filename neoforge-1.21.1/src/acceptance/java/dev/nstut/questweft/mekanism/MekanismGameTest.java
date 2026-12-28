@@ -44,6 +44,16 @@ public final class MekanismGameTest {
 
     public static void observe(BlockEntity source, String id, Object operation, ResourceLocation recipe,
                                ItemStack input, ItemStack output) {
+        if ((source == combiner || source == combinationFactory) && input.is(Items.WHEAT)
+                && output.is(Items.PACKED_MUD) && ResourceLocation.parse("mekanism:combining/packed_mud").equals(recipe)) {
+            if (source == combiner && id.equals(FactoryOperation.MACHINE_TASK)) combinations++;
+            if (source == combinationFactory && id.equals(FactoryOperation.TASK)) factoryCombinations++;
+        }
+        if ((source == sawmill || source == sawOperationFactory) && input.is(Items.OAK_LOG)
+                && output.is(Items.OAK_PLANKS) && ResourceLocation.parse("mekanism:sawing/log/oak").equals(recipe)) {
+            if (source == sawmill && id.equals(FactoryOperation.MACHINE_TASK)) sawOperations++;
+            if (source == sawOperationFactory && id.equals(FactoryOperation.TASK)) factorySawOperations++;
+        }
         if ((source == infuser || source == infusionFactory) && input.is(Items.COPPER_INGOT)
                 && key(output).equals("mekanism:alloy_infused")
                 && ResourceLocation.parse("mekanism:metallurgic_infusing/alloy/infused").equals(recipe)) {
@@ -168,6 +178,8 @@ public final class MekanismGameTest {
         if (source == crystal && id.toString().equals("questweft_mekanism:chemical_consumption")
                 && "mekanism:clean_iron".equals(chemical)) consumed += amount;
         if (id.toString().equals("questweft:item_production")) {
+            if ((source == combiner || source == combinationFactory) && output.is(Items.PACKED_MUD)) bricks += amount;
+            if ((source == sawmill || source == sawOperationFactory) && output.is(Items.OAK_PLANKS)) planks += amount;
             if ((source == infuser || source == infusionFactory) && key(output).equals("mekanism:alloy_infused")) alloys += amount;
             if (source == crystal && key(output).equals("mekanism:crystal_iron")) itemYield += amount;
             if (source == chain) ironYield += amount;
@@ -413,6 +425,78 @@ public final class MekanismGameTest {
             test.succeed();
         });
     }
+    private static BlockEntity combiner, combinationFactory;
+    private static int combinations, factoryCombinations, bricks;
+
+    @GameTest(template = "empty", timeoutTicks = 550)
+    public static void combineItems(GameTestHelper test) {
+        var left = new BlockPos(0, 1, 1);
+        var right = new BlockPos(2, 1, 1);
+        test.setBlock(left, MekanismBlocks.COMBINER.defaultState());
+        test.setBlock(right, MekanismBlocks.getFactory(FactoryTier.BASIC, FactoryType.COMBINING).defaultState());
+        mekanism.common.tile.machine.TileEntityCombiner machine = test.getBlockEntity(left);
+        mekanism.common.tile.factory.TileEntityCombiningFactory factory = test.getBlockEntity(right);
+        combiner = machine;
+        combinationFactory = factory;
+        combinations = factoryCombinations = bricks = 0;
+        if (factory.isSorting()) factory.toggleSorting();
+        machine.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow().setStack(new ItemStack(Items.WHEAT));
+        factory.getInventorySlots(null).stream().filter(FactoryInputInventorySlot.class::isInstance).limit(2)
+                .forEach(slot -> slot.setStack(new ItemStack(Items.WHEAT)));
+        var extraInput = machine.getInventorySlots(null).stream()
+                .filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance).skip(1).findFirst().orElseThrow();
+        var extraFactory = factory.getInventorySlots(null).stream()
+                .filter(slot -> !(slot instanceof FactoryInputInventorySlot))
+                .filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance).findFirst().orElseThrow();
+        extraInput.setStack(new ItemStack(Items.MUD));
+        extraFactory.setStack(new ItemStack(Items.MUD, 2));
+        test.runAfterDelay(10, () -> {
+            test.assertTrue(combinations == 0 && factoryCombinations == 0 && bricks == 0, "Stalled combination counted");
+            machine.getEnergyContainer().setEnergy(machine.getEnergyContainer().getMaxEnergy());
+            factory.getEnergyContainer().setEnergy(factory.getEnergyContainer().getMaxEnergy());
+        });
+        test.runAfterDelay(40L + Math.max(machine.getTicksRequired(), factory.getTicksRequired()), () -> {
+            test.assertTrue(extraInput.isEmpty() && extraFactory.isEmpty(), "Combination stalled");
+            test.assertTrue(combinations == 1 && factoryCombinations == 2 && bricks == 3,
+                    "Incorrect combination counts " + combinations + "/" + factoryCombinations + "/" + bricks);
+            combiner = combinationFactory = null;
+            test.succeed();
+        });
+    }
+
+    private static BlockEntity sawmill, sawOperationFactory;
+    private static int sawOperations, factorySawOperations, planks;
+
+    @GameTest(template = "empty", timeoutTicks = 550)
+    public static void sawLogs(GameTestHelper test) {
+        var left = new BlockPos(0, 1, 1);
+        var right = new BlockPos(2, 1, 1);
+        test.setBlock(left, MekanismBlocks.PRECISION_SAWMILL.defaultState());
+        test.setBlock(right, MekanismBlocks.getFactory(FactoryTier.BASIC, FactoryType.SAWING).defaultState());
+        mekanism.common.tile.machine.TileEntityPrecisionSawmill machine = test.getBlockEntity(left);
+        mekanism.common.tile.factory.TileEntitySawingFactory factory = test.getBlockEntity(right);
+        sawmill = machine;
+        sawOperationFactory = factory;
+        sawOperations = factorySawOperations = planks = 0;
+        if (factory.isSorting()) factory.toggleSorting();
+        machine.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow().setStack(new ItemStack(Items.OAK_LOG));
+        factory.getInventorySlots(null).stream().filter(FactoryInputInventorySlot.class::isInstance).limit(2)
+                .forEach(slot -> slot.setStack(new ItemStack(Items.OAK_LOG)));
+        test.runAfterDelay(10, () -> {
+            test.assertTrue(sawOperations == 0 && factorySawOperations == 0 && planks == 0, "Stalled sawing counted");
+            machine.getEnergyContainer().setEnergy(machine.getEnergyContainer().getMaxEnergy());
+            factory.getEnergyContainer().setEnergy(factory.getEnergyContainer().getMaxEnergy());
+        });
+        test.runAfterDelay(40L + Math.max(machine.getTicksRequired(), factory.getTicksRequired()), () -> {
+            test.assertTrue(sawOperations == 1 && factorySawOperations == 2 && planks == 18,
+                    "Incorrect sawing counts " + sawOperations + "/" + factorySawOperations + "/" + planks);
+            sawmill = sawOperationFactory = null;
+            test.succeed();
+        });
+    }
+
     private static BlockEntity infuser, infusionFactory;
     private static int infusions, factoryInfusions, alloys;
 

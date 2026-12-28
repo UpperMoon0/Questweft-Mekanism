@@ -5,6 +5,8 @@ import dev.nstut.questweft.api.ResourceEvents;
 import dev.nstut.questweft.ProcessingTask;
 import mekanism.api.gas.GasTank;
 import mekanism.common.InfuseStorage;
+import mekanism.common.recipe.machines.ChanceMachineRecipe;
+import mekanism.common.recipe.machines.DoubleMachineRecipe;
 import mekanism.common.recipe.machines.AdvancedMachineRecipe;
 import mekanism.common.recipe.machines.MetallurgicInfuserRecipe;
 import mekanism.common.recipe.machines.CrystallizerRecipe;
@@ -44,6 +46,25 @@ public final class RecipeCommit {
         int existing = slots.get(output).getCount();
         recipe.output(slots, input, output, tank);
         report(machine, slots, input, output, before, existing, recipe.getInput().inputStack.getCount(), recipe.getOutput().output);
+    }
+
+    public static void run(DoubleMachineRecipe<?> recipe, NonNullList<ItemStack> slots,
+                           int input, int extra, int output, TileEntity machine) {
+        ItemStack before = slots.get(input).copy();
+        int existing = slots.get(output).getCount();
+        int second = slots.get(extra).getCount();
+        recipe.operate(slots, input, extra, output);
+        if (second - slots.get(extra).getCount() == recipe.getInput().extraStack.getCount()) {
+            report(machine, slots, input, output, before, existing, recipe.getInput().itemStack.getCount(), recipe.getOutput().output);
+        }
+    }
+
+    public static void run(ChanceMachineRecipe<?> recipe, NonNullList<ItemStack> slots,
+                           int input, int output, int byproduct, TileEntity machine) {
+        ItemStack before = slots.get(input).copy();
+        int existing = slots.get(output).getCount();
+        recipe.operate(slots, input, output, byproduct);
+        report(machine, slots, input, output, before, existing, recipe.getInput().ingredient.getCount(), recipe.getOutput().primaryOutput);
     }
 
     private static void report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,

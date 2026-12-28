@@ -18,10 +18,18 @@ public final class HybridOperation {
     private final ResourceLocation recipe;
     private final IInventorySlot input;
     private final IInventorySlot output;
+    private final IInventorySlot secondary;
+    private int extra;
     private ItemStack original = ItemStack.EMPTY;
     private int previous, operations;
 
     public HybridOperation(TileEntityMekanism machine, boolean factory, Object recipe, IInventorySlot input, IInventorySlot output) {
+        this(machine, factory, recipe, input, output, null);
+    }
+
+    public HybridOperation(TileEntityMekanism machine, boolean factory, Object recipe, IInventorySlot input,
+                           IInventorySlot output, IInventorySlot secondary) {
+        this.secondary = secondary;
         this.machine = machine;
         this.task = factory ? FactoryOperation.TASK : FactoryOperation.MACHINE_TASK;
         this.recipe = identify(machine, recipe);
@@ -41,6 +49,7 @@ public final class HybridOperation {
     public void before(int count) {
         original = input.getStack().copy();
         previous = output.getCount();
+        if (secondary != null) extra = secondary.getCount();
         operations = count;
     }
 
@@ -51,6 +60,10 @@ public final class HybridOperation {
         int made = output.getCount() - previous;
         if (recipe == null || operations <= 0 || used <= 0 || made <= 0 ||
                 used % operations != 0 || made % operations != 0) return;
+        if (secondary != null) {
+            int usedExtra = extra - secondary.getCount();
+            if (usedExtra <= 0 || usedExtra % operations != 0) return;
+        }
         ItemStack product = output.getStack().copy();
         consumed.setCount(used / operations);
         product.setCount(made / operations);
