@@ -5,6 +5,8 @@ import java.util.Set;
 import java.util.UUID;
 import dev.nstut.questweft.api.Metrics;
 import mekanism.api.security.SecurityMode;
+import mekanism.api.Action;
+import mekanism.api.AutomationType;
 import mekanism.common.lib.frequency.Frequency.FrequencyIdentity;
 import mekanism.common.lib.frequency.FrequencyType;
 import mekanism.common.tile.qio.TileEntityQIODriveArray;
@@ -74,45 +76,121 @@ public final class MekanismGameTest {
                 && output.is(Items.IRON_INGOT)) operations.add(operation);
     }
 
-    @GameTest(template = "empty", timeoutTicks = 60)
+    @GameTest(template = "reactor", timeoutTicks = 240)
     public static void spsTransactions(GameTestHelper test) {
-        BlockPos position = new BlockPos(1, 1, 1);
-        test.setBlock(position, MekanismBlocks.SPS_CASING.defaultState());
-        mekanism.common.tile.multiblock.TileEntitySPSCasing casing = test.getBlockEntity(position);
-        var data = new mekanism.common.content.sps.SPSMultiblockData(casing);
-        spsSource = casing;
-        spsProduced = spsUsed = 0;
-        data.setFormedForce(true);
-        var rates = ((SpsWindow.Source)data).questweft$window();
+        BlockPos feed = new BlockPos(0, 3, 3);
+        var shell = new java.util.ArrayList<mekanism.common.tile.multiblock.TileEntitySPSCasing>();
+        for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(6, 6, 6))) {
+            int x = Math.abs(cursor.getX() - 3), y = Math.abs(cursor.getY() - 3), z = Math.abs(cursor.getZ() - 3);
+            if (Math.max(x, Math.max(y, z)) != 3 || x + y + z > 7) continue;
+            var pos = cursor.immutable();
+            test.setBlock(pos, pos.equals(feed) ? MekanismBlocks.SPS_PORT.defaultState() : MekanismBlocks.SPS_CASING.defaultState());
+            shell.add(test.getBlockEntity(pos));
+        }
+        test.setBlock(feed.east(), MekanismBlocks.SUPERCHARGED_COIL.defaultState());
+        mekanism.common.tile.multiblock.TileEntitySPSPort port = test.getBlockEntity(feed);
+        var energy = port.getEnergyContainers(null).getFirst();
         int amount = mekanism.common.config.MekanismConfig.general.spsInputPerAntimatter.get();
-        data.inputTank.setStack(MekanismChemicals.POLONIUM.asStack(amount));
-        for (int i = 1; i <= 20; i++) test.runAfterDelay(i, () -> data.tick(test.getLevel()));
-        test.runAfterDelay(21, () -> {
-            data.tick(test.getLevel());
-            long now = test.getLevel().getGameTime();
-            test.assertTrue(rates.read(now, true) == 0, "Input stock counted as a reaction");
-            try {
-                var process = data.getClass().getDeclaredMethod("process", long.class);
-                process.setAccessible(true);
-                process.invoke(data, amount + 1L);
-            } catch (ReflectiveOperationException error) {
-                throw new IllegalStateException(error);
-            }
-            test.assertTrue(data.outputTank.getStored() == 1, "Reaction failed");
-            data.outputTank.setEmpty();
-            ChemicalEvents.publishAmounts(casing, rates, now);
-            ChemicalEvents.publishAmounts(casing, rates, now + 1);
-            test.assertTrue(spsProduced == 1 && spsUsed == amount, "Stale or missing cumulative SPS event");
-            test.assertTrue(rates.read(now, true) == 0, "Open tick changed a completed interval");
+        test.runAfterDelay(50, () -> {
+            var data = port.getMultiblock();
+            test.assertTrue(data.isFormed(), "Block-built SPS failed formation");
+            var masters = shell.stream().filter(c -> c.isMaster()).toList();
+            test.assertTrue(masters.size() == 1, "SPS must elect one source");
+            spsSource = masters.getFirst();
+            spsProduced = spsUsed = 0;
+            test.assertTrue(identity("sps_antimatter", port) == data && identity("sps_formed", spsSource) == data,
+                    "SPS endpoints disagree");
+            data.inputTank.setStack(MekanismChemicals.POLONIUM.asStack(amount));
         });
-        test.runAfterDelay(22, () -> {
+        test.runAfterDelay(75, () -> {
+            var data = port.getMultiblock();
+            var rates = ((SpsWindow.Source)data).questweft$window();
+            test.assertTrue(rates.read(test.getLevel().getGameTime(), true) == 0 && spsUsed == 0,
+                    "Unpowered stock counted as production");
+            energy.setEnergy(energy.getMaxEnergy());
+        });
+        test.runAfterDelay(80, () -> {
+            var data = port.getMultiblock();
+            var rates = ((SpsWindow.Source)data).questweft$window();
+            test.assertTrue(data.outputTank.getStored() == 1 && data.inputTank.isEmpty(), "Coil failed conversion");
+            data.outputTank.setEmpty();
+            test.assertTrue(spsProduced == 1 && spsUsed == amount, "Master published wrong reaction quantities");
             long now = test.getLevel().getGameTime();
-            test.assertTrue(rates.read(now, true) == 1, "Pre-tick sample missed the completed reaction");
-            data.tick(test.getLevel());
-            test.assertTrue(rates.read(now, false) == amount, "Polonium overcounted requested input");
-            test.assertTrue(rates.read(now, true) == 1, "Ejecting antimatter lost the reaction");
+            test.assertTrue(rates.read(now, false) == amount && rates.read(now, true) == 1, "SPS output removal erased history");
+        });
+        test.runAfterDelay(110, () -> {
+            var rates = ((SpsWindow.Source)port.getMultiblock()).questweft$window();
+            test.assertTrue(rates.read(test.getLevel().getGameTime(), true) == 0 && spsProduced == 1 && spsUsed == amount,
+                    "Idle SPS replayed a transaction");
+            test.setBlock(new BlockPos(6, 6, 3), Blocks.AIR);
+        });
+        test.runAfterDelay(150, () -> {
+            test.assertTrue(!port.getMultiblock().isFormed() && identity("sps_antimatter", port) == null,
+                    "Broken SPS still counted");
             spsSource = null;
-            data.setFormedForce(false);
+            System.out.println("Questweft block-built SPS reaction and removal passed");
+            test.succeed();
+        });
+    }
+
+    @GameTest(template = "plant", timeoutTicks = 200)
+    public static void boilerSteam(GameTestHelper test) {
+        for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) {
+            BlockPos p = cursor.immutable();
+            if (p.getX() % 4 == 0 || p.getZ() % 4 == 0 || p.getY() % 4 == 0) {
+                test.setBlock(p, MekanismBlocks.BOILER_CASING.defaultState());
+            } else if (p.getY() == 2) test.setBlock(p, MekanismBlocks.PRESSURE_DISPERSER.defaultState());
+        }
+        test.setBlock(new BlockPos(2, 1, 2), MekanismBlocks.SUPERHEATING_ELEMENT.defaultState());
+        mekanism.common.tile.multiblock.TileEntityBoilerCasing casing = test.getBlockEntity(BlockPos.ZERO);
+        test.runAfterDelay(50, () -> {
+            var data = casing.getMultiblock();
+            test.assertTrue(data.isFormed() && data.superheatingElements == 1, "Boiler formation failed");
+            test.assertTrue(identity("boiler_steam", casing) == data, "Missing boiler identity");
+            data.waterTank.setStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000));
+        });
+        test.runAfterDelay(60, () -> {
+            var data = casing.getMultiblock();
+            test.assertTrue(data.steamTank.isEmpty(), "Cold boiler generated steam");
+            data.heatCapacitor.setHeat(1500 * data.heatCapacitor.getHeatCapacity());
+        });
+        test.runAfterDelay(85, () -> {
+            var data = casing.getMultiblock();
+            test.assertTrue(data.steamTank.getStored() > 0 && data.waterTank.getFluidAmount() < 1000, "Boiler failed to produce steam");
+            test.setBlock(new BlockPos(2, 2, 2), Blocks.AIR);
+        });
+        test.runAfterDelay(130, () -> {
+            test.assertTrue(identity("boiler_steam", casing) == null, "Invalid boiler retained steam measurement");
+            System.out.println("Questweft boiler steam and invalidation passed");
+            test.succeed();
+        });
+    }
+
+    @GameTest(template = "plant", timeoutTicks = 200)
+    public static void evaporation(GameTestHelper test) {
+        BlockPos controller = new BlockPos(1, 1, 0);
+        for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(3, 4, 3))) {
+            BlockPos p = cursor.immutable();
+            if (p.getX() % 3 == 0 || p.getZ() % 3 == 0 || p.getY() == 0)
+                test.setBlock(p, p.equals(controller) ? MekanismBlocks.THERMAL_EVAPORATION_CONTROLLER.defaultState()
+                        : MekanismBlocks.THERMAL_EVAPORATION_BLOCK.defaultState());
+        }
+        mekanism.common.tile.multiblock.TileEntityThermalEvaporationController tile = test.getBlockEntity(controller);
+        test.runAfterDelay(50, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.isFormed() && data.height() == 5, "Evaporation tower did not form");
+            test.assertTrue(identity("evaporation_output", tile) == data, "Missing evaporation identity");
+            data.inputTank.setStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 10000));
+            data.heatCapacitor.setHeat(2000 * data.heatCapacitor.getHeatCapacity());
+        });
+        test.runAfterDelay(110, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.outputTank.getFluidAmount() > 0 && data.inputTank.getFluidAmount() < 10000, "No evaporation");
+            test.setBlock(BlockPos.ZERO, Blocks.AIR);
+        });
+        test.runAfterDelay(160, () -> {
+            test.assertTrue(identity("evaporation_output", tile) == null, "Stale brine after dismantling");
+            System.out.println("Questweft evaporation and invalidation passed");
             test.succeed();
         });
     }
@@ -281,6 +359,20 @@ public final class MekanismGameTest {
                 test.assertTrue(key != null && key == identity(metric, second), "Shared QIO frequency counted twice");
             }
             test.assertTrue(identity("machine_active", first) != identity("machine_active", second), "Local tasks merged");
+            var drive = first.getDriveSlots().getFirst();
+            drive.setStack(new ItemStack(mekanism.common.registries.MekanismItems.BASE_QIO_DRIVE.get()));
+            var stock = (mekanism.common.content.qio.QIOFrequency) identity("qio_stock", second);
+            ItemStack sample = new ItemStack(Items.IRON_INGOT);
+            test.assertTrue(stock.getAllDrives().size() == 1 && stock.getTotalItemCountCapacity() > 0, "QIO drive not registered");
+            test.assertTrue(stock.massInsert(sample, 64, Action.SIMULATE) == 64 && stock.getTotalItemCount() == 0,
+                    "Simulated QIO insertion mutated stock");
+            test.assertTrue(stock.massInsert(sample, 64, Action.EXECUTE) == 64 &&
+                    stock.massExtract(sample, 10, Action.EXECUTE) == 10 && stock.getTotalItemCount() == 54, "QIO item balance");
+            var removed = drive.extractItem(1, Action.EXECUTE, AutomationType.MANUAL);
+            test.assertTrue(!removed.isEmpty() && stock.getTotalItemCount() == 0 && stock.getAllDrives().isEmpty(), "Stale removed QIO drive");
+            drive.setStack(removed);
+            test.assertTrue(stock.getTotalItemCount() == 54, "Reinstalled QIO drive lost or duplicated stock");
+            System.out.println("Questweft QIO drive removal and restoration passed");
             second.setFrequency(FrequencyType.QIO, distinct, other);
             test.assertTrue(identity("qio_stock", second) != null && identity("qio_stock", first) != identity("qio_stock", second),
                     "Independent private frequencies with the same name merged");
@@ -323,6 +415,20 @@ public final class MekanismGameTest {
             test.assertTrue(identity("energy_stored", test.getBlockEntity(cell)) == matrix, "Cell counted twice");
             test.assertTrue(QuestweftMekanism.energyStored(first, "mekanism:induction_casing") == -1,
                     "Energy filter ignored the bound port");
+            var storage = matrix.getEnergyContainer();
+            test.assertTrue(storage.insert(8192, Action.SIMULATE, AutomationType.EXTERNAL) == 0 && matrix.getEnergy() == 0,
+                    "Simulated matrix charge mutated storage");
+            test.assertTrue(storage.insert(8192, Action.EXECUTE, AutomationType.EXTERNAL) == 0, "Matrix rejected input");
+        });
+        test.runAfterDelay(43, () -> {
+            var matrix = second.getMultiblock();
+            test.assertTrue(matrix.getEnergy() == 8192, "Second port missed stored energy");
+            test.assertTrue(matrix.getEnergyContainer().extract(3072, Action.EXECUTE, AutomationType.EXTERNAL) == 3072,
+                    "Matrix did not supply energy");
+        });
+        test.runAfterDelay(46, () -> {
+            test.assertTrue(first.getMultiblock().getEnergy() == 5120, "Matrix energy imbalance");
+            System.out.println("Questweft matrix charge and discharge passed");
             test.setBlock(frame, Blocks.AIR);
         });
         test.runAfterDelay(80, () -> {

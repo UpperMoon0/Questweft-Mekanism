@@ -16,6 +16,9 @@ dependencies {
 // Include acceptance fixtures in development runs only. Never ship the test or its structure.
 if (providers.gradleProperty('acceptance').isPresent()) {
     sourceSets.main.java.srcDir 'src/acceptance/java'
+    def generators = providers.gradleProperty('withGenerators').isPresent()
+    if (generators) sourceSets.main.java.srcDir 'src/generatorTest/java'
+    def expectedTests = generators ? 19 : 16
     sourceSets.main.resources.srcDir 'src/acceptance/resources'
     neoForge.runs {
         gameTestServer {
@@ -48,7 +51,7 @@ if (providers.gradleProperty('acceptance').isPresent()) {
         doFirst { startedAt = System.currentTimeMillis() }
         doLast {
             if (!latestLog.isFile() || latestLog.lastModified() < startedAt ||
-                    !latestLog.getText('UTF-8').contains('All 14 required tests passed')) {
+                    !latestLog.getText('UTF-8').contains("All $expectedTests required tests passed")) {
                 throw new GradleException("Mekanism GameTests did not pass. Inspect ${latestLog}")
             }
         }
