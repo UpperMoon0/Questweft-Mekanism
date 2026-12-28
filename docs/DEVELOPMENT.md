@@ -52,3 +52,5 @@ Run the project from the version directory, with Questweft 0.0.1 available in th
 | Forge 1.20.1 with matching Generators | `../gradlew runGameTestServer -Pacceptance -PwithGenerators` | 7 required tests passed |
 
 On Forge 1.20.1 the four structures are the SPS, evaporation plant, boiler and Induction Matrix. The optional three tests are fission, fusion and turbine. The matrix test replaces the broken casing, reads the remaining charge and checks both ports resolve to the same reformed structure.
+
+Forge 47.4.21, Java 17, Mekanism and Generators 10.4.16.80, Questweft 0.0.1 and the pinned FTB dependencies passed all seven required tests at `10c2972`. The run reused the ForgeGradle game command and compiled classes in a fresh flat world. The profile now seeds flat terrain under `build/structure-acceptance` to avoid generating normal terrain and ore veins before testing. The log in `logs/latest.log` under that directory must contain `All 7 required tests passed` with Generators. The matrix retained 5,120 J on reformation. Boiler, evaporation, turbine, fission, fusion and SPS each passed both operation and invalidation checks.

@@ -88,15 +88,28 @@ if (providers.gradleProperty('acceptance').isPresent()) {
     }
     sourceSets.main.java.srcDir 'src/acceptance/java'
     sourceSets.main.resources.srcDir 'src/acceptance/resources'
+    def acceptanceDir = project.file('build/structure-acceptance')
     minecraft.runs.create('gameTestServer') {
+        workingDirectory acceptanceDir
         property 'forge.enabledGameTestNamespaces', 'questweft_mekanism'
     }
     tasks.withType(Jar).configureEach { enabled = false }
     tasks.matching { it.name == 'downloadAssets' }.configureEach { enabled = false }
     tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-        def log = project.file('build/run-gameTestServer/logs/latest.log')
+        def log = new File(acceptanceDir, 'logs/latest.log')
         long started
-        doFirst { started = System.currentTimeMillis() }
+        doFirst {
+            // Forge creates normal terrain unless this dedicated GameTest world opts into flat generation.
+            acceptanceDir.mkdirs()
+            def settings = new File(acceptanceDir, 'server.properties')
+            if (!settings.exists()) {
+                settings.text = '''level-type=minecraft:flat
+generate-structures=false
+generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}]}
+'''
+            }
+            started = System.currentTimeMillis()
+        }
         doLast {
             if (!log.isFile() || log.lastModified() < started ||
                     !log.getText('UTF-8').contains("All ${expected} required tests passed")) {
