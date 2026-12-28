@@ -77,3 +77,13 @@ publishing {
         }
     }
 }
+
+// Disposable integrated-client tests. Do not package or publish from the test profile.
+if (providers.gradleProperty('acceptance').isPresent()) {
+    sourceSets.main.java.srcDir 'src/acceptance/java'
+    tasks.withType(Jar).configureEach { enabled = false }
+    dependencies {
+        runtimeOnly fg.deobf('dev.ftb.mods:ftb-chunks-forge:1605.3.4-build.220') { transitive = false }
+    }
+    minecraft.runs.client.args '--mixin.config', 'questweft.mixins.json'
+}

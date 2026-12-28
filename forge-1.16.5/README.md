@@ -44,3 +44,7 @@ The factory adapter reads the private boolean array `TileEntityFactory.activeSta
 For stored chemicals and energy, all linked Quantum Entangloporters on a single active inventory frequency contribute one reading. Unlinked and invalid frequencies are unavailable. A private frequency with the same name and another owner is separate.
 
 Measure connected cables, pipes, tubes and transporters or set sustained flow targets for a dedicated line. See the [transport guide](../docs/TASKS.md#transport-objectives) for units and attribution limits.
+
+### Troubleshooting structure measurements
+
+Bind a matrix casing or port to measure charge. Internal cells are excluded to prevent counting the same joules twice. When changes deep inside a boiler do not update the task, check the structure with a Mekanism Configurator. Mekanism 10.1 can keep reporting a formed structure after a change that did not notify the shell. The [source notes](../docs/UPSTREAM.md#forge-1165-details) describe this case.

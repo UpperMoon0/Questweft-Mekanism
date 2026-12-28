@@ -89,3 +89,9 @@ The probe requires a valid transmitter and membership in its current network. Fo
 For 9.8.3.390 the placement metadata comes from `BlockStateBasic.BasicBlockType` and `BlockStateMachine.MachineType`. Inspect `SynchronizedMatrixData` for the queue, simulation and storage limits. Inspect `TileEntityFactory.onUpdate` for per-lane progress, energy and output slots. `TileEntityBoilerCasing` runs the boil cycle against `SynchronizedBoilerData`.
 
 For Mekanism 10, check the structure validators alongside the matching version of `SPSMultiblockData`, `MatrixMultiblockData`, `BoilerMultiblockData` and `EvaporationMultiblockData`. The tests use the coil-facing SPS port as an energy input and let the elected master run the reaction. For Generators, the fusion test uses a filled hohlraum and the reactor energy-input method. The fission test follows the rate limit, coolant and waste tanks. The turbine test installs rotor blades and supplies steam. Mekanism 10.4 uses gas handlers and FloatingLong energy values while 10.7 uses chemical handlers and long joule counts.
+
+### Forge 1.16.5 details
+
+In Mekanism 10.1.2.457, `TileEntityInductionCell` extends `TileEntityMekanism` and keeps its own internal energy container. It does not expose a parent multiblock. `LegacyMetrics.storage` excludes the cell so it cannot add a second reading to the matrix total. Two formed ports instead resolve to one live `MatrixMultiblockData`. Test both ports before and after physically restoring a missing casing.
+
+`TileEntityMultiblock.onNeighborChange` (lines 390–405) documents limits on detecting interior changes. In the integrated-server fixture, removing only the central pressure disperser left the boiler formed 45 ticks later. Questweft follows the formed state reported by Mekanism. The teardown fixture therefore breaches the outer casing and requires both an unformed upstream structure and no measurement identity.
