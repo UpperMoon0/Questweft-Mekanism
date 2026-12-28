@@ -4,10 +4,10 @@ The table covers the Questweft Mekanism 0.0.1 development builds. Use the same v
 
 | Minecraft | Loader | Mekanism and optional Generators | Tasks with Generators |
 |---|---|---|---:|
-| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 43 |
-| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 60 |
-| [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 60 |
-| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 60 |
+| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 57 |
+| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 72 |
+| [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 72 |
+| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 72 |
 
 There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [reviewed catalogs](UPSTREAM.md). Development branches use a different recipe transaction lifecycle.
 
@@ -20,7 +20,11 @@ There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [revi
 | `factory_lanes` | Installed | Active | Active | Active |
 | `factory_active_lanes`, `factory_partial` | Yes | — | — | — |
 | `energy_joules`, `gas_stored` | Yes | — | — | — |
-| `energy_stored`, `chemical_stock` | — | Yes | Yes | Yes |
+| `energy_stored`, `chemical_stock` | J and gas | Yes | Yes | Yes |
+| `cable_nodes`, `cable_capacity`, `cable_energy` | Yes | Yes | Yes | Yes |
+| `pipe_nodes`, `pipe_capacity`, `pipe_fluid`, `pipe_transfer` | Yes | Yes | Yes | Yes |
+| `tube_nodes`, `tube_capacity`, `tube_chemical`, `tube_transfer` | Gas | Yes | Yes | Yes |
+| `transporter_nodes` | Yes | Yes | Yes | Yes |
 | `matrix_formed`, `matrix_cells`, `matrix_providers` | Yes | Yes | Yes | Yes |
 | `matrix_capacity`, `matrix_capacity_fe`, `matrix_energy` | Yes | Yes | Yes | Yes |
 | `matrix_transfer`, `matrix_input`, `matrix_output` | Yes | Yes | Yes | Yes |

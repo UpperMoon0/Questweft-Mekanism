@@ -2,6 +2,7 @@
 
 ## 0.0.1 — Unreleased
 
+- Added twelve transport network objectives across all ports, including pipe and tube throughput. Added frequency-aware energy and gas stock to 1.12.2.
 - Added boiler stock and component counts, turbine components and intake, and explicit formation objectives.
 - Extended verified item operations to compressing, injecting, purifying, metallurgic infusing, combining and sawing. Mekanism 10 adds painting and nucleosynthesis.
 

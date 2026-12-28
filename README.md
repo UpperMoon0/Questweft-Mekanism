@@ -55,3 +55,5 @@ The 1.21.1 build pins NeoForge 21.1.240, Questweft 0.0.1, FTB Quests 2101.1.42, 
 - **Item count lower than expected** — A QIO item filter matches the default item components. Remove the filter to count all items.
 
 [Report an issue](https://github.com/UpperMoon0/Questweft-Mekanism/issues) with the mod versions and task settings. Join the [NsTut Discord](https://discord.gg/4vD9WuT2As). Licensed under [MIT](LICENSE).
+
+Measure connected cables, pipes, tubes and transporters or set sustained flow targets for a dedicated line. See the [transport guide](docs/TASKS.md#transport-objectives) for units and attribution limits.

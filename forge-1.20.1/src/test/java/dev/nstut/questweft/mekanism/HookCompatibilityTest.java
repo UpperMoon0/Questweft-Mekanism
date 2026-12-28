@@ -11,6 +11,23 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Check the actual binary used by this build without bootstrapping game registries. */
 class HookCompatibilityTest {
+    @Test void pipeAndTubeRatesReadTheCompletedDistributionPass() throws IOException {
+        for (String type : new String[]{"FluidNetwork", "BoxedChemicalNetwork"}) {
+            ClassNode network = inspect("mekanism/common/content/network/" + type);
+            String descriptor = type.equals("FluidNetwork") ? "()I" : "()J";
+            assertTrue(network.methods.stream().anyMatch(m -> m.name.equals("getPrevTransferAmount")
+                    && m.desc.equals(descriptor)), type);
+            int emissions = 0;
+            for (org.objectweb.asm.tree.MethodNode method : network.methods) {
+                if (!method.name.equals("onUpdate")) continue;
+                for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
+                    if (insn instanceof MethodInsnNode && ((MethodInsnNode)insn).name.equals("tickEmit")) emissions++;
+                }
+            }
+            assertEquals(1, emissions, type);
+        }
+    }
+
     @Test void chemicalProcessingHasExactlyOneTransactionBoundary() throws IOException {
         for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer"}) {
             ClassNode tile = inspect("mekanism/common/tile/machine/TileEntity" + machine);

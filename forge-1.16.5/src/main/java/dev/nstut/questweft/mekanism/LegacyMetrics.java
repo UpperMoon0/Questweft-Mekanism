@@ -55,6 +55,7 @@ public final class LegacyMetrics {
     }
 
     private static void register() {
+        TransportMetrics.register();
         Processing.register(FactoryOperation.TASK, "minecraft:item/iron_ingot");
         ChemicalEvents.register();
         Processing.register(FactoryOperation.MACHINE_TASK, "minecraft:item/iron_ingot");

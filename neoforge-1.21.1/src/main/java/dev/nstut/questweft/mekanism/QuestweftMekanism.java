@@ -50,6 +50,7 @@ public final class QuestweftMekanism {
 
     private void setup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            TransportMetrics.register();
             Processing.register(FactoryOperation.TASK, FACTORY);
             ChemicalEvents.register();
             Processing.register(FactoryOperation.MACHINE_TASK, FACTORY);

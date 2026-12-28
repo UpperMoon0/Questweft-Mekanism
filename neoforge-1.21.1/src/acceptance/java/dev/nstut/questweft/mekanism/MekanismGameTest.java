@@ -532,4 +532,69 @@ public final class MekanismGameTest {
             test.succeed();
         });
     }
+
+    @GameTest(template = "matrix", timeoutTicks = 120)
+    public static void networkTopology(GameTestHelper test) {
+        var left = new BlockPos(0, 1, 1);
+        var middle = left.east();
+        var right = middle.east();
+        for (var pos : new BlockPos[]{left, middle, right}) {
+            test.setBlock(pos, MekanismBlocks.BASIC_UNIVERSAL_CABLE.defaultState());
+            test.setBlock(pos.above(), MekanismBlocks.BASIC_PRESSURIZED_TUBE.defaultState());
+            test.setBlock(pos.below(), MekanismBlocks.BASIC_LOGISTICAL_TRANSPORTER.defaultState());
+        }
+        test.runAfterDelay(15, () -> {
+            var a = identity("cable_nodes", test.getBlockEntity(left));
+            test.assertTrue(a instanceof mekanism.common.content.network.EnergyNetwork energy
+                    && energy.transmittersSize() == 3 && energy.getCapacity() > 0
+                    && a == identity("cable_capacity", test.getBlockEntity(right)), "Cable network mismatch");
+            test.assertTrue(identity("pipe_transfer", test.getBlockEntity(left)) == null, "Cable counted as a pipe");
+            var tube = identity("tube_transfer", test.getBlockEntity(left.above()));
+            test.assertTrue(tube instanceof mekanism.common.content.network.ChemicalNetwork chemical
+                    && chemical.transmittersSize() == 3 && tube == identity("tube_capacity", test.getBlockEntity(right.above())),
+                    "Tube network mismatch");
+            var transport = identity("transporter_nodes", test.getBlockEntity(left.below()));
+            test.assertTrue(transport instanceof mekanism.common.content.network.InventoryNetwork inventory
+                    && inventory.transmittersSize() == 3 && transport == identity("transporter_nodes", test.getBlockEntity(right.below())),
+                    "Transport network mismatch");
+            test.setBlock(middle, Blocks.AIR);
+        });
+        test.runAfterDelay(35, () -> {
+            var a = identity("cable_nodes", test.getBlockEntity(left));
+            var b = identity("cable_nodes", test.getBlockEntity(right));
+            test.assertTrue(a != null && b != null && a != b, "Cable split retained shared identity");
+            test.setBlock(middle, MekanismBlocks.BASIC_UNIVERSAL_CABLE.defaultState());
+        });
+        test.runAfterDelay(55, () -> {
+            var a = identity("cable_nodes", test.getBlockEntity(left));
+            test.assertTrue(a != null && a == identity("cable_nodes", test.getBlockEntity(right)), "Cable merge left stale identity");
+            test.succeed();
+        });
+    }
+
+    @GameTest(template = "matrix", timeoutTicks = 80)
+    public static void pipeThroughput(GameTestHelper test) {
+        var inlet = new BlockPos(0, 1, 1);
+        var outlet = inlet.east();
+        var sink = outlet.east();
+        test.setBlock(inlet, MekanismBlocks.BASIC_MECHANICAL_PIPE.defaultState());
+        test.setBlock(outlet, MekanismBlocks.BASIC_MECHANICAL_PIPE.defaultState());
+        test.setBlock(sink, MekanismBlocks.BASIC_FLUID_TANK.defaultState());
+        test.runAfterDelay(15, () -> {
+            var network = (mekanism.common.content.network.FluidNetwork) identity("pipe_transfer", test.getBlockEntity(inlet));
+            test.assertTrue(network != null && network == identity("pipe_nodes", test.getBlockEntity(outlet))
+                    && network.transmittersSize() == 2 && network.getPrevTransferAmount() == 0, "Unexpected idle pipe state");
+            var water = new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250);
+            network.fluidTank.setStack(water);
+            test.assertTrue(network.getPrevTransferAmount() == 0, "Stock changed transfer reading");
+            test.runAfterDelay(1, () -> {
+                mekanism.common.tile.TileEntityFluidTank tank = test.getBlockEntity(sink);
+                test.assertTrue(network.getPrevTransferAmount() == 250 && tank.fluidTank.getFluidAmount() == 250, "Pipe delivery mismatch");
+                test.runAfterDelay(2, () -> {
+                    test.assertTrue(network.getPrevTransferAmount() == 0, "Stale pipe output");
+                    test.succeed();
+                });
+            });
+        });
+    }
 }

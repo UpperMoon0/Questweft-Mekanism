@@ -8,6 +8,11 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 
 | ID | Reading | Filter |
 |---|---|---|
+| cable_nodes, pipe_nodes, tube_nodes, transporter_nodes | Connected Universal Cables, Mechanical Pipes, Pressurized Tubes or Logistical Transporters on the bound network | |
+| cable_capacity, cable_energy | Capacity and current cable network buffer in whole J | |
+| pipe_capacity, pipe_fluid | Capacity and current Mechanical Pipe buffer in mB | |
+| tube_capacity, tube_chemical | Capacity and current Pressurized Tube buffer in mB | |
+| pipe_transfer, tube_transfer | Amount accepted from this network in its last distribution pass in mB/t | |
 | machine_active | Server active flag, 1 or 0 | Optional block |
 | factory_lanes | Number of lanes actively processing in this factory tick | Optional block |
 | factory_usage | Energy spent processing across factory lanes in J/t | Optional block |
@@ -57,6 +62,14 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | fission_boil | Fission coolant boiled in mB/t, requires Generators | |
 | turbine_flow | Industrial Turbine steam processed in whole mB/t, requires Generators | |
 
+## Transport objectives
+
+Link an actual transmitter. Set **Pipe network output** to minimum 250 with a duration of 200 ticks to require ten seconds of steady 250 mB/t output at 20 TPS. A loaded tank without a receiving machine cannot satisfy this. Leave the filter blank. These readings span the whole connected grid, including sections outside a radius or claim containing the linked endpoint. Use dedicated lines for a team's objective. A reconfigured grid can include other teams' consumers.
+
+Capacity and buffer amounts measure the network itself. They exclude adjacent machines. Transfer tasks count all fluids or chemicals accepted downstream, including recirculated material. They do not prove production, a particular resource, consumption or permanent delivery. Use a verified machine order for those goals. The Logistical Transporter objective only counts connected transmitters. On Mekanism 9, Pressurized Tubes carry gas. Consult [transport examples](../examples/transport.snbt) for two modern FTB task fragments.
+
+Each distinct live grid contributes once, even when several transmitters are linked. A detached transmitter is unavailable. When a network splits, each side needs a loaded bound endpoint to be included. A merge restores a shared reading once Mekanism commits its topology.
+
 ## Chemical orders
 
 Use **Count** for mB. A window of zero accumulates committed quantities. For rolling production choose a window in server ticks. Leave **Recipe** blank for chemical and SPS tasks. They verify actual tank and item changes around the processing method and do not supply a recipe ID.
@@ -88,7 +101,7 @@ Use SINGLE for the team's primary link or LINKED for all its links. An operator 
 
 When a task includes several targets, two QIO drive arrays on the same frequency represent one stock and capacity reading. Changing one array to a different frequency gives it a separate reading. Frequencies with the same private name belonging to different owners remain separate. An unlinked array has no QIO reading.
 
-The same rule applies to energy and chemical stock on Quantum Entangloporters. Frequency identity comes from the current server frequency object. Two links to the same frequency count once. An unlinked port is unavailable. Forge 1.12.2 excludes these shared endpoints entirely.
+The same rule applies to energy and chemical stock on Quantum Entangloporters. Frequency identity comes from the current server frequency object. Two links to the same frequency count once. An unlinked port is unavailable. On 1.12.2 use `chemical_stock` with the legacy gas name or `energy_stored` for shared frequencies. The original `gas_stored` and `energy_joules` tasks remain local.
 
 A formed multiblock contributes once through any number of its ports, casings or linked internal components. For example, measuring a matrix through both induction ports and a cell reports the whole matrix energy once. An energy block filter still applies to the bound block. Disassembly makes the structure unavailable, including any internal cell that loses its link. Standalone tanks and machines remain separate. Machine activity, upgrades, factory lanes and energy consumption stay local to each machine.
 

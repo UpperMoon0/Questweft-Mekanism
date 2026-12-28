@@ -35,6 +35,20 @@ public class QuantitiesTest {
                 bytecode("mekanism/generators/common/tile/turbine/TileEntityTurbineValve").getSuperName());
     }
 
+    @Test public void committedLegacyNetworkAndFrequencyFieldsMatchRelease() throws Exception {
+        for (String type : new String[]{"FluidNetwork", "GasNetwork"}) {
+            org.objectweb.asm.tree.ClassNode net = new org.objectweb.asm.tree.ClassNode();
+            bytecode("mekanism/common/transmitters/grid/" + type).accept(net, 0);
+            assertTrue(net.fields.stream().anyMatch(f -> f.name.equals("prevTransferAmount") && f.desc.equals("I")));
+            assertTrue(net.methods.stream().anyMatch(m -> m.name.equals("tickEmit")));
+        }
+        org.objectweb.asm.tree.ClassNode endpoint = new org.objectweb.asm.tree.ClassNode();
+        bytecode("mekanism/common/tile/TileEntityQuantumEntangloporter").accept(endpoint, 0);
+        assertTrue(endpoint.fields.stream().anyMatch(f -> f.name.equals("frequency") &&
+                f.desc.equals("Lmekanism/common/content/entangloporter/InventoryFrequency;")));
+        assertTrue(endpoint.methods.stream().anyMatch(m -> m.name.equals("getEnergy") && m.desc.equals("()D")));
+    }
+
     @Test public void sharedBuffersAreNeverLocalStock() throws Exception {
         // Forge strips optional interfaces during launch. Inspect real bytes without loading
         // those unrelated APIs (Redstone Flux and IC2) in the unit test JVM.

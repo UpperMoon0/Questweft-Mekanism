@@ -32,6 +32,7 @@ public final class LegacyMetrics {
     public static void register(RegistryEvent.Register<TaskType> event) {
         generators = net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators");
         if (generators) GeneratorMetrics.register(event);
+        TransportMetrics.register(event);
         Processing.register(event, ID + ":chemical_production", "minecraft:items/blaze_powder");
         Processing.register(event, ID + ":chemical_consumption", "minecraft:items/quartz");
         Processing.register(event, RecipeCommit.FACTORY, "minecraft:items/iron_ingot");
@@ -61,9 +62,9 @@ public final class LegacyMetrics {
                 && ((IActiveState)t).getActive() ? ((TileEntityThermalEvaporationController)t).height : -1);
         local(event, "evaporation_output", t -> t instanceof TileEntityThermalEvaporationController
                 && ((IActiveState)t).getActive() ? ((TileEntityThermalEvaporationController)t).outputTank.getFluidAmount() : -1);
-        local(event, "energy_joules", t -> localStock(t.getClass()) && t instanceof IStrictEnergyStorage
-                && !(t instanceof TileEntityInductionCasing) && !(t instanceof TileEntityInductionCell)
-                ? Quantities.whole(((IStrictEnergyStorage)t).getEnergy()) : -1);
+        local(event, "energy_joules", LegacyMetrics::localEnergy);
+        Metrics.register(event, ID + ":energy_stored", POWER, LegacyMetrics::energy, LegacyMetrics::stockIdentity);
+        Metrics.register(event, ID + ":chemical_stock", "minecraft:items/bucket_empty", LegacyMetrics::chemical, LegacyMetrics::stockIdentity);
         Metrics.register(event, ID + ":upgrades", "minecraft:items/diamond", LegacyMetrics::upgrades);
         Metrics.register(event, ID + ":gas_stored", "minecraft:items/bucket_empty", LegacyMetrics::gas);
         matrix(event, "matrix_formed", data -> 1);
@@ -129,11 +130,49 @@ public final class LegacyMetrics {
                 && !TileEntityQuantumEntangloporter.class.isAssignableFrom(type);
     }
 
+    private static Object stockIdentity(TileEntity tile) {
+        if (tile instanceof TileEntityQuantumEntangloporter) {
+            mekanism.common.content.entangloporter.InventoryFrequency frequency =
+                    ((TileEntityQuantumEntangloporter)tile).frequency;
+            return frequency == null || !frequency.valid ? null : frequency;
+        }
+        if (tile instanceof TileEntityInductionCasing) return structure(tile);
+        return tile;
+    }
+
+    private static long localEnergy(TileEntity tile) {
+        return localStock(tile.getClass()) && tile instanceof IStrictEnergyStorage
+                && !(tile instanceof TileEntityInductionCasing) && !(tile instanceof TileEntityInductionCell)
+                ? Quantities.whole(((IStrictEnergyStorage)tile).getEnergy()) : -1;
+    }
+
+    private static long energy(TileEntity tile, String filter) {
+        if (!matches(tile, filter)) return -1;
+        Object source = stockIdentity(tile);
+        if (source == null) return -1;
+        if (source instanceof SynchronizedMatrixData)
+            return Quantities.whole(((SynchronizedMatrixData)source).getEnergyPostQueue());
+        if (tile instanceof TileEntityQuantumEntangloporter)
+            return Quantities.whole(((IStrictEnergyStorage)tile).getEnergy());
+        return localEnergy(tile);
+    }
+
+    private static long chemical(TileEntity tile, String filter) {
+        if (filter.isEmpty() || stockIdentity(tile) == null) return -1;
+        if (tile instanceof TileEntityQuantumEntangloporter)
+            return gasTanks((IGasHandler)tile, filter);
+        return gas(tile, filter);
+    }
+
     private static long gas(TileEntity tile, String filter) {
         if (!localStock(tile.getClass()) || !(tile instanceof IGasHandler)) return -1;
+        return gasTanks((IGasHandler)tile, filter);
+    }
+
+    private static long gasTanks(IGasHandler tile, String filter) {
         Gas wanted = filter.isEmpty() ? null : GasRegistry.getGas(filter);
         if (!filter.isEmpty() && wanted == null) return -1;
-        GasTankInfo[] tanks = ((IGasHandler)tile).getTankInfo();
+        GasTankInfo[] tanks = tile.getTankInfo();
         if (tanks.length == 0) return -1;
         long amount = 0;
         for (GasTankInfo tank : tanks) {
