@@ -47,12 +47,12 @@ public class RecipeTransformerTest {
                         assertTrue(call.desc.endsWith("Lnet/minecraft/tileentity/TileEntity;)V"));
                     } else if (call.desc.contains("AdvancedMachineRecipe;")) {
                         assertTrue(call.desc.contains(";IILmekanism/api/gas/GasTank;I"));
-                    } else if (target.endsWith("MetallurgicInfuser")) {
+                    } else if (call.desc.contains("MetallurgicInfuserRecipe;")) {
                         assertTrue(call.desc.contains(";IILmekanism/common/InfuseStorage;"));
                     } else assertEquals("(Lmekanism/common/recipe/machines/BasicMachineRecipe;Lnet/minecraft/util/NonNullList;IILnet/minecraft/tileentity/TileEntity;)V", call.desc);
                 }
             }
-            assertEquals(factory ? 2 : 1, hooks);
+            assertEquals(factory ? 3 : 1, hooks);
             assertEquals(factory ? 3 : 0, laneWrites);
         }
     }

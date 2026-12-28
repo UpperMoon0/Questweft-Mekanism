@@ -97,7 +97,7 @@ A formed multiblock contributes once through any number of its ports, casings or
 | Operation | Standalone | Factory |
 |---|---|---|
 | Smelting, crushing, enriching, compressing, injecting, purifying | All versions | All versions |
-| Metallurgic infusing | All versions | Mekanism 10 |
+| Metallurgic infusing | All versions | All versions |
 | Painting, nucleosynthesis | Mekanism 10 | — |
 
 Use `questweft_mekanism:machine_processing` for standalone machines. For example, link an Energized Smelter, choose **Completed Mekanism machine operations**, set input to `minecraft:raw_iron`, output to `minecraft:iron_ingot` and count to 64. Use `minecraft:iron_ore` as input on Minecraft 1.12.2 and 1.16.5. On 1.12.2 leave recipe blank because the upstream recipes have no registered IDs. Each task covers its own machine family, so upgrading to a factory changes which task receives credit.

@@ -30,14 +30,16 @@ public final class RecipeTransformer implements IClassTransformer {
             return bytes;
         }
         String advancedRecipe = "mekanism/common/recipe/machines/AdvancedMachineRecipe";
+        String infusionRecipe = "mekanism/common/recipe/machines/MetallurgicInfuserRecipe";
         String recipe = advanced ? advancedRecipe
-                : infuser ? "mekanism/common/recipe/machines/MetallurgicInfuserRecipe"
+                : infuser ? infusionRecipe
                 : oxidizer ? "mekanism/common/recipe/machines/OxidationRecipe"
                 : crystal ? "mekanism/common/recipe/machines/CrystallizerRecipe" : RECIPE;
         String items = "Lnet/minecraft/util/NonNullList;";
         String gas = "Lmekanism/api/gas/GasTank;";
         String advancedArgs = SLOTS + gas + "I";
-        String arguments = advanced ? advancedArgs : infuser ? SLOTS + "Lmekanism/common/InfuseStorage;" : oxidizer ? items + gas : crystal ? gas + items : SLOTS;
+        String infusionArgs = SLOTS + "Lmekanism/common/InfuseStorage;";
+        String arguments = advanced ? advancedArgs : infuser ? infusionArgs : oxidizer ? items + gas : crystal ? gas + items : SLOTS;
         String expected = factory ? "(II)V" : "(L" + recipe + ";)V";
         ClassNode type = new ClassNode();
         new ClassReader(bytes).accept(type, 0);
@@ -48,8 +50,9 @@ public final class RecipeTransformer implements IClassTransformer {
                 if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL) continue;
                 MethodInsnNode call = (MethodInsnNode)insn;
                 boolean hybridLane = factory && advancedRecipe.equals(call.owner);
-                String descriptor = hybridLane ? advancedArgs : arguments;
-                if ((!hybridLane && !recipe.equals(call.owner)) || !(infuser ? "output" : "operate").equals(call.name)
+                boolean infusionLane = factory && infusionRecipe.equals(call.owner);
+                String descriptor = hybridLane ? advancedArgs : infusionLane ? infusionArgs : arguments;
+                if ((!hybridLane && !infusionLane && !recipe.equals(call.owner)) || !(infuser || infusionLane ? "output" : "operate").equals(call.name)
                         || !("(" + descriptor + ")V").equals(call.desc)) continue;
                 method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
                 method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "run",
@@ -58,7 +61,7 @@ public final class RecipeTransformer implements IClassTransformer {
             }
         }
         // A changed upstream dispatch should leave processing unavailable and gameplay intact.
-        if (changes != (factory ? 2 : 1)) return bytes;
+        if (changes != (factory ? 3 : 1)) return bytes;
         if (factory) addLaneReading(type);
         ClassWriter result = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         type.accept(result);
