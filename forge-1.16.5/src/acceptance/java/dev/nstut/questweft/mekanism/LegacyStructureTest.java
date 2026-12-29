@@ -240,6 +240,8 @@ public final class LegacyStructureTest {
         TileEntityInductionCasing first = (TileEntityInductionCasing) test.getBlockEntity(a);
         TileEntityInductionCasing second = (TileEntityInductionCasing) test.getBlockEntity(b);
         test.runAfterDelay(40, () -> {
+            test.assertTrue(EditorRules.isFlag(new ResourceLocation("questweft_mekanism:machine_active"))
+                    && !EditorRules.isFlag(new ResourceLocation("questweft_mekanism:factory_lanes")), "Boolean target constraints");
             EditorRules.Rule machine = EditorRules.forMetric(new ResourceLocation(LegacyMetrics.ID, "machine_active"));
             test.assertTrue(machine.problem("mekanism:crusher").isEmpty()
                     && machine.problem("minecraft:stone").equals("questweft.editor.machine"), "Machine target filter");

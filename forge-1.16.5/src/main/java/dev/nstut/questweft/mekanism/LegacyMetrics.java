@@ -1,6 +1,7 @@
 package dev.nstut.questweft.mekanism;
 
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.EditorRules;
 import dev.nstut.questweft.api.Metrics.Failure;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.registry.Registry;
@@ -116,6 +117,7 @@ public final class LegacyMetrics {
     }
 
     private static void spsRate(String name, boolean production) {
+        EditorRules.noFilter(ID + ":" + name);
         Metrics.register(ID + ":" + name, "minecraft:item/nether_star", (tile, filter) -> {
             Object data = storage(tile);
             if (!(data instanceof SPSMultiblockData) || tile.getLevel() == null) return -1;
@@ -125,6 +127,7 @@ public final class LegacyMetrics {
     }
 
     static <T extends MultiblockData> void structure(String name, String icon, Class<T> type, ToLongFunction<T> read) {
+        EditorRules.noFilter(ID + ":" + name);
         Metrics.register(ID + ":" + name, icon, (tile, filter) -> {
             Object source = storage(tile);
             if (!type.isInstance(source)) return -1;
@@ -133,6 +136,7 @@ public final class LegacyMetrics {
     }
 
     private static void qio(String name, ToLongFunction<QIOFrequency> read) {
+        EditorRules.noFilter(ID + ":" + name);
         Metrics.register(ID + ":" + name, "minecraft:item/ender_pearl", (tile, filter) -> {
             QIOFrequency current = frequency(tile);
             if (current == null) return -1;
