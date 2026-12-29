@@ -22,7 +22,7 @@ The [pinned Mekanism sources](https://modmaven.dev/mekanism/Mekanism/1.21.1-10.7
 
 ## Verified build
 
-Implementation  against Questweft core , all version 0.0.1. NeoForge 21.1.240, Minecraft 1.21.1, Mekanism 10.7.20.86, FTB Quests 2101.1.42, Library 2101.1.41 and Teams 2101.1.12. With Java 21 and the dependency cache populated, point REPO at a local Maven repository containing the matching core and run from the checkout root.
+Implementation `4e97f11` against Questweft core `05edba1`, all version 0.0.1. NeoForge 21.1.240, Minecraft 1.21.1, Mekanism 10.7.20.86, FTB Quests 2101.1.42, Library 2101.1.41 and Teams 2101.1.12. With Java 21 and the dependency cache populated, point REPO at a local Maven repository containing the matching core and run from the checkout root.
 
 ```sh
 ./gradlew --offline --max-workers=1 -PquestweftMaven="$REPO" :neoforge-1.21.1:build
