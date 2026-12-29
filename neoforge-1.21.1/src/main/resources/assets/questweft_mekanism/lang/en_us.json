@@ -1,4 +1,12 @@
 {
+  "questweft.metric.questweft_mekanism.factory_lanes.unit": " lanes",
+  "questweft.metric.questweft_mekanism.factory_usage.unit": " J/t",
+  "questweft.metric.questweft_mekanism.qio_stock.unit": " items",
+  "questweft.metric.questweft_mekanism.matrix_energy.unit": " J",
+  "questweft.metric.questweft_mekanism.matrix_capacity.unit": " J",
+  "questweft.metric.questweft_mekanism.matrix_capacity_fe.unit": " FE",
+  "questweft.metric.questweft_mekanism.factory_lanes.low": "Supply power and inputs, then clear the output slots.",
+  "questweft.metric.questweft_mekanism.qio_stock.low": "Check the QIO frequency and mounted drives.",
   "ftbquests.task.questweft_mekanism.factory_processing": "Completed Mekanism factory operations",
   "ftbquests.task.questweft_mekanism.machine_active": "Mekanism machine active",
   "ftbquests.task.questweft_mekanism.upgrades": "Installed Mekanism upgrades",
