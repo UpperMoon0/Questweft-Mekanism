@@ -71,6 +71,10 @@ public final class LegacyMetrics {
         Metrics.register(event, ID + ":upgrades", "minecraft:items/diamond", LegacyMetrics::upgrades);
         Metrics.register(event, ID + ":gas_stored", "minecraft:items/bucket_empty", LegacyMetrics::gas);
         matrix(event, "matrix_formed", data -> 1);
+        Objective.flag(ID + ":matrix_formed");
+        Objective.flag(ID + ":machine_active");
+        Objective.flag(ID + ":miner_active");
+        Objective.flag(ID + ":boiler_formed");
         matrix(event, "matrix_capacity", data -> Quantities.whole(data.getStorageCap()));
         matrix(event, "matrix_storage", data -> Quantities.whole(data.getStorageCap()));
         matrix(event, "matrix_energy", data -> Quantities.whole(data.getEnergyPostQueue()));
