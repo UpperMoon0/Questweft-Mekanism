@@ -131,3 +131,13 @@ The core editor can combine a processing count with a rolling window. For a thro
 - QIO and tank objectives measure stock at the assigned target. A player can satisfy stock requirements by supplying existing resources. Matrix I/O can include recirculation. These measurements cannot establish provenance.
 - Binding authorizes a location and block type. A replacement of the same type or a change to a QIO frequency may change whose resources are visible. Use operator-controlled assignments and revoke them before ownership changes. Bind a QIO component only when its full frequency is in scope.
 - For a machine activity task, specify the exact block when identity matters. Different machine types use their active flag for different purposes.
+
+## QIO and transporter orders on NeoForge 1.21.1
+
+Select `qio_import` on the importer, `qio_export` on the exporter and `transporter_delivery` on the final logistical transporter. Link each block to the intended team. Filter by output item or leave it empty. Set count in items, with window zero for cumulative totals. A shared frequency alone grants no credit. Dispatch can precede arrival, and rerouting may change which team owns the final link. Internal hops and returns home give no delivery credit. Circulation can satisfy these totals.
+
+In the [route trial](../neoforge-1.21.1/docs/qio-route.md), nine bread entered QIO. Three went directly to a barrel. The other six reached a second barrel through the transporter. The three counters finished at 9, 9 and 6.
+
+## Legacy secondary results
+
+On Forge 1.12.2 keep the primary output filter on the saw operation. Use `questweft:item_production` for a byproduct. A successful roll credits newly inserted units only. The [power and oxygen chapter](../forge-1.12.2/README.md#import-the-power-and-oxygen-chapter) also shows legacy gas naming. For the historical trial instructions use `-PquestweftMaven` for the staged file repository in current builds.

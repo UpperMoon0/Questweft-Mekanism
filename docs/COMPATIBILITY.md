@@ -7,12 +7,13 @@ The table covers the Questweft Mekanism 0.0.1 development builds. Use the same v
 | [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 57 |
 | [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 72 |
 | [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 72 |
-| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 72 |
+| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 75 |
 
 There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [reviewed catalogs](UPSTREAM.md). Development branches use a different recipe transaction lifecycle.
 
 | Task IDs | 1.12.2 | 1.16.5 | 1.20.1 | 1.21.1 |
 |---|---|---|---|---|
+| `qio_import`, `qio_export`, `transporter_delivery` | — | — | — | Yes |
 | `chemical_production`, `chemical_consumption` | Gas | Yes | Yes | Yes |
 | `sps_master`, `sps_antimatter_produced`, `sps_polonium_consumed` | — | Yes | Yes | Yes |
 | `machine_processing`, `factory_processing` | Yes | Yes | Yes | Yes |

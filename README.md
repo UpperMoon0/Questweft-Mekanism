@@ -4,7 +4,7 @@
 
 Build FTB Quests chapters around a working Mekanism factory. Require two smelting lanes at once, one billion FE of Induction Matrix capacity, or ten minutes of continuous fusion. The server reads the machine your team has been assigned.
 
-**Development status** — See the [legacy guide](forge-1.12.2/README.md) for Forge 1.12.2, which uses joules, gas tanks and an iron-based linker recipe. The following setup and examples target NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in standalone Energized Smelters, Crushers and Enrichment Chambers or in their factory equivalents. Use [chemical orders](docs/TASKS.md#chemical-orders) for oxidizer and crystallizer throughput. On Mekanism 10, track polonium consumption and antimatter production over the last 20 completed server ticks or set a cumulative quota for the SPS. Other tasks measure live states or stock. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
+**Development status** — See the [legacy guide](forge-1.12.2/README.md) for Forge 1.12.2, which uses joules, gas tanks and an iron-based linker recipe. The following setup and examples target NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in standalone Energized Smelters, Crushers and Enrichment Chambers or in their factory equivalents. Use [chemical orders](docs/TASKS.md#chemical-orders) for oxidizer and crystallizer throughput. On Mekanism 10, track polonium consumption and antimatter production over the last 20 completed server ticks or set a cumulative quota for the SPS. On NeoForge 1.21.1 count [QIO imports, dispatch and transporter arrivals](neoforge-1.21.1/docs/qio-route.md) separately. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
 
 
 **0.0.1 development preview** · [Import a workshop chapter](examples/README.md) · [Core dependencies](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/compatibility.md) · [MIT license](LICENSE)
@@ -31,7 +31,7 @@ On NeoForge 1.21.1 install Questweft Mekanism, [Questweft](https://github.com/Up
 
 | Target | Mekanism release | Status |
 |---|---|---|
-| Forge 1.12.2 | 9.8.3.390 | [Legacy measurements](forge-1.12.2/README.md), binary and unit checks available. In-game checks pending |
+| Forge 1.12.2 | 9.8.3.390 | [Legacy measurements](forge-1.12.2/README.md), [matrix, gas and saw trial](docs/evidence/1.12.2/README.md) with and without Generators |
 | Forge 1.16.5 | 10.1.2.457 | Experimental adapter, game checks pending |
 | Forge 1.20.1 | 10.4.16.80 | Empty energy cube GameTest passed |
 | NeoForge 1.21.1 | 10.7.20.86 | Build, 14 JVM checks and 9 GameTests passed with Generators |

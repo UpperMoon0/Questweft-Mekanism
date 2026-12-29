@@ -2,6 +2,8 @@
 
 ## 0.0.1 · Unreleased
 
+- Added [QIO import, dispatch and transporter delivery](neoforge-1.21.1/docs/qio-route.md) on 1.21.1 and verified secondary output quantities on Forge 1.12.2.
+
 - Included the quest book logo and MIT license in each runtime JAR. Builds resolve the matching Core 0.0.1 from the NsTut Maven repository by default. Forge 1.20.1 bundles MixinExtras Forge 0.4.1 for packs without Create.
 
 - Added a [workshop chapter](examples/README.md) for each supported quest book format, with migration steps and team checks.
