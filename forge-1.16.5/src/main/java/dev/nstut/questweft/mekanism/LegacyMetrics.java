@@ -1,6 +1,7 @@
 package dev.nstut.questweft.mekanism;
 
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Metrics.Failure;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.registry.Registry;
 import net.minecraftforge.fml.common.Mod;
@@ -55,6 +56,7 @@ public final class LegacyMetrics {
     }
 
     private static void register() {
+        ProviderRules.register();
         TransportMetrics.register();
         Processing.register(FactoryOperation.TASK, "minecraft:item/iron_ingot");
         ChemicalEvents.register();
@@ -104,7 +106,7 @@ public final class LegacyMetrics {
                 if (upgrade.getRawName().equals(filter)) return count;
                 total += count;
             }
-            return filter.isEmpty() ? total : -1;
+            return filter.isEmpty() ? total : Metrics.unavailable(Failure.FILTER);
         });
     }
 
@@ -116,7 +118,8 @@ public final class LegacyMetrics {
     private static void spsRate(String name, boolean production) {
         Metrics.register(ID + ":" + name, "minecraft:item/nether_star", (tile, filter) -> {
             Object data = storage(tile);
-            if (!(data instanceof SPSMultiblockData) || !filter.isEmpty() || tile.getLevel() == null) return -1;
+            if (!(data instanceof SPSMultiblockData) || tile.getLevel() == null) return -1;
+            if (!filter.isEmpty()) return Metrics.unavailable(Failure.FILTER);
             return ((SpsWindow.Source)data).questweft$window().read(tile.getLevel().getGameTime(), production);
         }, LegacyMetrics::storage);
     }
@@ -124,23 +127,25 @@ public final class LegacyMetrics {
     static <T extends MultiblockData> void structure(String name, String icon, Class<T> type, ToLongFunction<T> read) {
         Metrics.register(ID + ":" + name, icon, (tile, filter) -> {
             Object source = storage(tile);
-            return filter.isEmpty() && type.isInstance(source) ? read.applyAsLong(type.cast(source)) : -1;
+            if (!type.isInstance(source)) return -1;
+            return filter.isEmpty() ? read.applyAsLong(type.cast(source)) : Metrics.unavailable(Failure.FILTER);
         }, LegacyMetrics::storage);
     }
 
     private static void qio(String name, ToLongFunction<QIOFrequency> read) {
         Metrics.register(ID + ":" + name, "minecraft:item/ender_pearl", (tile, filter) -> {
             QIOFrequency current = frequency(tile);
-            return current == null || !filter.isEmpty() ? -1 : read.applyAsLong(current);
+            if (current == null) return -1;
+            return filter.isEmpty() ? read.applyAsLong(current) : Metrics.unavailable(Failure.FILTER);
         }, LegacyMetrics::frequency);
     }
 
     private static QIOFrequency frequency(TileEntity tile) {
         if (!(tile instanceof IQIOFrequencyHolder)) return null;
         QIOFrequency qio = ((IQIOFrequencyHolder)tile).getQIOFrequency();
-        if (qio == null || !qio.isValid() || (!qio.isPublic() && qio.getOwner() == null)) return null;
+        if (qio == null || !qio.isValid() || (!qio.isPublic() && qio.getOwner() == null)) return Metrics.absent(Failure.NETWORK);
         // In 10.1 removal does not flip isValid. Require the current manager entry.
-        return FrequencyType.QIO.getFrequencyManager(qio).getFrequency(qio.getKey()) == qio ? qio : null;
+        return FrequencyType.QIO.getFrequencyManager(qio).getFrequency(qio.getKey()) == qio ? qio : Metrics.absent(Failure.NETWORK);
     }
 
     private static long qioStock(TileEntity tile, String filter) {
@@ -148,9 +153,9 @@ public final class LegacyMetrics {
         if (qio == null) return -1;
         if (filter.isEmpty()) return qio.getTotalItemCount();
         ResourceLocation id = ResourceLocation.tryParse(filter);
-        if (id == null) return -1;
+        if (id == null) return Metrics.unavailable(Failure.FILTER);
         Item item = Registry.ITEM.get(id);
-        return item == Items.AIR ? -1 : qio.getStored(HashedItem.raw(item.getDefaultInstance()));
+        return item == Items.AIR ? Metrics.unavailable(Failure.FILTER) : qio.getStored(HashedItem.raw(item.getDefaultInstance()));
     }
 
     private static long factoryLanes(TileEntityMekanism tile) {
@@ -163,7 +168,7 @@ public final class LegacyMetrics {
         if (!(tile instanceof TileEntityQuantumEntangloporter)) return storage(tile);
         TileEntityQuantumEntangloporter port = (TileEntityQuantumEntangloporter) tile;
         InventoryFrequency freq = port.getFreq();
-        if (freq == null || (!freq.isPublic() && freq.getOwner() == null)) return null;
+        if (freq == null || (!freq.isPublic() && freq.getOwner() == null)) return Metrics.absent(Failure.NETWORK);
         return Measurements.liveFrequency(port.hasFrequency()
                 && FrequencyType.INVENTORY.getFrequencyManager(freq).getFrequency(freq.getKey()) == freq, freq);
     }
@@ -171,7 +176,7 @@ public final class LegacyMetrics {
     private static Object storage(TileEntity tile) {
         if (tile instanceof IMultiblock) {
             MultiblockData data = ((IMultiblock<?>)tile).getMultiblock();
-            return data != null && data.isFormed() && data.inventoryID != null ? data : null;
+            return data != null && data.isFormed() && data.inventoryID != null ? data : Metrics.absent(Failure.STRUCTURE);
         }
         // In 10.1 a cell holds its own energy, already included in a formed matrix.
         if (tile instanceof TileEntityInductionCell) return null;
@@ -202,14 +207,15 @@ public final class LegacyMetrics {
     private static long chemical(TileEntity tile, String filter) {
         ResourceLocation id = ResourceLocation.tryParse(filter);
         Object source = storage(tile);
-        if (source == null || id == null) return -1;
+        if (source == null) return -1;
+        if (id == null) return Metrics.unavailable(Failure.FILTER);
         MultiblockData data = source instanceof MultiblockData ? (MultiblockData)source : null;
         TileEntityMekanism machine = data == null ? (TileEntityMekanism)source : null;
         boolean gas = MekanismAPI.gasRegistry().containsKey(id);
         boolean infusion = MekanismAPI.infuseTypeRegistry().containsKey(id);
         boolean pigment = MekanismAPI.pigmentRegistry().containsKey(id);
         boolean slurry = MekanismAPI.slurryRegistry().containsKey(id);
-        if ((gas ? 1 : 0) + (infusion ? 1 : 0) + (pigment ? 1 : 0) + (slurry ? 1 : 0) != 1) return -1;
+        if ((gas ? 1 : 0) + (infusion ? 1 : 0) + (pigment ? 1 : 0) + (slurry ? 1 : 0) != 1) return Metrics.unavailable(Failure.FILTER);
         if (gas) return stock(MekanismAPI.gasRegistry().getValue(id),
                 data == null ? machine.getGasTanks(null) : data.getGasTanks(null));
         if (infusion) return stock(MekanismAPI.infuseTypeRegistry().getValue(id),
@@ -221,7 +227,7 @@ public final class LegacyMetrics {
     }
 
     private static long stock(Chemical<?> chemical, List<? extends IChemicalTank<?, ?>> tanks) {
-        if (chemical == null || chemical.isEmptyType()) return -1;
+        if (chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
         return Measurements.total(tanks, tank -> tank.getType() == chemical ? tank.getStored() : 0);
     }
 }

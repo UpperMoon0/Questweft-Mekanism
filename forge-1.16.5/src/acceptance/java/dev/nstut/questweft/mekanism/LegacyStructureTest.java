@@ -9,6 +9,7 @@ import mekanism.common.tile.multiblock.TileEntityInductionCasing;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import dev.nstut.questweft.api.EditorRules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.MainMenuScreen;
 import net.minecraft.tileentity.TileEntity;
@@ -239,6 +240,9 @@ public final class LegacyStructureTest {
         TileEntityInductionCasing first = (TileEntityInductionCasing) test.getBlockEntity(a);
         TileEntityInductionCasing second = (TileEntityInductionCasing) test.getBlockEntity(b);
         test.runAfterDelay(40, () -> {
+            EditorRules.Rule machine = EditorRules.forMetric(new ResourceLocation(LegacyMetrics.ID, "machine_active"));
+            test.assertTrue(machine.problem("mekanism:crusher").isEmpty()
+                    && machine.problem("minecraft:stone").equals("questweft.editor.machine"), "Machine target filter");
             MatrixMultiblockData matrix = first.getMultiblock();
             test.assertTrue(matrix.isFormed() && matrix.getStorageCap().longValue() > 0, "Matrix did not form");
             test.assertTrue(matrix.getCellCount() == 1 && matrix.getProviderCount() == 1, "Incorrect installed hardware");
@@ -271,14 +275,17 @@ public final class LegacyStructureTest {
         });
         test.runAfterDelay(80, () -> {
             for (String metric : new String[]{"matrix_capacity", "matrix_cells", "matrix_providers", "matrix_transfer", "matrix_energy"}) {
-                test.assertTrue(identity(metric, first) == null, "Dismantled matrix still counted for " + metric);
+                Metrics.Result<Object> broken = Metrics.inspect(() -> identity(metric, first));
+                test.assertTrue(broken.value() == null && broken.reason() == Metrics.Failure.STRUCTURE,
+                        "Missing structure failure for " + metric);
             }
             test.setBlock(frame, MekanismBlocks.INDUCTION_CASING.getBlock().defaultBlockState());
         });
         test.runAfterDelay(120, () -> {
             test.assertTrue(first.getMultiblock().isFormed() && first.getMultiblock().getEnergy().longValue() == 5120,
                     "Stored charge lost or duplicated on reformation");
-            test.assertTrue(identity("matrix_energy", first) == first.getMultiblock()
+            Metrics.Result<Object> repaired = Metrics.inspect(() -> identity("matrix_energy", first));
+            test.assertTrue(repaired.reason() == Metrics.Failure.UNKNOWN && repaired.value() == first.getMultiblock()
                     && identity("matrix_energy", second) == first.getMultiblock(), "Reformed ports report separate structures");
             test.assertTrue(identity("energy_stored", first) == first.getMultiblock()
                     && identity("energy_stored", second) == first.getMultiblock()

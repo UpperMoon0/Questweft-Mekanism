@@ -29,14 +29,15 @@ final class TransportMetrics {
     private static <N> void metric(String name, Class<N> type, ToLongFunction<N> read) {
         Metrics.register("questweft_mekanism:" + name, "minecraft:item/redstone", (source, filter) -> {
             N current = network(source, type);
-            return current == null || !filter.isEmpty() ? -1 : read.applyAsLong(current);
+            if (current == null) return -1;
+            return filter.isEmpty() ? read.applyAsLong(current) : Metrics.unavailable(Metrics.Failure.FILTER);
         }, source -> network(source, type));
     }
 
     private static <N> N network(TileEntity source, Class<N> type) {
         if (!(source instanceof TileEntityTransmitter)) return null;
         TileEntityTransmitter tile = (TileEntityTransmitter) source;
-        if (!tile.getTransmitter().isValid() || !tile.getTransmitter().hasTransmitterNetwork()) return null;
+        if (!tile.getTransmitter().isValid() || !tile.getTransmitter().hasTransmitterNetwork()) return Metrics.absent(Metrics.Failure.NETWORK);
         mekanism.common.lib.transmitter.DynamicNetwork<?, ?, ?> net = tile.getTransmitter().getTransmitterNetwork();
         return type.isInstance(net) && net.getTransmitters().contains(tile.getTransmitter()) ? type.cast(net) : null;
     }
