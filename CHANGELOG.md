@@ -2,6 +2,8 @@
 
 ## 0.0.1 · Unreleased
 
+- Included the quest book logo and MIT license in each runtime JAR. Builds resolve the matching Core 0.0.1 from the NsTut Maven repository by default. Forge 1.20.1 bundles MixinExtras Forge 0.4.1 for packs without Create.
+
 - Added a [workshop chapter](examples/README.md) for each supported quest book format, with migration steps and team checks.
 
 - Replaced forced SPS formation with a working coil and a block-built structure. Added boiler, evaporation, turbine, fission, fusion, matrix energy and QIO drive acceptance coverage.
