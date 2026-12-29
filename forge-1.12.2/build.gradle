@@ -9,6 +9,7 @@ def propertiesFile = new Properties()
 file('../gradle.properties').withInputStream { propertiesFile.load(it) }
 version = propertiesFile.mod_version
 group = 'dev.nstut.questweft'
+apply from: '../gradle/core.gradle'
 sourceCompatibility = targetCompatibility = '1.8'
 minecraft {
     mappings channel:'stable', version:'39-1.12'
@@ -20,10 +21,6 @@ minecraft {
 def curseFiles = ['ftb-quests-289412': '3156637', 'ftb-library-237167': '2985811', 'item-filters-309674': '3003364']
 repositories {
     mavenCentral()
-    if (!project.hasProperty('coreRepo')) mavenLocal { content { includeVersion 'dev.nstut.questweft', 'questweft-forge-1.12.2', propertiesFile.core_version } }
-    if (project.hasProperty('coreRepo')) {
-        maven { url = project.property('coreRepo'); content { includeVersion 'dev.nstut.questweft', 'questweft-forge-1.12.2', propertiesFile.core_version } }
-    }
     maven {
         url = 'https://api.modrinth.com/maven'
         content {
@@ -40,7 +37,7 @@ repositories {
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
     curseFiles.each { mod, id -> implementation fg.deobf("curse.maven:${mod}:${id}") }
-    implementation fg.deobf("dev.nstut.questweft:questweft-forge-1.12.2:${propertiesFile.core_version}")
+    implementation fg.deobf("dev.nstut.questweft:questweft-forge-1.12.2:${coreVersion}") { transitive = false }
     implementation fg.deobf('maven.modrinth:Ce6I4WUE:KIzASRO5')
     compileOnly fg.deobf('maven.modrinth:OFVYKsAk:b84Y8s7p')
     testRuntimeOnly fg.deobf('maven.modrinth:OFVYKsAk:b84Y8s7p')
@@ -109,4 +106,14 @@ tasks.withType(JavaExec).configureEach {
     if (name == 'runClient' || name == 'runServer') {
         systemProperty 'fml.coreMods.load', 'dev.nstut.questweft.mekanism.launch.RecipePlugin'
     }
+}
+
+apply from: '../gradle/release.gradle'
+
+publishing.publications.mod.pom.withXml {
+    def core = asNode().appendNode('dependencies').appendNode('dependency')
+    core.appendNode('groupId', 'dev.nstut.questweft')
+    core.appendNode('artifactId', 'questweft-forge-1.12.2')
+    core.appendNode('version', coreVersion)
+    core.appendNode('scope', 'runtime')
 }

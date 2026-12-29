@@ -1,6 +1,6 @@
 # Questweft Mekanism for Forge 1.16.5
 
-Install Mekanism 10.1.2.457 and Questweft 0.0.1 with Forge 36.2.42 and the matching core FTB dependencies. This adapter is experimental. Publish the 1.16.5 core locally first and run `../gradlew build -PquestweftMaven="file://$HOME/.m2/repository"` here.
+Install Mekanism 10.1.2.457 and Questweft 0.0.1 with Forge 36.2.42 and the matching core FTB dependencies. This adapter is experimental. With a staged core, run `../gradlew build -PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1` here.
 
 ## Native tasks
 

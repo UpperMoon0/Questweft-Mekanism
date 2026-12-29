@@ -4,5 +4,6 @@
   "description": "Mekanism monitoring for FTB Quests",
   "version": "${version}",
   "mcversion": "1.12.2",
+  "logoFile": "questweft_mekanism.png",
   "authorList": ["NsTut"]
 }]

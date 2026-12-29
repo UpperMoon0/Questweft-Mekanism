@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.0.1 — Unreleased
+## 0.0.1 · Unreleased
+
+- Added a [workshop chapter](examples/README.md) for each supported quest book format, with migration steps and team checks.
 
 - Replaced forced SPS formation with a working coil and a block-built structure. Added boiler, evaporation, turbine, fission, fusion, matrix energy and QIO drive acceptance coverage.
 - Added twelve transport network objectives across all ports, including pipe and tube throughput. Added frequency-aware energy and gas stock to 1.12.2.

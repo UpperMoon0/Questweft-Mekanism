@@ -53,7 +53,7 @@ The Forge loading plugin checks the pinned item dispatch sites before wrapping t
 
 ## Developer notes
 
-Run `./gradlew --max-workers=1 build` here using JDK 8. Supply the pinned binary core via Maven local or `-PcoreRepo=https://your.maven.repository/`. The build pins ForgeGradle 3.0.197, MCP stable 39 and [Mekanism KIzASRO5](https://modrinth.com/mod/mekanism/version/KIzASRO5). Use the reobfuscated main jar from `build/libs`.
+Run `./gradlew --max-workers=1 build` here using JDK 8. Supply the pinned binary core via `https://nstut.cloud/maven` or the staging override `-PquestweftMaven=file:///absolute/path/to/new-stage`. The build pins ForgeGradle 3.0.197, MCP stable 39 and [Mekanism KIzASRO5](https://modrinth.com/mod/mekanism/version/KIzASRO5). Use the reobfuscated main jar from `build/libs`.
 
 The [upstream version-bump source](https://github.com/mekanism/Mekanism/tree/81ef5fb990829c39e54b31e0463f4c15b1b57c1d/src/main/java/mekanism) and release binary informed the probes. See TileEntityFactory.onUpdate, TileEntityDigitalMiner.onUpdate, IGasHandler.getTankInfo, TileEntityThermalEvaporationController.getActive and SynchronizedMatrixData.tick. The version-bump revision is not an exact release tag. The pinned binary SHA-256 is `17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1`. The dedicated fixture below covers selected machines. Client validation remains open.
 

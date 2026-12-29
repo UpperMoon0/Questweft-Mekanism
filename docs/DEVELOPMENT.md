@@ -1,6 +1,6 @@
 # Development
 
-Use Java 21 with the Gradle wrapper. The build resolves the core from the NsTut Maven repository by default. To use an already published local core binary, set `-PquestweftMaven=file://$HOME/.m2/repository`. The integration never compiles core sources.
+Use Java 21 with the Gradle wrapper. The build resolves the core from the NsTut Maven repository by default. To use an already published local core binary, set `-PquestweftMaven=file:///absolute/path/to/new-stage -Pcore_version=0.0.1`. The integration never compiles core sources.
 
 ```sh
 ./gradlew :neoforge-1.21.1:build

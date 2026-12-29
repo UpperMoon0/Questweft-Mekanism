@@ -1,0 +1,17 @@
+{
+  x: 0.0d,
+  y: 0.0d,
+  tasks: [
+    {
+      uid: "61300011",
+      type: "questweft_mekanism:machine_active",
+      scope: "LINKED",
+      aggregation: "HIGHEST",
+      filter: "",
+      comparison: "MINIMUM",
+      threshold: 1L,
+      duration: 100,
+      grace: 0
+    }
+  ]
+}

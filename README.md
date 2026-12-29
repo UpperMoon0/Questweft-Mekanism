@@ -1,11 +1,13 @@
 # Questweft Mekanism
 
-![Project mark](mark.svg)
+<img src="project-icon.png" alt="Questweft Mekanism" width="96" align="right">
 
 Build FTB Quests chapters around a working Mekanism factory. Require two smelting lanes at once, one billion FE of Induction Matrix capacity, or ten minutes of continuous fusion. The server reads the machine your team has been assigned.
 
 **Development status** — See the [legacy guide](forge-1.12.2/README.md) for Forge 1.12.2, which uses joules, gas tanks and an iron-based linker recipe. The following setup and examples target NeoForge 1.21.1. Pack acceptance is pending. Count completed operations in standalone Energized Smelters, Crushers and Enrichment Chambers or in their factory equivalents. Use [chemical orders](docs/TASKS.md#chemical-orders) for oxidizer and crystallizer throughput. On Mekanism 10, track polonium consumption and antimatter production over the last 20 completed server ticks or set a cumulative quota for the SPS. Other tasks measure live states or stock. Tank deliveries can satisfy stock thresholds but do not certify manufacture.
 
+
+**0.0.1 development preview** · [Import a workshop chapter](examples/README.md) · [Core dependencies](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/compatibility.md) · [MIT license](LICENSE)
 
 ## Minecraft targets
 
@@ -25,7 +27,7 @@ Use a **Quest Linker** on a team machine and check `/questweft links`. Craft it 
 
 ## Installation
 
-Install Questweft Mekanism, [Questweft](https://github.com/UpperMoon0/Questweft), Mekanism, FTB Quests, FTB Library, FTB Teams and Architectury API on both the client and server. For reactors and turbines, add the matching Mekanism Generators release on both sides. Choose matching Minecraft and loader builds.
+On NeoForge 1.21.1 install Questweft Mekanism, [Questweft](https://github.com/UpperMoon0/Questweft), Mekanism, FTB Quests, FTB Library, FTB Teams and Architectury API on both the client and server. For reactors and turbines, add the matching Mekanism Generators release on both sides. Choose matching Minecraft and loader builds.
 
 | Target | Mekanism release | Status |
 |---|---|---|
@@ -57,3 +59,7 @@ The 1.21.1 build pins NeoForge 21.1.240, Questweft 0.0.1, FTB Quests 2101.1.42, 
 [Report an issue](https://github.com/UpperMoon0/Questweft-Mekanism/issues) with the mod versions and task settings. Join the [NsTut Discord](https://discord.gg/4vD9WuT2As). Licensed under [MIT](LICENSE).
 
 Measure connected cables, pipes, tubes and transporters or set sustained flow targets for a dedicated line. See the [transport guide](docs/TASKS.md#transport-objectives) for units and attribution limits.
+
+## Build against Questweft Core
+
+Normal builds use the matching `dev.nstut.questweft:questweft-<loader>-<minecraft>:0.0.1` binary from `https://nstut.cloud/maven`. Until publication, follow the [staging instructions](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/api.md). Replace the example file URL with the absolute path to your verified Maven stage. Install the runtime JAR for the same loader and game version on both sides.
