@@ -55,6 +55,7 @@ public final class QuestweftMekanism {
             TransportMetrics.register();
             Processing.register(FactoryOperation.TASK, FACTORY);
             ChemicalEvents.register();
+            ItemTransit.register();
             Processing.register(FactoryOperation.MACHINE_TASK, FACTORY);
             register("machine_active", FACTORY, (tile, filter) ->
                     tile instanceof TileEntityMekanism machine && machine.isActivatable() && matches(tile, filter)

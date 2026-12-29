@@ -11,6 +11,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Check the actual binary used by this build without bootstrapping game registries. */
 class HookCompatibilityTest {
+    @Test void transferBoundariesMatchPinnedBinary() throws IOException {
+        var source = "mekanism/common/tile/qio/TileEntityQIO";
+        assertEquals(java.util.List.of("extractItem", "addItem", "extractItem"),
+                calls(source + "Importer", "tryImport", "extractItem", "addItem"));
+        assertEquals(java.util.List.of("insertItem", "insertUnchecked", "removeByType"),
+                calls(source + "Exporter$EfficientEjector", "eject", "insertItem", "insertUnchecked", "removeByType"));
+        var transport = inspect("mekanism/common/content/network/transmitter/LogisticalTransporterBase");
+        var update = transport.methods.stream().filter(m -> m.name.equals("onUpdateServer")).findFirst().orElseThrow();
+        assertEquals(1, Arrays.stream(update.instructions.toArray())
+                .filter(i -> i instanceof MethodInsnNode call && call.name.equals("addToInventory")
+                        && call.owner.equals("mekanism/common/lib/inventory/TransitRequest$SimpleTransitRequest")).count());
+    }
+
+    private java.util.List<String> calls(String type, String method, String... names) throws IOException {
+        var target = inspect(type).methods.stream().filter(m -> m.name.equals(method)).findFirst().orElseThrow();
+        return Arrays.stream(target.instructions.toArray()).filter(MethodInsnNode.class::isInstance)
+                .map(i -> ((MethodInsnNode) i).name).filter(java.util.List.of(names)::contains).toList();
+    }
+
     @Test void pipeAndTubeRatesReadTheCompletedDistributionPass() throws IOException {
         for (String type : new String[]{"FluidNetwork", "ChemicalNetwork"}) {
             ClassNode network = inspect("mekanism/common/content/network/" + type);

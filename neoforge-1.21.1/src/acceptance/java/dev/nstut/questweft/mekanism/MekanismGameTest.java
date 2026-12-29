@@ -1,5 +1,10 @@
 package dev.nstut.questweft.mekanism;
 
+import dev.ftb.mods.ftbquests.quest.Chapter;
+import dev.ftb.mods.ftbquests.quest.ChapterGroup;
+import dev.ftb.mods.ftbquests.quest.Quest;
+import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
+import dev.ftb.mods.ftbquests.quest.task.Task;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -35,6 +40,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(QuestweftMekanism.ID)
 @PrefixGameTestTemplate(false)
 public final class MekanismGameTest {
+    private static BlockEntity importer, exporter, lastPipe;
+    private static long imported, exported, delivered;
     private static BlockEntity chain;
     private static final java.util.List<String> reactions = new java.util.ArrayList<>();
     private static BlockEntity standalone;
@@ -247,6 +254,9 @@ public final class MekanismGameTest {
 
     public static void quantity(BlockEntity source, ResourceLocation id, ItemStack input, ItemStack output,
                                 String chemical, long amount) {
+        if (source == importer && id.equals(ItemTransit.IMPORT) && output.is(Items.BREAD)) imported += amount;
+        if (source == exporter && id.equals(ItemTransit.EXPORT) && output.is(Items.BREAD)) exported += amount;
+        if (source == lastPipe && id.equals(ItemTransit.DELIVERY) && output.is(Items.BREAD)) delivered += amount;
         if (source == spsSource && id.toString().equals("questweft_mekanism:sps_antimatter_produced")
                 && "mekanism:antimatter".equals(chemical)) spsProduced += amount;
         if (source == spsSource && id.toString().equals("questweft_mekanism:sps_polonium_consumed")
@@ -338,7 +348,32 @@ public final class MekanismGameTest {
         test.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 40)
+    private static Task transitTask(GameTestHelper test, Quest quest, long id, ResourceLocation kind, String output) {
+        Task task = TaskTypes.TYPES.get(kind).createTask(id, quest);
+        var settings = new net.minecraft.nbt.CompoundTag();
+        settings.putString("scope", "LINKED");
+        settings.putString("output", output);
+        settings.putLong("count", 100);
+        task.readData(settings, test.getLevel().registryAccess());
+        task.onCreated();
+        return task;
+    }
+
+    // Equivalent to the operator link action, isolated from the production API.
+    private static void link(GameTestHelper test, UUID team, BlockEntity machine) {
+        try {
+            var type = Class.forName("dev.nstut.questweft.Bindings");
+            var of = type.getDeclaredMethod("of", net.minecraft.server.MinecraftServer.class);
+            var change = type.getDeclaredMethod(machine == null ? "bind" : "add", UUID.class, BlockEntity.class);
+            of.setAccessible(true);
+            change.setAccessible(true);
+            test.assertTrue((boolean) change.invoke(of.invoke(null, test.getLevel().getServer()), team, machine), "Link rejected");
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @GameTest(template = "matrix", timeoutTicks = 240)
     public static void qioFrequencyScope(GameTestHelper test) {
         BlockPos a = new BlockPos(0, 1, 1);
         BlockPos b = new BlockPos(2, 1, 1);
@@ -382,7 +417,76 @@ public final class MekanismGameTest {
             first.removeFrequency(FrequencyType.QIO, shared, owner);
             second.removeFrequency(FrequencyType.QIO, distinct, other);
         }
-        test.succeed();
+        // Use a new frequency and empty drive for actual importer/exporter ticks.
+        var route = new FrequencyIdentity("QuestweftRoute", SecurityMode.PRIVATE, owner);
+        first.getDriveSlots().getFirst().setStack(ItemStack.EMPTY);
+        first.setFrequency(FrequencyType.QIO, route, owner);
+        first.getDriveSlots().getFirst().setStack(new ItemStack(mekanism.common.registries.MekanismItems.BASE_QIO_DRIVE.get()));
+        var stock = (mekanism.common.content.qio.QIOFrequency) identity("qio_stock", first);
+        var from = new BlockPos(0, 1, 0);
+        var via = new BlockPos(1, 1, 2);
+        test.setBlock(from, Blocks.BARREL);
+        test.setBlock(via, Blocks.BARREL);
+        net.minecraft.world.Container source = (net.minecraft.world.Container) test.getBlockEntity(from);
+        net.minecraft.world.Container sink = (net.minecraft.world.Container) test.getBlockEntity(via);
+        source.setItem(0, new ItemStack(Items.BREAD, 9));
+        for (int n = 0; n < sink.getContainerSize(); n++) sink.setItem(n, new ItemStack(Items.STONE, 64));
+        test.setBlock(from.east(), mekanism.common.block.attribute.Attribute.setFacing(
+                MekanismBlocks.QIO_IMPORTER.defaultState(), net.minecraft.core.Direction.EAST));
+        test.setBlock(via.west(), mekanism.common.block.attribute.Attribute.setFacing(
+                MekanismBlocks.QIO_EXPORTER.defaultState(), net.minecraft.core.Direction.WEST));
+        mekanism.common.tile.qio.TileEntityQIOImporter in = test.getBlockEntity(from.east());
+        mekanism.common.tile.qio.TileEntityQIOExporter out = test.getBlockEntity(via.west());
+        importer = in;
+        exporter = out;
+        imported = exported = delivered = 0;
+        var file = ServerQuestFile.INSTANCE;
+        var quest = new Quest(726101, new Chapter(726102, file, new ChapterGroup(726103, file)));
+        var importTask = transitTask(test, quest, 726104, ItemTransit.IMPORT, "minecraft:bread");
+        var exportTask = transitTask(test, quest, 726105, ItemTransit.EXPORT, "minecraft:bread");
+        var delivery = transitTask(test, quest, 726106, ItemTransit.DELIVERY, "minecraft:bread");
+        var mismatch = transitTask(test, quest, 726107, ItemTransit.DELIVERY, "minecraft:iron_ingot");
+        var team = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        link(test, team.getTeamId(), in);
+        link(test, team.getTeamId(), out);
+        in.setFrequency(FrequencyType.QIO, route, owner);
+        out.setFrequency(FrequencyType.QIO, route, owner);
+        out.toggleExportWithoutFilter();
+        test.runAtTickTime(35, () -> {
+            test.assertTrue(source.isEmpty() && stock.getTotalItemCount() == 9 && imported == 9 && exported == 0
+                            && team.getProgress(importTask) == 9 && team.getProgress(exportTask) == 0,
+                    "Blocked QIO export, stock=" + stock.getTotalItemCount() + " in=" + imported + " out=" + exported);
+            sink.setItem(0, new ItemStack(Items.BREAD, 61));
+        });
+        test.runAtTickTime(65, () -> {
+            test.assertTrue(sink.getItem(0).getCount() == 64 && stock.getTotalItemCount() == 6 && exported == 3
+                            && team.getProgress(exportTask) == 3 && team.getProgress(delivery) == 0,
+                    "Partial QIO acceptance " + exported);
+            sink.clearContent();
+            test.setBlock(via.east(), Blocks.BARREL);
+            test.setBlock(via, MekanismBlocks.BASIC_LOGISTICAL_TRANSPORTER.defaultState());
+            lastPipe = test.getBlockEntity(via);
+            link(test, team.getTeamId(), lastPipe);
+        });
+        test.runAtTickTime(175, () -> {
+            net.minecraft.world.Container target = (net.minecraft.world.Container) test.getBlockEntity(via.east());
+            test.assertTrue(target.countItem(Items.BREAD) == 6 && stock.getTotalItemCount() == 0
+                            && imported == 9 && exported == 9 && delivered == 6,
+                    "QIO retry mismatch in=" + imported + " out=" + exported + " final=" + delivered);
+            test.assertTrue(team.getProgress(importTask) == 9 && team.getProgress(exportTask) == 9
+                    && team.getProgress(delivery) == 6 && team.getProgress(mismatch) == 0
+                    && rival.getProgress(importTask) + rival.getProgress(exportTask) + rival.getProgress(delivery) == 0,
+                    "Ledger inflated, wrong item or wrong team");
+            System.out.println("QIO_ROUTE blocked=0 partial=3 imported=" + imported + " exported=" + exported
+                    + " delivered=" + delivered + " destination=" + target.countItem(Items.BREAD)
+                    + " team=9/9/6 wrong=0 rival=0");
+            link(test, team.getTeamId(), null);
+            for (var task : new Task[]{importTask, exportTask, delivery, mismatch}) task.deleteSelf();
+            first.removeFrequency(FrequencyType.QIO, route, owner);
+            importer = exporter = lastPipe = null;
+            test.succeed();
+        });
     }
 
     @GameTest(template = "matrix", timeoutTicks = 140)

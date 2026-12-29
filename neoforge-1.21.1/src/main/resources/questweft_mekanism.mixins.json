@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "FactoryAccess",
+    "QioImport",
+    "QioExport",
+    "TransportDelivery",
     "FactoryProcessing",
     "MachineProcessing",
     "SpsProcessing",

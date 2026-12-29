@@ -1,4 +1,7 @@
 {
+  "ftbquests.task.questweft_mekanism.qio_import": "Items imported into QIO",
+  "ftbquests.task.questweft_mekanism.qio_export": "Items dispatched from QIO",
+  "ftbquests.task.questweft_mekanism.transporter_delivery": "Items delivered by transporter",
   "questweft.metric.questweft_mekanism.factory_lanes.unit": " lanes",
   "questweft.metric.questweft_mekanism.factory_lanes.unit.one": " lane",
   "questweft.metric.questweft_mekanism.factory_usage.unit": " J/t",

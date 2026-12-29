@@ -1,0 +1,25 @@
+{
+    tasks: [
+        {
+            id: "456AA10100000121"
+            type: "questweft_mekanism:qio_import"
+            scope: "LINKED"
+            output: "minecraft:bread"
+            count: 9L
+        }
+        {
+            id: "456AA10100000122"
+            type: "questweft_mekanism:qio_export"
+            scope: "LINKED"
+            output: "minecraft:bread"
+            count: 9L
+        }
+        {
+            id: "456AA10100000123"
+            type: "questweft_mekanism:transporter_delivery"
+            scope: "LINKED"
+            output: "minecraft:bread"
+            count: 6L
+        }
+    ]
+}
