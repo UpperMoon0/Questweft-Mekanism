@@ -433,9 +433,17 @@ public final class MekanismGameTest {
         });
         test.runAfterDelay(80, () -> {
             for (String metric : new String[]{"matrix_capacity", "matrix_cells", "matrix_providers", "matrix_transfer", "matrix_energy"}) {
-                test.assertTrue(identity(metric, first) == null, "Dismantled matrix still counted for " + metric);
+                var broken = Metrics.inspect(() -> identity(metric, first));
+                test.assertTrue(broken.value() == null && broken.reason() == Metrics.Failure.STRUCTURE,
+                        "Dismantled matrix was not identified for " + metric);
             }
             test.assertTrue(QuestweftMekanism.energyStored(second, "") == -1, "Stale matrix energy");
+            test.setBlock(frame, MekanismBlocks.INDUCTION_CASING.defaultState());
+        });
+        test.runAfterDelay(125, () -> {
+            var repaired = Metrics.inspect(() -> identity("matrix_cells", first));
+            test.assertTrue(repaired.value() != null && repaired.reason() == Metrics.Failure.UNKNOWN,
+                    "Matrix diagnostics persisted after repair");
             test.succeed();
         });
     }
@@ -450,7 +458,8 @@ public final class MekanismGameTest {
         tank.getChemicalTank().setStack(MekanismChemicals.HYDROGEN.asStack(1234));
         test.assertTrue(QuestweftMekanism.chemicalStock(tank, "mekanism:hydrogen") == 1234, "Wrong hydrogen amount");
         test.assertTrue(QuestweftMekanism.chemicalStock(tank, "mekanism:oxygen") == 0, "Chemical filter ignored");
-        test.assertTrue(QuestweftMekanism.chemicalStock(tank, "questweft:missing") == -1, "Unknown ID treated as zero");
+        var invalid = Metrics.inspect(() -> QuestweftMekanism.chemicalStock(tank, "questweft:missing"));
+        test.assertTrue(invalid.value() == -1 && invalid.reason() == Metrics.Failure.FILTER, "Unknown ID treated as zero");
         tank.getChemicalTank().setStack(MekanismChemicals.OXYGEN.asStack(10));
         test.assertTrue(QuestweftMekanism.chemicalStock(tank, "mekanism:hydrogen") == 0, "Stale tank reading");
         test.succeed();
