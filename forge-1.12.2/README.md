@@ -55,6 +55,12 @@ The Forge loading plugin checks the pinned item dispatch sites before wrapping t
 
 Run `./gradlew --max-workers=1 build` here using JDK 8. Supply the pinned binary core via Maven local or `-PcoreRepo=https://your.maven.repository/`. The build pins ForgeGradle 3.0.197, MCP stable 39 and [Mekanism KIzASRO5](https://modrinth.com/mod/mekanism/version/KIzASRO5). Use the reobfuscated main jar from `build/libs`.
 
-The [upstream version-bump source](https://github.com/mekanism/Mekanism/tree/81ef5fb990829c39e54b31e0463f4c15b1b57c1d/src/main/java/mekanism) and release binary informed the probes. See TileEntityFactory.onUpdate, TileEntityDigitalMiner.onUpdate, IGasHandler.getTankInfo, TileEntityThermalEvaporationController.getActive and SynchronizedMatrixData.tick. The version-bump revision is not an exact release tag. The pinned binary SHA-256 is `17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1`. Real server, client, editor and machine acceptance are pending.
+The [upstream version-bump source](https://github.com/mekanism/Mekanism/tree/81ef5fb990829c39e54b31e0463f4c15b1b57c1d/src/main/java/mekanism) and release binary informed the probes. See TileEntityFactory.onUpdate, TileEntityDigitalMiner.onUpdate, IGasHandler.getTankInfo, TileEntityThermalEvaporationController.getActive and SynchronizedMatrixData.tick. The version-bump revision is not an exact release tag. The pinned binary SHA-256 is `17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1`. The dedicated fixture below covers selected machines. Client validation remains open.
 
 For ForgeGradle development launches, the build selects the official Forge 2864 Side enum and applies FTBLib's access rules. The normal mod jar includes neither the Forge enum nor dependency access rules.
+
+## Import the power and oxygen chapter
+
+For a new FTB Quests v9 book, copy [chapters](examples/chapters) into `config/ftbquests/normal/` while the server is stopped. In an existing book, check IDs 00d11201 through 00d11205 for collisions, copy just the 00d11201 directory and append its quoted ID to the existing chapters index. Link a matrix port, an oxygen tank and an Energized Smelter. Hold 5,120 J for ten ticks, store 125 mB oxygen and smelt iron ore. The `gas_stored` and `chemical_stock` pickers use registered legacy gas names and localized labels.
+
+For precision sawing, the operation filter still selects the primary result. A separate `questweft:item_production` task can select the byproduct. Only newly inserted units of a successful roll count. [Dedicated test and scope](../docs/evidence/1.12.2/README.md).

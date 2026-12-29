@@ -72,6 +72,10 @@ public final class LegacyMetrics {
         Metrics.register(event, ID + ":chemical_stock", "minecraft:items/bucket_empty", LegacyMetrics::chemical, LegacyMetrics::stockIdentity);
         Metrics.register(event, ID + ":upgrades", "minecraft:items/diamond", LegacyMetrics::upgrades);
         Metrics.register(event, ID + ":gas_stored", "minecraft:items/bucket_empty", LegacyMetrics::gas);
+        for (String name : new String[]{"gas_stored", "chemical_stock"}) {
+            Objective.register(ID + ":" + name, Picker.TEXT, "mB", tile -> Problem.UNKNOWN);
+            Objective.choices(ID + ":" + name, LegacyMetrics::gases);
+        }
         matrix(event, "matrix_formed", data -> 1);
         Objective.flag(ID + ":matrix_formed");
         Objective.flag(ID + ":machine_active");
@@ -87,6 +91,14 @@ public final class LegacyMetrics {
                 MekanismConfig.current().general.TO_FORGE.val(), MekanismConfig.current().general.blacklistForge.val()));
         matrix(event, "matrix_cells", SynchronizedMatrixData::getCellCount);
         matrix(event, "matrix_providers", SynchronizedMatrixData::getProviderCount);
+    }
+
+    private static java.util.Map<String, String> gases() {
+        java.util.Map<String, String> options = new java.util.TreeMap<>();
+        for (Gas gas : GasRegistry.getRegisteredGasses()) {
+            if (GasRegistry.getGas(gas.getName()) == gas) options.put(gas.getName(), gas.getLocalizedName());
+        }
+        return options;
     }
 
     private static long bit(boolean value) { return value ? 1 : 0; }

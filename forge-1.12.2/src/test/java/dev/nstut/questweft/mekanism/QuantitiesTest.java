@@ -4,6 +4,14 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class QuantitiesTest {
+    @Test public void byproductRequiresNewlyInsertedFullStack() {
+        assertFalse(Quantities.secondary(5, 5, 1));
+        assertFalse(Quantities.secondary(5, 6, 2));
+        assertFalse(Quantities.secondary(5, 8, 2));
+        assertFalse(Quantities.secondary(5, 5, 0));
+        assertTrue(Quantities.secondary(5, 7, 2));
+    }
+
     @Test public void usesConfiguredForgeRatioBeyondIntegerRange() {
         assertEquals(1_000_000_000L, Quantities.forgeCapacity(2_500_000_000D, 0.4, false));
         assertEquals(4_000_000_000L, Quantities.forgeCapacity(8_000_000_001D, 0.5, false));

@@ -5,6 +5,10 @@ final class Quantities {
         return required > 0 && expected > 0 && consumed == required && inserted == expected;
     }
 
+    static boolean secondary(int previous, int current, int expected) {
+        return previous >= 0 && expected > 0 && current - previous == expected;
+    }
+
     static long whole(double joules) {
         return Double.isFinite(joules) && joules >= 0 && joules < 0x1p63 ? (long)joules : -1;
     }
