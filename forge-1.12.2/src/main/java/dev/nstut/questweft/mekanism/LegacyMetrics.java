@@ -56,6 +56,8 @@ public final class LegacyMetrics {
         boiler(event, "boiler_heaters", b -> b.superheatingElements);
         boiler(event, "boiler_water", b -> b.waterStored == null ? 0 : b.waterStored.amount);
         boiler(event, "boiler_steam", b -> b.steamStored == null ? 0 : b.steamStored.amount);
+        Objective.register(ID + ":boiler_rate", Picker.BLOCK, "", tile -> Problem.UNKNOWN);
+        BlockFilters.register("boiler_rate");
         Metrics.register(event, ID + ":boiler_rate", "minecraft:items/bucket_water", (tile, filter) -> {
             if (!(tile instanceof TileEntityBoilerCasing) || !matches(tile, filter)) return -1;
             TileEntityBoilerCasing boiler = (TileEntityBoilerCasing)tile;
@@ -98,6 +100,8 @@ public final class LegacyMetrics {
                 : name.endsWith("active") ? "active" : name.equals("energy_joules") ? "J" : "",
                 tile -> tile instanceof TileEntityThermalEvaporationController && !((IActiveState) tile).getActive() && name.startsWith("evaporation_")
                         ? Problem.STRUCTURE : Problem.UNKNOWN);
+        // Energy also accepts third-party IStrictEnergyStorage tiles.
+        if (!name.equals("energy_joules")) BlockFilters.register(name);
         Metrics.register(event, ID + ":" + name, POWER, (tile, filter) -> matches(tile, filter) ? read.applyAsLong(tile) : -1);
     }
 
@@ -121,6 +125,7 @@ public final class LegacyMetrics {
         Objective.register(ID + ":" + name, Picker.BLOCK, name.equals("matrix_energy") ? "J" : "",
                 tile -> tile instanceof TileEntityInductionCasing && structure(tile) == null
                         ? Problem.STRUCTURE : Problem.FILTER);
+        BlockFilters.register(name);
         Metrics.register(event, ID + ":" + name, "minecraft:blocks/redstone_block", (tile, filter) -> {
             SynchronizedMatrixData data = structure(tile);
             return data == null || !matches(tile, filter) ? -1 : read.applyAsLong(data);
