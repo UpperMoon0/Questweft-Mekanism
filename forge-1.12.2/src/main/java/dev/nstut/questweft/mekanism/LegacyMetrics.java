@@ -2,6 +2,9 @@ package dev.nstut.questweft.mekanism;
 
 import com.feed_the_beast.ftbquests.quest.task.TaskType;
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Objective;
+import dev.nstut.questweft.api.Objective.Picker;
+import dev.nstut.questweft.api.Objective.Problem;
 import dev.nstut.questweft.api.Processing;
 import java.util.function.ToLongFunction;
 import mekanism.api.energy.IStrictEnergyStorage;
@@ -87,6 +90,10 @@ public final class LegacyMetrics {
     }
 
     private static void local(RegistryEvent.Register<TaskType> event, String name, ToLongFunction<TileEntity> read) {
+        Objective.register(ID + ":" + name, Picker.BLOCK, name.endsWith("lanes") ? "lanes"
+                : name.endsWith("active") ? "active" : name.equals("energy_joules") ? "J" : "",
+                tile -> tile instanceof TileEntityThermalEvaporationController && !((IActiveState) tile).getActive() && name.startsWith("evaporation_")
+                        ? Problem.STRUCTURE : Problem.UNKNOWN);
         Metrics.register(event, ID + ":" + name, POWER, (tile, filter) -> matches(tile, filter) ? read.applyAsLong(tile) : -1);
     }
 
@@ -96,6 +103,9 @@ public final class LegacyMetrics {
 
     private static void boiler(RegistryEvent.Register<TaskType> event, String name,
                                ToLongFunction<mekanism.common.content.boiler.SynchronizedBoilerData> read) {
+        Objective.register(ID + ":" + name, Picker.NONE, name.equals("boiler_water") ? "mB" : "",
+                tile -> tile instanceof TileEntityBoilerCasing && ((TileEntityBoilerCasing) tile).structure == null
+                        ? Problem.STRUCTURE : Problem.FILTER);
         Metrics.register(event, ID + ":" + name, "minecraft:items/bucket_water", (tile, filter) -> {
             if (!(tile instanceof TileEntityBoilerCasing) || !filter.isEmpty()) return -1;
             TileEntityBoilerCasing part = (TileEntityBoilerCasing) tile;
@@ -104,6 +114,9 @@ public final class LegacyMetrics {
     }
 
     private static void matrix(RegistryEvent.Register<TaskType> event, String name, ToLongFunction<SynchronizedMatrixData> read) {
+        Objective.register(ID + ":" + name, Picker.BLOCK, name.equals("matrix_energy") ? "J" : "",
+                tile -> tile instanceof TileEntityInductionCasing && structure(tile) == null
+                        ? Problem.STRUCTURE : Problem.FILTER);
         Metrics.register(event, ID + ":" + name, "minecraft:blocks/redstone_block", (tile, filter) -> {
             SynchronizedMatrixData data = structure(tile);
             return data == null || !matches(tile, filter) ? -1 : read.applyAsLong(data);
