@@ -12,9 +12,25 @@ bash tools/forge-1.12.2/run.sh
 
 The [runner](../../../tools/forge-1.12.2/run.sh) compiles the test-only mod and remaps it against the build's own ForgeGradle classpath. The mod verifies the three task IDs imported from the [example chapter](../../../forge-1.12.2/examples/chapters), then installs independent test tasks with higher targets so that progress cannot saturate. Two server teams exercise attribution. No clients or paid accounts participate. The fixture places blocks directly and supplies input or energy. Client UI and survival placement are outside this check.
 
-## Results on 4ca1f59 plus this change
+## One operation with two outputs
 
-11 JVM tests passed. Mekanism 9.8.3.390 KIzASRO5 ran [without Generators](base.txt) and [with Generators](generators.txt) b84Y8s7p. To repeat the first trial use `GENERATORS=0 bash tools/forge-1.12.2/run.sh` with the optional JAR named OFVYKsAk.jar. Port 25593 is used. The [fixture](../../../tools/forge-1.12.2/Plant.java) checks the registered oxygen choice and calls the actual measurement probes. It never injects a formed structure.
+Use matching builds of the adapter and the batch-capable core. Earlier core builds lack ResourceEvents.producedBatch. This regression extends adapter commit 98a9168. The latest runner uses loopback port 25764. The [server trace](batch.txt) includes SHA-256 hashes of both candidate JARs, the pinned mods and the fixture.
+
+The updated build passed 11 JVM tests. Run the fixture with GENERATORS=0 to reproduce the recorded server trial. The initial longer run stopped processing the second input because the dedicated world suspended tile ticks after 300 ticks with no players. The fixture now calls WorldServer.resetUpdateEntityTick and checks residency every tick. It does not shorten either recipe.
+
+The Precision Sawmill trial checks both machine and item prerequisites. The machine quest requires one committed operation. The item quest requires three sticks. Each opens a different two-stage route to apple production. The fixture proves that both follow-up objectives start locked and become eligible after one brick. It checks already-open objectives separately, including a wildcard that counts all committed items. A second brick enters the saw only after all first-operation checks pass at tick 300.
+
+| Commit | Machine operations | Open sticks | Open apples | Open wildcard | Apples after machine prerequisite | Apples after stick prerequisite | Physical sticks / apples |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Before first brick processes | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 5 |
+| First brick | 1 | 3 | 2 | 5 | 0 | 0 | 3 / 7 |
+| Second brick | 2 | 6 | 4 | 10 | 2 | 2 | 6 / 9 |
+
+The machine completion and the two item outputs share one operation object. The item batch credits all eligible results together after checking actual secondary slot growth. Basic, advanced, double and infuser recipes already share the same operation between processing and production. The crystallizer uses one token for gas consumption and its item result. The oxidizer emits only gas production. This test drives the native saw and oxidizer. Other recipe branches received source review.
+
+## Original one-operation results at 98a9168
+
+11 JVM tests passed. Mekanism 9.8.3.390 KIzASRO5 ran [without Generators](base.txt) and [with Generators](generators.txt) b84Y8s7p. To repeat the first trial use `GENERATORS=0 bash tools/forge-1.12.2/run.sh` with the optional JAR named OFVYKsAk.jar. The original run used port 25593. The [fixture](../../../tools/forge-1.12.2/Plant.java) checks the registered oxygen choice and calls the actual measurement probes. It never injects a formed structure.
 
 * The 4×3×3 induction matrix has two ports, one cell and one provider. Both ports shared a structure. After setting 5,120 J through one port, the other reported 5,120 J. Capacity was 1,000,000,000 J or 400,000,000 FE at the default ratio. Removal of a corner casing made the readings unavailable. Replacing the casing restored the readings including 5,120 J.
 * The fixture adds two test-only recipes through the native recipe API for deterministic quantities. A Precision Sawmill has a blocked byproduct slot for 30 ticks. The fixture then leaves five apples in that slot. The real machine processes one brick into three sticks and two apples with a guaranteed secondary roll. The physical slot reaches seven apples, while credited secondary units reach two. The operation count remains one. An early setup replaced the saw link when binding the oxidizer and correctly earned no saw credit. The final fixture appends the second link.

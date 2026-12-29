@@ -20,7 +20,7 @@ echo '{version: 9}' > "$dir/config/ftbquests/normal/file.snbt"
 cd "$dir"
 ln -s "$tools"/{libraries,forge-*.jar,minecraft_server*.jar} .
 cp "$tools"/eula.txt .
-sed 's/^server-port=.*/server-port=25593/' "$tools/server.properties" > server.properties
+sed 's/^server-port=.*/server-port=25764/' "$tools/server.properties" > server.properties
 grep -Fxq 'server-ip=127.0.0.1' server.properties
 grep -Fxq 'online-mode=false' server.properties
 for jar in "$tools"/mods/*.jar; do

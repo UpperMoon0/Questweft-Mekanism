@@ -52,6 +52,22 @@ public final class Plant {
         quest.tasks.add(task);
     }
 
+    private static Quest stage(Chapter chapter, int index, String type, String output, int target, Quest prerequisite) {
+        Quest stage = new Quest(chapter);
+        stage.id = BASE + 100 + index;
+        if (prerequisite != null) stage.dependencies.add(prerequisite);
+        chapter.quests.add(stage);
+        Task task = TaskType.createTask(stage, type);
+        task.id = BASE + index;
+        NBTTagCompound config = new NBTTagCompound();
+        config.setString("scope", "LINKED");
+        config.setLong("count", target);
+        config.setString("output", output);
+        task.readData(config);
+        stage.tasks.add(task);
+        return stage;
+    }
+
     private static long progress(short team, int index) {
         ServerQuestFile file = ServerQuestFile.INSTANCE;
         return file.getData(team).getTaskData(file.getTask(BASE + index)).progress;
@@ -78,15 +94,22 @@ public final class Plant {
         task("questweft:item_production", "minecraft:apple");
         task("questweft_mekanism:chemical_production", "oxygen");
         task("questweft_mekanism:chemical_production", "hydrogen");
+        task("questweft:item_production", "");
         file.chapters.add(chapter);
         chapter.quests.add(quest);
+        Quest machine = stage(chapter, 6, "questweft_mekanism:machine_processing", "minecraft:stick", 1, null);
+        Quest primary = stage(chapter, 7, "questweft:item_production", "minecraft:stick", 3, null);
+        stage(chapter, 8, "questweft:item_production", "minecraft:apple", 1000, machine);
+        stage(chapter, 9, "questweft:item_production", "minecraft:apple", 1000, primary);
         file.refreshIDMap();
         for (short id : new short[]{TEAM, RIVAL}) {
             Universe u = Universe.get();
             ForgeTeam team = new ForgeTeam(u, id, "plant" + id, TeamType.SERVER);
             u.addTeam(team);
             team.markDirty();
-            for (Task t : quest.tasks) file.getData(id).createTaskData(t);
+            for (Quest stage : chapter.quests) for (Task t : stage.tasks) file.getData(id).createTaskData(t);
+            check(!file.getTask(BASE+8).quest.canStartTasks(file.getData(id))
+                    && !file.getTask(BASE+9).quest.canStartTasks(file.getData(id)), "both gates start locked");
         }
         check(dev.nstut.questweft.api.Objective.get("questweft_mekanism:gas_stored").options().containsKey("oxygen"), "gas choices");
         world.getChunk(ORIGIN);
@@ -111,10 +134,13 @@ public final class Plant {
     }
 
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e) throws Exception {
-        if (e.phase != TickEvent.Phase.END || ticks > 300) return;
+        if (e.phase != TickEvent.Phase.END || ticks > 550) return;
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
         WorldServer world = server.getWorld(0);
         if (ticks == 0) setup(server, world);
+        // WorldServer suspends tile updates after 300 ticks without players.
+        world.resetUpdateEntityTick();
+        check(world.isBlockLoaded(ORIGIN, false) && !saw.isInvalid(), "fixture chunk unloaded");
         ((IStrictEnergyStorage)saw).setEnergy(100000);
         ((IStrictEnergyStorage)oxidizer).setEnergy(100000);
         if (ticks == 30) {
@@ -131,17 +157,31 @@ public final class Plant {
             if (ticks == 60) world.setBlockToAir(ORIGIN);
             if (ticks == 100) world.setBlockState(ORIGIN, MekanismBlocks.BasicBlock2.getStateFromMeta(1));
         }
-        for (int i=0; i<5; i++) check(progress(RIVAL,i) == 0, "rival");
+        for (int i=0; i<10; i++) check(progress(RIVAL,i) == 0, "rival");
         if (ticks % 50 == 0) {
             System.out.println("PARITY tick=" + ticks + " saw=" + progress(TEAM,0) + " sticks=" + progress(TEAM,1)
                     + " apples=" + progress(TEAM,2) + " oxygen=" + progress(TEAM,3)
                     + " gas=" + probe("gas_stored", oxidizer, "oxygen") + " hydrogen=" + progress(TEAM,4)
+                    + " wildcard=" + progress(TEAM,5) + " machineGate=" + progress(TEAM,6)
+                    + " stickGate=" + progress(TEAM,7) + " afterMachine=" + progress(TEAM,8)
+                    + " afterStick=" + progress(TEAM,9)
                     + " physical=" + ((IInventory)saw).getStackInSlot(2) + "/" + ((IInventory)saw).getStackInSlot(4));
         }
         if (ticks == 300) {
             check(progress(TEAM,0)==1 && progress(TEAM,1)==3 && progress(TEAM,2)==2, "saw");
             check(((IInventory)saw).getStackInSlot(2).getCount()==3 && ((IInventory)saw).getStackInSlot(4).getCount()==7, "slots");
             check(progress(TEAM,3)==125 && progress(TEAM,4)==0 && probe("gas_stored",oxidizer,"oxygen")==125, "gas");
+            check(progress(TEAM,5)==5 && progress(TEAM,6)==1 && progress(TEAM,7)==3, "open goals");
+            check(progress(TEAM,8)==0 && progress(TEAM,9)==0, "byproduct leaked into newly opened tasks");
+            ServerQuestFile file = ServerQuestFile.INSTANCE;
+            check(file.getTask(BASE+8).quest.canStartTasks(file.getData(TEAM))
+                    && file.getTask(BASE+9).quest.canStartTasks(file.getData(TEAM)), "gates did not open");
+            ((IInventory)saw).setInventorySlotContents(0, new ItemStack(Items.BRICK));
+        }
+        if (ticks == 550) {
+            check(progress(TEAM,0)==2 && progress(TEAM,1)==6 && progress(TEAM,2)==4 && progress(TEAM,5)==10, "open goals after two");
+            check(progress(TEAM,8)==2 && progress(TEAM,9)==2, "second operation unlock");
+            check(((IInventory)saw).getStackInSlot(2).getCount()==6 && ((IInventory)saw).getStackInSlot(4).getCount()==9, "final slots");
             System.out.println("PARITY PASS generators=" + net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators"));
             server.initiateShutdown();
         }

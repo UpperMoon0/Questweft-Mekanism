@@ -65,29 +65,34 @@ public final class RecipeCommit {
         int existing = slots.get(output).getCount();
         int secondary = slots.get(byproduct).getCount();
         recipe.operate(slots, input, output, byproduct);
-        if (!report(machine, slots, input, output, before, existing, recipe.getInput().ingredient.getCount(),
-                recipe.getOutput().primaryOutput)) return;
         // Never roll checkSecondary again. Only the committed byproduct slot proves a successful draw.
         ItemStack actual = slots.get(byproduct);
         ItemStack expected = recipe.getOutput().secondaryOutput;
-        if (expected != null && !expected.isEmpty() && Quantities.secondary(secondary, actual.getCount(), expected.getCount())
-                && ItemHandlerHelper.canItemStacksStack(expected, actual)) {
-            ResourceEvents.produced(machine, new Object(), null, before, expected.copy());
-        }
+        boolean added = expected != null && !expected.isEmpty()
+                && Quantities.secondary(secondary, actual.getCount(), expected.getCount())
+                && ItemHandlerHelper.canItemStacksStack(expected, actual);
+        report(machine, slots, input, output, before, existing, recipe.getInput().ingredient.getCount(),
+                recipe.getOutput().primaryOutput, added ? expected : ItemStack.EMPTY);
     }
 
-    private static boolean report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,
+    private static void report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,
                                ItemStack before, int existing, int used, ItemStack produced) {
+        report(machine, slots, input, output, before, existing, used, produced, ItemStack.EMPTY);
+    }
+
+    private static void report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,
+                               ItemStack before, int existing, int used, ItemStack produced, ItemStack byproduct) {
         ItemStack actual = slots.get(output);
         if (before.isEmpty() || !Quantities.committed(before.getCount() - slots.get(input).getCount(), used,
                 actual.getCount() - existing, produced.getCount())
-                || !ItemHandlerHelper.canItemStacksStack(produced, actual)) return false;
+                || !ItemHandlerHelper.canItemStacksStack(produced, actual)) return;
         before.setCount(used);
         String task = machine instanceof TileEntityFactory ? FACTORY : MACHINE;
         Object operation = new Object();
         Processing.record(machine, task, operation, null, before, produced.copy());
-        ResourceEvents.produced(machine, operation, null, before, produced.copy());
-        return true;
+        // Both slots belong to one commit. A separate token could fund a freshly unlocked quest.
+        if (byproduct.isEmpty()) ResourceEvents.produced(machine, operation, null, before, produced.copy());
+        else ResourceEvents.producedBatch(machine, operation, null, before, produced.copy(), byproduct.copy());
     }
 
     public static void run(OxidationRecipe recipe, NonNullList<ItemStack> slots, GasTank tank, TileEntity machine) {
