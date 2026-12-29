@@ -1,6 +1,7 @@
 package dev.nstut.questweft.mekanism;
 
 import dev.nstut.questweft.api.Metrics;
+import dev.nstut.questweft.api.Metrics.Failure;
 import dev.nstut.questweft.api.Processing;
 import java.util.List;
 import java.util.function.ToLongFunction;
@@ -51,6 +52,7 @@ public final class QuestweftMekanism {
 
     private void setup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            ProviderRules.register();
             TransportMetrics.register();
             Processing.register(FactoryOperation.TASK, FACTORY);
             ChemicalEvents.register();
@@ -122,7 +124,7 @@ public final class QuestweftMekanism {
         if (tile instanceof IMultiblock<?> part) data = part.getMultiblock();
         else if (tile instanceof IInternalMultiblock inside) data = inside.getMultiblock();
         else return null;
-        return data != null && data.isFormed() && data.inventoryID != null ? data : null;
+        return data != null && data.isFormed() && data.inventoryID != null ? data : Metrics.absent(Failure.STRUCTURE);
     }
 
     // A matrix's cell, port and casing all expose the same energy. Never cache a reference
@@ -142,7 +144,8 @@ public final class QuestweftMekanism {
     private static void spsRate(String name, boolean production) {
         Metrics.register(ID + ":" + name, "minecraft:item/nether_star", (tile, filter) -> {
             Object data = formed(tile);
-            if (!(data instanceof SPSMultiblockData) || !filter.isEmpty() || tile.getLevel() == null) return -1;
+            if (!(data instanceof SPSMultiblockData) || tile.getLevel() == null) return -1;
+            if (!filter.isEmpty()) return Metrics.unavailable(Failure.FILTER);
             return ((SpsWindow.Source)data).questweft$window().read(tile.getLevel().getGameTime(), production);
         }, QuestweftMekanism::formed);
     }
@@ -150,7 +153,8 @@ public final class QuestweftMekanism {
     static <T extends MultiblockData> void structure(String name, String icon, Class<T> type, ToLongFunction<T> measure) {
         Metrics.register(ID + ":" + name, icon, (tile, filter) -> {
             MultiblockData data = formed(tile);
-            return filter.isEmpty() && type.isInstance(data) ? measure.applyAsLong(type.cast(data)) : -1;
+            if (!type.isInstance(data)) return -1;
+            return filter.isEmpty() ? measure.applyAsLong(type.cast(data)) : Metrics.unavailable(Failure.FILTER);
         }, QuestweftMekanism::formed);
     }
 
@@ -166,12 +170,12 @@ public final class QuestweftMekanism {
             if (type.getRawName().equals(filter)) return machine.getComponent().getUpgrades(type);
             total += machine.getComponent().getUpgrades(type);
         }
-        return filter.isEmpty() ? total : -1;
+        return filter.isEmpty() ? total : Metrics.unavailable(Failure.FILTER);
     }
 
     static long chemicalStock(BlockEntity tile, String filter) {
         ResourceLocation id = ResourceLocation.tryParse(filter);
-        if (id == null) return -1;
+        if (id == null) return Metrics.unavailable(Failure.FILTER);
         Object storage = storageIdentity(tile);
         MultiblockData data = storage instanceof MultiblockData structure ? structure : null;
         TileEntityMekanism machine = storage instanceof TileEntityMekanism device ? device : null;
@@ -180,29 +184,29 @@ public final class QuestweftMekanism {
         // Legacy chemical registries are separate. Ambiguous IDs cannot be attributed.
         if (MekanismAPI.gasRegistry().containsKey(id)) {
             var chemical = MekanismAPI.gasRegistry().getValue(id);
-            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return -1;
+            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
             var tanks = data == null ? machine.getGasTanks(null) : data.getGasTanks(null);
             amount = Measurements.total(tanks, tank -> tank.getStack().getType() == chemical ? tank.getStored() : 0);
         }
         if (MekanismAPI.infuseTypeRegistry().containsKey(id)) {
             var chemical = MekanismAPI.infuseTypeRegistry().getValue(id);
-            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return -1;
+            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
             var tanks = data == null ? machine.getInfusionTanks(null) : data.getInfusionTanks(null);
             amount = Measurements.total(tanks, tank -> tank.getStack().getType() == chemical ? tank.getStored() : 0);
         }
         if (MekanismAPI.pigmentRegistry().containsKey(id)) {
             var chemical = MekanismAPI.pigmentRegistry().getValue(id);
-            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return -1;
+            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
             var tanks = data == null ? machine.getPigmentTanks(null) : data.getPigmentTanks(null);
             amount = Measurements.total(tanks, tank -> tank.getStack().getType() == chemical ? tank.getStored() : 0);
         }
         if (MekanismAPI.slurryRegistry().containsKey(id)) {
             var chemical = MekanismAPI.slurryRegistry().getValue(id);
-            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return -1;
+            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
             var tanks = data == null ? machine.getSlurryTanks(null) : data.getSlurryTanks(null);
             amount = Measurements.total(tanks, tank -> tank.getStack().getType() == chemical ? tank.getStored() : 0);
         }
-        return amount;
+        return amount < 0 ? Metrics.unavailable(Failure.FILTER) : amount;
     }
 
     static long energyStored(BlockEntity tile, String filter) {
@@ -219,14 +223,15 @@ public final class QuestweftMekanism {
     private static void qio(String name, ToLongFunction<QIOFrequency> read) {
         Metrics.register(ID + ":" + name, "minecraft:item/ender_pearl", (tile, filter) -> {
             QIOFrequency current = frequency(tile);
-            return current == null || !filter.isEmpty() ? -1 : read.applyAsLong(current);
+            if (current == null) return -1;
+            return filter.isEmpty() ? read.applyAsLong(current) : Metrics.unavailable(Failure.FILTER);
         }, QuestweftMekanism::frequency);
     }
 
     private static QIOFrequency frequency(BlockEntity tile) {
         if (!(tile instanceof IQIOFrequencyHolder holder)) return null;
         QIOFrequency frequency = holder.getQIOFrequency();
-        return frequency != null && frequency.isValid() && !frequency.isRemoved() ? frequency : null;
+        return frequency != null && frequency.isValid() && !frequency.isRemoved() ? frequency : Metrics.absent(Failure.NETWORK);
     }
 
     private static long qioStock(BlockEntity tile, String filter) {
@@ -234,8 +239,8 @@ public final class QuestweftMekanism {
         if (qio == null) return -1;
         if (filter.isEmpty()) return qio.getTotalItemCount();
         ResourceLocation id = ResourceLocation.tryParse(filter);
-        if (id == null) return -1;
+        if (id == null) return Metrics.unavailable(Failure.FILTER);
         Item item = BuiltInRegistries.ITEM.get(id);
-        return item == Items.AIR ? -1 : qio.getStored(item.getDefaultInstance());
+        return item == Items.AIR ? Metrics.unavailable(Failure.FILTER) : qio.getStored(item.getDefaultInstance());
     }
 }

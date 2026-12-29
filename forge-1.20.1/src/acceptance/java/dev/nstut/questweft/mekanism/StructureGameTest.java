@@ -6,6 +6,7 @@ import mekanism.api.AutomationType;
 import mekanism.api.math.FloatingLong;
 import mekanism.common.registries.MekanismBlocks;
 import mekanism.common.tile.multiblock.TileEntityInductionCasing;
+import dev.nstut.questweft.api.EditorRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,6 +25,10 @@ public final class StructureGameTest {
 
     @GameTest(template = "reactor", timeoutTicks = 240)
     public static void spsTransactions(GameTestHelper test) {
+        var rule = EditorRules.forMetric(ResourceLocation.parse("questweft_mekanism:machine_active"));
+        test.assertTrue(rule.problem("mekanism:crusher").isEmpty(), "Valid machine target rejected");
+        test.assertTrue(rule.problem("minecraft:stone").equals("questweft.editor.machine"), "Invalid machine target accepted");
+        test.assertTrue(rule.problem("mekanism:crusher@up").equals("questweft.editor.unsided"), "Side accepted");
         BlockPos feed = new BlockPos(0, 3, 3);
         var shell = new java.util.ArrayList<mekanism.common.tile.multiblock.TileEntitySPSCasing>();
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(6, 6, 6))) {
@@ -186,7 +191,9 @@ public final class StructureGameTest {
         });
         test.runAfterDelay(80, () -> {
             for (String metric : new String[]{"matrix_capacity", "matrix_cells", "matrix_providers", "matrix_transfer", "matrix_energy"}) {
-                test.assertTrue(identity(metric, first) == null, "Dismantled matrix still counted for " + metric);
+                var broken = Metrics.inspect(() -> identity(metric, first));
+                test.assertTrue(broken.value() == null && broken.reason() == Metrics.Failure.STRUCTURE,
+                        "Dismantled matrix not diagnosed for " + metric);
             }
             test.assertTrue(QuestweftMekanism.energyStored(second, "") == -1, "Stale matrix energy");
             test.setBlock(frame, MekanismBlocks.INDUCTION_CASING.getBlock().defaultBlockState());
@@ -194,7 +201,9 @@ public final class StructureGameTest {
         test.runAfterDelay(120, () -> {
             test.assertTrue(first.getMultiblock().isFormed() && first.getMultiblock().getEnergy().longValue() == 5120,
                     "Stored charge lost or duplicated on reformation");
-            test.assertTrue(identity("matrix_energy", first) == first.getMultiblock()
+            var repaired = Metrics.inspect(() -> identity("matrix_energy", first));
+            test.assertTrue(repaired.reason() == Metrics.Failure.UNKNOWN, "Stale broken structure reason");
+            test.assertTrue(repaired.value() == first.getMultiblock()
                     && identity("matrix_energy", second) == first.getMultiblock(), "Reformed ports report separate structures");
             System.out.println("Questweft reformed matrix energy and identity passed");
             test.succeed();
