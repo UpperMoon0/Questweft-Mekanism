@@ -1,8 +1,11 @@
 {
+  "questweft.metric.questweft_mekanism.machine_active.unit.one": " active machine",
   "questweft.metric.questweft_mekanism.machine_active.unit": " active machines",
   "questweft.metric.questweft_mekanism.machine_active.low": "Check power, redstone control, recipe inputs and output space.",
+  "questweft.metric.questweft_mekanism.factory_lanes.unit.one": " lane",
   "questweft.metric.questweft_mekanism.factory_lanes.unit": " lanes",
   "questweft.metric.questweft_mekanism.factory_usage.unit": " J/t",
+  "questweft.metric.questweft_mekanism.qio_stock.unit.one": " item",
   "questweft.metric.questweft_mekanism.qio_stock.unit": " items",
   "questweft.metric.questweft_mekanism.matrix_energy.unit": " J",
   "questweft.metric.questweft_mekanism.matrix_capacity.unit": " J",
