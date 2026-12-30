@@ -42,6 +42,17 @@ With Generators installed, the server builds a fission reactor with two fuel ass
 
 The server places ordinary blocks, supplies test inputs and energy through machine APIs and waits for Mekanism's own formation and processing ticks. These are automated server tests with controlled resources. They do not exercise manual placement, player-facing quest credit, multiplayer synchronization or the graphical editor.
 
+## Recorded checks by version
+
+Use these results with the versions and Core artifacts in each linked trial. They establish the listed cases only. The task matrix compares editor labels and cannot establish runtime coverage.
+
+| Version | Recorded result | Coverage limit |
+| --- | --- | --- |
+| [Forge 1.12.2](evidence/1.12.2/README.md#logistical-transporters-across-a-chunk-boundary) | A full chest earned zero. Seven accepted diamonds crossed a chunk boundary. The [saw trial](evidence/1.12.2/README.md#one-operation-with-two-outputs) checked primary and secondary units. | The test used deterministic recipes. Loaded cable, pipe and gas tube throughput and miner delivery remain unchecked. |
+| [Forge 1.16.5](evidence/1.16.5/README.md#eligibility-filters-and-reformation) | 18 release tests passed. A powered line converted 100 mB lithium. Breach and repair restored four formed readings while SPS counters stayed at 1,000 mB consumed and 1 mB produced. | The fixture supplied polonium, moved the gas directly and checked saved fields on the server. Tube transport, fuel provenance and GUI interaction remain unchecked. |
+| [Forge 1.20.1](evidence/1.20.1/mekanism.md#supported-filters-on-stored-and-synced-tasks) | The Generators rerun passed seven GameTests including NBT and packet checks for 11 providers. The [earlier base profile](evidence/1.20.1/mekanism.md#operation-boundaries) passed four tests without Generators. | The filter rerun used Generators. Live mining, sustained reactor operation and QIO restart recovery remain unchecked. |
+| [NeoForge 1.21.1](../neoforge-1.21.1/docs/miner-and-smelter.md#chemical-task-boundaries-and-partial-dependencies) | 16 base and 19 Generators GameTests passed. A generic item event earned zero chemical credit. The first 200 mB of a 500 mB crystallizer order unlocked `one_started` with zero dependent credit. The next 200 mB earned one crystal for that goal. | The fixture supplied the oxidizer and crystallizer independently. It cannot verify automated transfer or an end-to-end chemical chain. |
+
 ## Forge acceptance profiles
 
 Run the project from the version directory, with Questweft 0.0.1 available in the configured Maven repository. Use the dependency versions listed in the corresponding README. Run acceptance in an isolated development directory. A successful launch alone is insufficient.

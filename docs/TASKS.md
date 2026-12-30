@@ -63,11 +63,27 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | fission_boil | Fission coolant boiled in mB/t, requires Generators | |
 | turbine_flow | Industrial Turbine steam processed in whole mB/t, requires Generators | |
 
+## Checking fields after migration
+
+Back up the quest book before loading an older chapter. Start with a single loaded link, the right machine and a known recipe. Check each field against the [version matrix](COMPATIBILITY.md). Keep a control task open before processing. A dependent task unlocked by that operation may need another batch.
+
+| Task family | Fields and units | When a goal stalls |
+| --- | --- | --- |
+| Factory or machine operation | Count completed operations. Input and Output are item IDs. Leave Recipe blank on 1.12.2. | Power the machine, clear the output and check the machine family. A blocked lane or an unrelated inventory insertion earns nothing. |
+| Machine and factory yield on 1.20.1 | Use `machine_output` or `factory_output` with Count in primary items and the matching recipe and item filters. | Check the primary item and actual yield. A random secondary roll cannot satisfy the primary goal. |
+| Chemical stock | Supply a gas name on 1.12.2 or the chemical ID for the port. Threshold is in mB. | An invalid or ambiguous selector is unavailable even at exact zero. On 1.20.1 add the registry prefix for overlapping names. |
+| Oxidizer and 1.20.1 Pigment Extractor | Count mB. Optional Input is the consumed item. Output is the chemical. Leave Recipe blank. | Check the exact item and tank space. A generic item callback cannot stand in for oxidation on 1.21.1. |
+| Crystallizer, SPS and 1.20.1 Chemical Washer | Count mB. Output identifies the chemical measured, including the consumed chemical on a usage goal. Leave Input and Recipe blank. | Check the measured side of the reaction. For cumulative SPS goals link the ticking master. A tank refill alone cannot complete a conversion goal. |
+| QIO and transporter item orders on 1.20.1 and 1.21.1 | Count items. Filter Output by item ID. Leave Recipe blank. On 1.20.1 an optional Input filter matches the same moved item. On 1.21.1 leave Input blank. | Bind each endpoint. A blocked destination earns no arrival credit. The exporter may already have dispatched to the line. |
+| Miner output on 1.20.1 and 1.21.1 | Filter by the stored drop in Output. Count items. Leave Input and Recipe blank. | Check space in the miner’s own slots. A scan or later overflow recovery earns nothing. |
+
+On [Forge 1.16.5](evidence/1.16.5/README.md#eligibility-filters-and-reformation), the optional block selector for factory lanes and usage requires a factory. Miner activity takes a Digital Miner. Matrix objectives take an induction casing or port. Unsupported chemical fields can block progress until cleared. For [Forge 1.20.1](evidence/1.20.1/mekanism.md#supported-filters-on-stored-and-synced-tasks) the matching Core clears unsupported selectors on load and packet receipt for the 11 listed tasks. Reopen the quest and verify Output and Count before saving a migrated book.
+
 ## Transport objectives
 
 Link an actual transmitter. Set **Pipe network output** to minimum 250 with a duration of 200 ticks to require ten seconds of steady 250 mB/t output at 20 TPS. A loaded tank without a receiving machine cannot satisfy this. Leave the filter blank. These readings span the whole connected grid, including sections outside a radius or claim containing the linked endpoint. Use dedicated lines for a team's objective. A reconfigured grid can include other teams' consumers.
 
-Capacity and buffer amounts measure the network itself. They exclude adjacent machines. Transfer tasks count all fluids or chemicals accepted downstream, including recirculated material. They do not prove production, a particular resource, consumption or permanent delivery. Use a verified machine order for those goals. The Logistical Transporter objective only counts connected transmitters. On Mekanism 9, Pressurized Tubes carry gas. Consult [transport examples](../examples/transport.snbt) for two modern FTB task fragments.
+Capacity and buffer amounts measure the network itself. They exclude adjacent machines. Transfer tasks count all fluids or chemicals accepted downstream, including recirculated material. They do not prove production, a particular resource, consumption or permanent delivery. Use a verified machine order for those goals. Use `transporter_nodes` for connected transmitters and the version-specific arrival tasks below for accepted items. On Mekanism 9, Pressurized Tubes carry gas. Consult [transport examples](../examples/transport.snbt) for two modern FTB task fragments.
 
 Each distinct live grid contributes once, even when several transmitters are linked. A detached transmitter is unavailable. When a network splits, each side needs a loaded bound endpoint to be included. A merge restores a shared reading once Mekanism commits its topology.
 
@@ -124,7 +140,7 @@ Use `questweft_mekanism:machine_processing` for standalone machines. For example
 
 Use `questweft_mekanism:factory_processing` to count operations in the table above at the bound factory. Set `count` to the desired number of operations. The optional `input` and `output` fields take item registry IDs. The `recipe` field takes the exact Mekanism recipe holder ID. Vanilla smelting recipes adapted by Mekanism use a synthetic path, such as `minecraft:/mekanism_generated/iron_ingot_from_smelting_raw_iron`. Leave the recipe field blank to accept any recipe satisfying the item filters.
 
-Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. For chemical-assisted recipes, match the item input and output. Use the recipe ID on Mekanism 10 to distinguish chemicals. These events give no credit for chemical consumption. Combining requires both inputs to be consumed. Match the main item in the input field. Sawing counts the primary output only. Random byproducts and recipes without primary output receive no credit.
+Each accepted batch counts once per actual operation. A single recipe yielding three items counts once. Different lanes can finish in the same tick. Input consumption and successful output insertion must both occur in the same recipe handler. Inventory changes outside the handler do not count. For chemical-assisted recipes, match the item input and output. Use the recipe ID on Mekanism 10 to distinguish chemicals. These events give no credit for chemical consumption. Combining requires both inputs to be consumed. Match the main item in the input field. The saw operation filter uses the primary output. A byproduct alone cannot establish that operation. See [legacy secondary results](#legacy-secondary-results) for a separate item goal.
 
 The core `questweft:item_production` task also receives the actual item yield of these verified operations. A batch producing three items credits three units to this task and one operation to the machine task. Only count final products if intermediate stages should not contribute.
 
@@ -135,7 +151,7 @@ The core editor can combine a processing count with a rolling window. For a thro
 ## Authoring limits
 
 - Factory activity and miner activity show operation. Neither counts completed recipes or mined blocks.
-- QIO and tank objectives measure stock at the assigned target. A player can satisfy stock requirements by supplying existing resources. Matrix I/O can include recirculation. These measurements cannot establish provenance.
+- QIO stock and tank stock objectives measure current contents at the assigned target. A player can satisfy stock requirements by supplying existing resources. Matrix I/O can include recirculation. These measurements cannot establish provenance.
 - Binding authorizes a location and block type. A replacement of the same type or a change to a QIO frequency may change whose resources are visible. Use operator-controlled assignments and revoke them before ownership changes. Bind a QIO component only when its full frequency is in scope.
 - For a machine activity task, specify the exact block when identity matters. Different machine types use their active flag for different purposes.
 

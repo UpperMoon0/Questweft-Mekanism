@@ -37,7 +37,7 @@ On NeoForge 1.21.1 install Questweft Mekanism, [Questweft](https://github.com/Up
 | NeoForge 1.21.1 | 10.7.20.86 | [21 JVM checks, 16 GameTests without Generators and 19 with it](neoforge-1.21.1/docs/miner-and-smelter.md#verification) |
 | NeoForge 26.1.2 | none verified | Upstream development branch only |
 
-The 1.21.1 build pins NeoForge 21.1.240, Questweft 0.0.1, FTB Quests 2101.1.42, Library 2101.1.41, Teams 2101.1.12 and Architectury 13.0.11. [Source evidence and compatibility notes](docs/UPSTREAM.md) cover all six targets.
+The 1.21.1 build pins NeoForge 21.1.240, Questweft 0.0.1, FTB Quests 2101.1.42, Library 2101.1.41, Teams 2101.1.12 and Architectury 13.0.11. [Source evidence and compatibility notes](docs/UPSTREAM.md) cover the upstream targets. See [recorded checks and remaining limits](docs/DEVELOPMENT.md#recorded-checks-by-version) and [field checks after migration](docs/TASKS.md#checking-fields-after-migration).
 
 ## First objective
 
