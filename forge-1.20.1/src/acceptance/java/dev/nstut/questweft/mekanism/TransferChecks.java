@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 final class TransferChecks {
-    private static void link(MinecraftServer server, UUID team, BlockEntity target) {
+    static void link(MinecraftServer server, UUID team, BlockEntity target) {
         try {
             var type = Class.forName("dev.nstut.questweft.Bindings");
             var of = type.getDeclaredMethod("of", MinecraftServer.class);
@@ -39,11 +39,11 @@ final class TransferChecks {
         }
     }
 
-    private static Task task(Quest quest, long id, String name) {
+    static Task task(Quest quest, long id, String name) {
         return task(quest, id, name, "minecraft:iron_ingot");
     }
 
-    private static Task task(Quest quest, long id, String name, String filter) {
+    static Task task(Quest quest, long id, String name, String filter) {
         var type = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_mekanism:" + name));
         var task = type.createTask(id, quest);
         var tag = new CompoundTag();

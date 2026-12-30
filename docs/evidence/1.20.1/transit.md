@@ -1,0 +1,9 @@
+# Unloaded crossing and private QIO restart
+
+Reproduce with Java 17 and `REPO=file:///path/to/staged/core EULA_ACCEPTED=true bash tools/forge-1.20.1/transit.sh` after accepting the Minecraft EULA. The test runs a new disposable world on loopback. The [capture](transit.log.txt) used the ForgeGradle development classpath with two independent dedicated JVMs, Minecraft 1.20.1, Forge 47.4.21, Mekanism 10.4.16.80 without Generators, Questweft 0.0.1 and the acceptance source on 19cb921. The runner copies the project, omits generated jar-in-jar metadata for the unpacked development classpath and leaves the world and both logs in the printed directory.
+
+The two ends at X 2047 and 2048 shared a single cable, tube, pipe and transporter identity per network. The fixture loaded the buffers and let a native importer put 12 iron ingots into a private drive. A full barrel blocked export. It removed both force tickets, observed both chunks absent at tick 123, waited another 60 ticks and checked absence again. After reload, 500 J, 100 mB hydrogen, 250 mB water, 12 drive items and the 12/0 import/export counts remained. The server released both tickets before saving and stopping.
+
+A fresh server forced the two chunks after startup. The drive and exporter shared the same native frequency, owner and balance. Opening one barrel slot led to exactly 12 exported ingots, an empty drive, unchanged transmission buffers and zero rival progress. This is a stored-buffer and blocked-delivery check. No transporter parcel was in flight at shutdown.
+
+An earlier run retained forced tickets at shutdown and asserted native QIO identity before the drive and exporter resolved to one instance after startup. That variant remains unverified. The passing path explicitly releases tickets and loads the crossing after startup.

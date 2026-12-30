@@ -1,0 +1,13 @@
+f15442e2a38f19a5a52ba1c8c2fb99edddc7c4ddadb01369765ba8af3bb9b4e2  before.log
+b5b01a2d38c14e5f2611f34170d19317402c535186c8312f91aa4107e0c8b8d8  after.log
+TRANSIT_QIO drive=mekanism.common.content.qio.QIOFrequency@50b215c9 exporter=mekanism.common.content.qio.QIOFrequency@50b215c9 owners=7bbdb0b1-1967-335b-be5d-3c1a10fe3328/7bbdb0b1-1967-335b-be5d-3c1a10fe3328
+TRANSIT_BALANCE before tick=120 J/H2/water=500/100/250 drive=12 destination=64 stone counters=12/0
+TRANSIT_UNLOADED both chunks absent tick=123
+TRANSIT_QIO drive=mekanism.common.content.qio.QIOFrequency@50b215c9 exporter=mekanism.common.content.qio.QIOFrequency@50b215c9 owners=7bbdb0b1-1967-335b-be5d-3c1a10fe3328/7bbdb0b1-1967-335b-be5d-3c1a10fe3328
+TRANSIT_BALANCE before tick=283 J/H2/water=500/100/250 drive=12 destination=64 stone counters=12/0
+TRANSIT_PASS before
+TRANSIT_QIO drive=mekanism.common.content.qio.QIOFrequency@50b215c9 exporter=mekanism.common.content.qio.QIOFrequency@50b215c9 owners=7bbdb0b1-1967-335b-be5d-3c1a10fe3328/7bbdb0b1-1967-335b-be5d-3c1a10fe3328
+TRANSIT_BALANCE after tick=120 J/H2/water=500/100/250 drive=12 destination=64 stone counters=12/0
+TRANSIT_QIO drive=mekanism.common.content.qio.QIOFrequency@50b215c9 exporter=mekanism.common.content.qio.QIOFrequency@50b215c9 owners=7bbdb0b1-1967-335b-be5d-3c1a10fe3328/7bbdb0b1-1967-335b-be5d-3c1a10fe3328
+TRANSIT_BALANCE after tick=240 J/H2/water=500/100/250 drive=0 destination=12 iron_ingot counters=12/12
+TRANSIT_PASS after
