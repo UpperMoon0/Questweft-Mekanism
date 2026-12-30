@@ -76,7 +76,7 @@ final class GeneratorCheck {
     }
 
     private static final String[] KEYS = {"fusion_burning", "fission_fuel", "fission_waste", "fission_water",
-            "turbine_steam", "turbine_production", "fusion_formed", "fission_formed", "turbine_formed"};
+            "turbine_steam", "turbine_production", "fusion_formed", "fission_formed", "turbine_formed", "fission_heated"};
     private static final MeasurementTask[] readings = new MeasurementTask[KEYS.length];
 
     private static void register(ServerWorld w, TeamData owner) {
@@ -104,7 +104,7 @@ final class GeneratorCheck {
                 fusion.getMultiblock().isBurning() ? 1 : 0, fission.getMultiblock().fuelTank.getStored(),
                 fission.getMultiblock().wasteTank.getStored(), fission.getMultiblock().fluidCoolantTank.getFluidAmount(),
                 turbine.getMultiblock().gasTank.getStored(), turbine.getMultiblock().getProductionRate().longValue(),
-                1,1,1};
+                1,1,1,fission.getMultiblock().heatedCoolantTank.getStored()};
         for (int i=0; i<KEYS.length; i++) {
             MeasurementTask task = readings[i];
             task.measure(owner,w.getServer());
@@ -157,6 +157,26 @@ final class GeneratorCheck {
             check(!turbine.getMultiblock().energyContainer.isEmpty() && turbine.getMultiblock().gasTank.getStored() < 10000, "steam");
             fission.getMultiblock().setActive(false);
             for (BlockPos base : new BlockPos[]{FUSION, FISSION, TURBINE}) w.removeBlock(base.offset(2,0,2), false);
+        }
+        if (tick == 280) {
+            fission.getMultiblock().fluidCoolantTank.setStack(new FluidStack(Fluids.WATER, 200000));
+            fission.getMultiblock().fuelTank.setStack(MekanismGases.FISSILE_FUEL.getStack(160));
+            fission.getMultiblock().setRateLimit(1);
+            fission.getMultiblock().setActive(true);
+        }
+        if (tick >= 281 && tick <= 510) {
+            int consumed = Math.min(160, tick-280-Math.min(40,Math.max(0,tick-360)));
+            check(fission.getMultiblock().wasteTank.getStored()==5+consumed
+                    && fission.getMultiblock().fuelTank.getStored()==160-consumed,"fission balance "+tick);
+            if (tick==360) fission.getMultiblock().setActive(false);
+            if (tick==400) fission.getMultiblock().setActive(true);
+            if (tick%40==0 || tick==510) assertValues(w,tick,owner,rival);
+            if (tick==510) {
+                check(!fission.getMultiblock().isBurning() && fission.getMultiblock().heatedCoolantTank.getStored()>0
+                        && fission.getMultiblock().fluidCoolantTank.getFluidAmount()<200000,"depletion and cooling");
+                System.out.println("Q16_COOL depletion=160 waste=165 pause=40 heated="+fission.getMultiblock().heatedCoolantTank.getStored());
+                fission.getMultiblock().setActive(false);
+            }
         }
         if (tick == 200) {
             check(identity("fusion_water", fusion) == null && identity("fission_heated", fission) == null

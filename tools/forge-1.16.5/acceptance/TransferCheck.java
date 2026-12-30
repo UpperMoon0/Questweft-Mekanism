@@ -42,7 +42,8 @@ public final class TransferCheck {
     private static TileEntityQIODriveArray array;
     private static final boolean RESTORED = Boolean.getBoolean("q16.resume");
     private static int time, finished, firstDrop;
-    private static boolean done;
+    private static boolean done, rejected, returned, redirected;
+    private static BarrelTileEntity alternate;
 
     private static UUID id(String s) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + s).getBytes(StandardCharsets.UTF_8));
@@ -204,6 +205,25 @@ public final class TransferCheck {
         if (time % 40 == 0) System.out.println("Q16_TICK " + time + " input=" + imported + " output=" + exported
                 + " stored=" + freq.getTotalItemCount() + " credited=" + qc + " delivered=" + sent + " credited=" + tc + " diamonds=" + diamonds + " toMine=" + miner.getToMine());
         check(imported == freq.getTotalItemCount() + exported && qc == imported + exported, "QIO mismatch " + imported + "/" + exported + "/" + qc);
+        if (ModList.get().isLoaded("mekanismgenerators") && time>200) {
+            int pending=count(source,Items.IRON_INGOT);
+            if (!rejected && pending<6) {
+                for (int i=0;i<target.getContainerSize();i++) target.setItem(i,new ItemStack(Items.DIRT,64));
+                rejected=true;
+                System.out.println("Q16_REJECT source="+pending+" sent="+sent+" credit="+tc);
+            } else if (rejected && !returned && pending==6) {
+                check(tc==0,"HOME credit");
+                returned=true;
+                System.out.println("Q16_HOME tick="+time+" restored="+pending+" sent="+sent+" credit="+tc);
+                alternate=barrel(w,PIPE.east().south(),false);
+            } else if (returned && !redirected && pending<6) {
+                for (int i=0;i<alternate.getContainerSize();i++) alternate.setItem(i,new ItemStack(Items.DIRT,64));
+                target.clearContent();
+                redirected=true;
+                System.out.println("Q16_REROUTE tick="+time+" pending="+pending+" sent="+sent+" credit="+tc);
+            }
+            if (time==520) check(redirected && sent==6 && tc==6,"reroute");
+        }
         check(tc == sent, "transport mismatch " + sent + "/" + tc);
         check(rival.getProgress(qio) + rival.getProgress(transport) == 0, "rival");
         if (time == 200) {
@@ -229,7 +249,7 @@ public final class TransferCheck {
             to.clearContent();
             target.clearContent();
         }
-        if (diamonds == 1 && sent == 6 && exported == 12 && dependent >= 4 && ++finished > 35) {
+        if ((!ModList.get().isLoaded("mekanismgenerators") || time>=520) && diamonds == 1 && sent == 6 && exported == 12 && dependent >= 4 && ++finished > 35) {
             check(dependent <= 5, "multiple redstone drops on second operation");
             System.out.println("Q16_SECOND redstone=" + redstone + " open=" + owner.getProgress(f.getTask(0x762006))
                     + " prerequisite=1 dependent=" + dependent + " rival=0");
