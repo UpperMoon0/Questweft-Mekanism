@@ -1,0 +1,39 @@
+{
+    filename: "weft_iron"
+    group: ""
+    id: "5D20010000000000"
+    title: "Clean iron line"
+    quests: [
+        {
+            id: "5D20010000000011"
+            title: "Wash the first batch"
+            description: ["Link a powered Chemical Washer to your team. Supply 32 mB dirty iron slurry and 160 mB water."]
+            x: -1.0d
+            y: 0.0d
+            tasks: [{
+                id: "5D20010000000021"
+                type: "questweft_mekanism:slurry_used"
+                scope: "LINKED"
+                recipe: ""
+                output: "mekanism:dirty_iron"
+                count: 32L
+            }]
+        }
+        {
+            id: "5D20010000000012"
+            title: "Fill a sample vial"
+            description: ["Feed one more mB of dirty iron slurry and five mB water into the washer. This order counts only newly produced clean iron slurry."]
+            dependencies: ["5D20010000000011"]
+            x: 1.0d
+            y: 0.0d
+            tasks: [{
+                id: "5D20010000000022"
+                type: "questweft_mekanism:slurry_cleaned"
+                scope: "LINKED"
+                recipe: ""
+                output: "mekanism:clean_iron"
+                count: 1L
+            }]
+        }
+    ]
+}

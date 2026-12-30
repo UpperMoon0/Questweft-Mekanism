@@ -1,0 +1,26 @@
+[03:51:49] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:build:97]: Q16_START generators=true gated=9
+[03:51:51] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 80 input=0 output=0 stored=0 credited=0 delivered=0 credited=0 diamonds=0 toMine=0
+[03:51:52] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:tick:125]: Q16_FRAME tick=100 fusion=true fission=true turbine=true
+[03:51:52] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:assertValues:115]: Q16_MONITOR tick=101 owner=[1, 4, 1, 10000, 9980, 28, 1, 1, 1] rival=0
+[03:51:52] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:tick:145]: Q16_REACTION tick=101 fusion=true fuel=4 waste=1 steam=9980 J=29.7582 J/t=28.5680
+[03:51:52] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:assertValues:115]: Q16_MONITOR tick=105 owner=[0, 0, 5, 10000, 9900, 28, 1, 1, 1] rival=0
+[03:51:52] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:tick:145]: Q16_REACTION tick=105 fusion=false fuel=0 waste=5 steam=9900 J=147.6046 J/t=28.5680
+[03:51:53] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 120 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=0 toMine=1
+[03:51:54] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:assertValues:115]: Q16_MONITOR tick=130 owner=[0, 0, 5, 10000, 9425, 25, 1, 1, 1] rival=0
+[03:51:54] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:tick:145]: Q16_REACTION tick=130 fusion=false fuel=0 waste=5 steam=9425 J=843.0425 J/t=25.7112
+[03:51:55] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 160 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=0 toMine=1
+[03:51:57] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:assertValues:115]: Q16_MONITOR tick=200 owner=[0, 0, 0, 0, 0, 0, 0, 0, 0] rival=0
+[03:51:57] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:tick:164]: Q16_BROKEN unavailable=3
+[03:51:57] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 200 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=1 toMine=0
+[03:51:57] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:212]: Q16_SPLIT redstone=4 firstSlot=64 open=4 prerequisite=1 dependent=0 rival=0
+[03:51:59] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 240 input=12 output=12 stored=0 credited=24 delivered=0 credited=0 diamonds=1 toMine=1
+[03:52:01] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:assertValues:115]: Q16_MONITOR tick=280 owner=[0, 0, 5, 10000, 8344, 19, 1, 1, 1] rival=0
+[03:52:01] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.GeneratorCheck:tick:125]: Q16_FRAME tick=280 fusion=true fission=true turbine=true
+[03:52:01] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 280 input=12 output=12 stored=0 credited=24 delivered=1 credited=1 diamonds=1 toMine=0
+[03:52:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 320 input=12 output=12 stored=0 credited=24 delivered=5 credited=5 diamonds=1 toMine=0
+[03:52:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 360 input=12 output=12 stored=0 credited=24 delivered=6 credited=6 diamonds=1 toMine=0
+[03:52:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:234]: Q16_SECOND redstone=8 open=8 prerequisite=1 dependent=4 rival=0
+[03:52:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:236]: Q16_PASS grossQio=24 transported=6 mined=1 rival=0
+[03:52:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:240]: Q16_EXAMPLE 0000000000763210 questweft:item_throughput progress=24/24 rival=0
+[03:52:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:240]: Q16_EXAMPLE 0000000000763211 questweft:item_throughput progress=6/6 rival=0
+[03:52:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:240]: Q16_EXAMPLE 0000000000763212 questweft:item_production progress=1/1 rival=0

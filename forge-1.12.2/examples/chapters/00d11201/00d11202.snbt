@@ -1,0 +1,10 @@
+{
+    title: "Power and oxygen",
+    x: 0.0d,
+    y: 0.0d,
+    tasks: [
+        {uid: "00d11203", type: "questweft_mekanism:matrix_energy", scope: "LINKED", threshold: 5120L, duration: 10},
+        {uid: "00d11204", type: "questweft_mekanism:gas_stored", scope: "LINKED", filter: "oxygen", threshold: 125L},
+        {uid: "00d11205", type: "questweft_mekanism:machine_processing", scope: "LINKED", input: "minecraft:iron_ore", output: "minecraft:iron_ingot", count: 1L}
+    ]
+}

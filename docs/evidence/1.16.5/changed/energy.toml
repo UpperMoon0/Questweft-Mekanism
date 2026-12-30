@@ -1,0 +1,4 @@
+[general.energy_conversion]
+blacklistForge = false
+JoulePerForgeEnergy = "4"
+ForgeEnergyPerJoule = "0.25"

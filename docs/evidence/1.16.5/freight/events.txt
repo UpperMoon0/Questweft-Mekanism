@@ -1,0 +1,22 @@
+[03:46:19] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:build:97]: Q16_START generators=false gated=9
+[03:46:21] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 80 input=0 output=0 stored=0 credited=0 delivered=0 credited=0 diamonds=0 toMine=1
+[03:46:23] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 120 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=0 toMine=1
+[03:46:25] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 160 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=0 toMine=1
+[03:46:27] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 200 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=1 toMine=0
+[03:46:27] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:212]: Q16_SPLIT redstone=4 firstSlot=64 open=4 prerequisite=1 dependent=0 rival=0
+[03:46:29] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:219]: Q16_SAVED blocked=2 pending=6 QIO=12 diamonds=1
+[03:47:49] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:restore:153]: Q16_RESTORED blocked=2 pending=6 QIO=12 diamonds=1
+[03:47:51] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 80 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=1 toMine=0
+[03:47:53] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 120 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=1 toMine=0
+[03:47:55] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 160 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=1 toMine=0
+[03:47:57] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 200 input=12 output=0 stored=12 credited=12 delivered=0 credited=0 diamonds=1 toMine=0
+[03:47:57] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:212]: Q16_SPLIT redstone=4 firstSlot=64 open=4 prerequisite=1 dependent=0 rival=0
+[03:47:59] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 240 input=12 output=12 stored=0 credited=24 delivered=0 credited=0 diamonds=1 toMine=1
+[03:48:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 280 input=12 output=12 stored=0 credited=24 delivered=1 credited=1 diamonds=1 toMine=0
+[03:48:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 320 input=12 output=12 stored=0 credited=24 delivered=4 credited=4 diamonds=1 toMine=0
+[03:48:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:204]: Q16_TICK 360 input=12 output=12 stored=0 credited=24 delivered=6 credited=6 diamonds=1 toMine=0
+[03:48:06] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:234]: Q16_SECOND redstone=9 open=9 prerequisite=1 dependent=5 rival=0
+[03:48:06] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:236]: Q16_PASS grossQio=24 transported=6 mined=1 rival=0
+[03:48:06] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:240]: Q16_EXAMPLE 0000000000763210 questweft:item_throughput progress=24/24 rival=0
+[03:48:06] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:240]: Q16_EXAMPLE 0000000000763211 questweft:item_throughput progress=6/6 rival=0
+[03:48:06] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.TransferCheck:tick:240]: Q16_EXAMPLE 0000000000763212 questweft:item_production progress=1/1 rival=0

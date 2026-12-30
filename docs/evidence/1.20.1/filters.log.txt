@@ -1,0 +1,26 @@
+[04:21:16] [Server thread/INFO] [FTB Quests/]: Loaded 1 chapter groups, 1 chapters, 2 quests, 0 reward tables
+Questweft matrix charge and discharge passed
+Questweft turbine 20 mB/t generated 28 J/t
+Questweft chemical filters 67 including 1000 mB polonium
+Questweft fission cooling water=10000 steam=0 waste=5
+Questweft QIO drive removal and restoration passed
+Questweft reformed matrix energy and identity passed
+Questweft turbine steam and power passed
+Questweft fusion ignition and depletion passed
+Questweft fission fuel and waste balance passed
+Questweft boiler steam and invalidation passed
+Questweft block-built SPS reaction and removal passed
+Questweft 11 provider filter rules passed NBT and wire, valid machine filters preserved
+Questweft evaporation and invalidation passed
+Questweft pipe delivered 250 mB then returned to idle
+Questweft cable split/merge, tube and transporter shared identities passed
+Questweft QIO 12 iron imported, blocked export 0, retry 12, rival 0
+Questweft two transporters blocked 0, delivered 5 iron, owner 5 rival 0
+Questweft standalone smelter 1 raw iron, 1 operation, 1 ingot, rival 0
+Questweft 32 dirty iron + 160 water -> 32 clean, red dye -> 256 pigment, rival 0
+Questweft imported weft_iron progress 32/0, rival 0
+Questweft final wash unlocked dependent at 0, existing task reached 32
+Questweft imported weft_iron progress 32/1, rival 0
+Questweft next wash advanced dependent to 1, existing to 33, rival 0
+[04:21:26] [Server thread/INFO] [minecraft/GameTestServer]: All 7 required tests passed :)
+BUILD SUCCESSFUL in 2m 35s

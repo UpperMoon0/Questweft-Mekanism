@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.nstut.questweft.mekanism.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "FactoryAccess",
+    "TransporterTransfer",
+    "QioImport",
+    "QioExport",
+    "MinerOutput",
+    "FactoryProcessing",
+    "MachineProcessing",
+    "SpsProcessing",
+    "SpsPublisher",
+    "Oxidation",
+    "Crystallization",
+    "CombiningMachine",
+    "CombiningFactory",
+    "SawingMachine",
+    "SawingFactory",
+    "HybridCommit",
+    "HybridMachine",
+    "HybridFactory",
+    "Nucleosynthesis",
+    "Infusion",
+    "Painting",
+    "InfusionFactory"
+  ]
+}

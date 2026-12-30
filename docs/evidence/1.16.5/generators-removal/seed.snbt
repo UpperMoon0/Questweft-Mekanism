@@ -1,0 +1,312 @@
+{
+id: "0000000000767000"
+filename: "0000000000767000"
+group: ""
+title: "Generator retention"
+quests: [{
+id: "0000000000767001"
+title: "Do not discard unavailable machines"
+tasks: [
+{
+id: "0000000000767100"
+type: "questweft_mekanism:fission_boil"
+scope: "LINKED"
+aggregation: "SUM"
+filter: "mekanismgenerators:fission_reactor_casing"
+threshold: 100L
+duration: 1200
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767101"
+type: "questweft_mekanism:fission_burn_rate"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 101L
+duration: 1201
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767102"
+type: "questweft_mekanism:fission_burning"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 102L
+duration: 1202
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767103"
+type: "questweft_mekanism:fission_coolant"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 103L
+duration: 1203
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767104"
+type: "questweft_mekanism:fission_damage"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 104L
+duration: 1204
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767105"
+type: "questweft_mekanism:fission_formed"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 105L
+duration: 1205
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767106"
+type: "questweft_mekanism:fission_fuel"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 106L
+duration: 1206
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767107"
+type: "questweft_mekanism:fission_heated"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 107L
+duration: 1207
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767108"
+type: "questweft_mekanism:fission_waste"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 108L
+duration: 1208
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767109"
+type: "questweft_mekanism:fission_water"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 109L
+duration: 1209
+comparison: "MINIMUM"
+}
+{
+id: "000000000076710A"
+type: "questweft_mekanism:fusion_burning"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 110L
+duration: 1210
+comparison: "MINIMUM"
+}
+{
+id: "000000000076710B"
+type: "questweft_mekanism:fusion_case"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 111L
+duration: 1211
+comparison: "MINIMUM"
+}
+{
+id: "000000000076710C"
+type: "questweft_mekanism:fusion_deuterium"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 112L
+duration: 1212
+comparison: "MINIMUM"
+}
+{
+id: "000000000076710D"
+type: "questweft_mekanism:fusion_formed"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 113L
+duration: 1213
+comparison: "MINIMUM"
+}
+{
+id: "000000000076710E"
+type: "questweft_mekanism:fusion_fuel"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 114L
+duration: 1214
+comparison: "MINIMUM"
+}
+{
+id: "000000000076710F"
+type: "questweft_mekanism:fusion_plasma"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 115L
+duration: 1215
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767110"
+type: "questweft_mekanism:fusion_steam"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 116L
+duration: 1216
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767111"
+type: "questweft_mekanism:fusion_tritium"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 117L
+duration: 1217
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767112"
+type: "questweft_mekanism:fusion_water"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 118L
+duration: 1218
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767113"
+type: "questweft_mekanism:turbine_blades"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 119L
+duration: 1219
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767114"
+type: "questweft_mekanism:turbine_coils"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 120L
+duration: 1220
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767115"
+type: "questweft_mekanism:turbine_condensers"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 121L
+duration: 1221
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767116"
+type: "questweft_mekanism:turbine_flow"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 122L
+duration: 1222
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767117"
+type: "questweft_mekanism:turbine_formed"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 123L
+duration: 1223
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767118"
+type: "questweft_mekanism:turbine_input"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 124L
+duration: 1224
+comparison: "MINIMUM"
+}
+{
+id: "0000000000767119"
+type: "questweft_mekanism:turbine_production"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 125L
+duration: 1225
+comparison: "MINIMUM"
+}
+{
+id: "000000000076711A"
+type: "questweft_mekanism:turbine_steam"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 126L
+duration: 1226
+comparison: "MINIMUM"
+}
+{
+id: "000000000076711B"
+type: "questweft_mekanism:turbine_vents"
+scope: "LINKED"
+aggregation: "SUM"
+filter: ""
+threshold: 127L
+duration: 1227
+comparison: "MINIMUM"
+}
+{
+id: "000000000076711C"
+type: "questweft_mekanism:machine_active"
+scope: "LINKED"
+aggregation: "SUM"
+filter: "mekanism:energized_smelter"
+threshold: 128L
+duration: 1228
+comparison: "MINIMUM"
+}
+{
+id: "000000000076711D"
+type: "questweft:items"
+scope: "LINKED"
+aggregation: "SUM"
+filter: "minecraft:bread"
+threshold: 129L
+duration: 1229
+comparison: "MINIMUM"
+}
+]
+}]
+}

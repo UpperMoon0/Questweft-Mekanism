@@ -1,0 +1,11 @@
+17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1  mods/Ce6I4WUE.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+a60e166cc463c613d8c560baac601a7add36b135c36d31b1743c775fba1d5eb0  mods/probe.jar
+d48b2f5bb1fee25772370427e7850e1d6c89abeb76f2143f9d6b71fc191f8405  mods/questweft-forge-1.12.2-0.0.1.jar
+735bed26aaea82fb76b834adfd207c7b05e46c5e2863f9eaf130c58b368623a3  mods/questweft-mekanism-forge-1.12.2-0.0.1.jar
+[04:37:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MinerTrial:run:128]: MINER tick=20 state=FINISHED active=true ores=2 dust=0 open=0 gated=0
+[04:37:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MinerTrial:run:128]: MINER tick=21 state=FINISHED active=true ores=1 dust=11 open=4 gated=0
+[04:37:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MinerTrial:run:128]: MINER tick=22 state=FINISHED active=true ores=0 dust=16 open=9 gated=5
+[04:37:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.MinerTrial:run:146]: MINER PASS first=4 second=5 rival=0 wrongFilter=0

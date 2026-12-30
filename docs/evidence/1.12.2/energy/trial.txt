@@ -1,0 +1,28 @@
+17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1  mods/Ce6I4WUE.jar
+2bc1f1b8601abd40180eab9666e34a947d1be9e9b878ffd788d4b44e7713313c  mods/OFVYKsAk.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+a27e37ceef407a72a61b08cad2a22d75aaf0e54fea7c0cea084304d0e82d9781  mods/probe.jar
+837e596c316f80d1e94b77e3852e45cb680fc569805505f50148e4a6302368df  mods/questweft-forge-1.12.2-0.0.1.jar
+eca608ce392e77cbdf6eb2581451bd45be193dfbda365a33028273ed790e2d9a  mods/questweft-mekanism-forge-1.12.2-0.0.1.jar
+[04:51:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:setup:77]: POWER blacklist=false J_to_FE=0.25 FE_to_J=4.0 J_to_RF=0.4
+[04:51:39] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=2 deltaJ=50.0,12.0 J=19950,160000 cumulativeFE=12,3 gated=0
+[04:51:39] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=3 deltaJ=50.0,0.0 J=19950,160000 cumulativeFE=24,3 gated=0
+[04:51:39] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=4 deltaJ=50.0,350.0 J=19950,350 cumulativeFE=36,90 gated=0
+[04:51:40] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=50 deltaJ=50.0,350.0 J=19950,16450 cumulativeFE=588,4092 gated=0
+[04:51:42] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=100 deltaJ=50.0,350.0 J=19950,33950 cumulativeFE=1188,8442 gated=0
+[04:51:45] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=150 deltaJ=50.0,350.0 J=19950,51450 cumulativeFE=1788,12792 gated=0
+[04:51:47] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=200 deltaJ=50.0,350.0 J=19950,68950 cumulativeFE=2388,17142 gated=0
+[04:51:48] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=201 deltaJ=50.0,350.0 J=19950,69300 cumulativeFE=2400,17229 gated=0
+[04:51:48] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:166]: POWER PASS disabled=false generated=17229 consumed=2400
+[04:53:17] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:setup:77]: POWER blacklist=true J_to_FE=0.25 FE_to_J=4.0 J_to_RF=0.4
+[04:53:18] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=2 deltaJ=50.0,12.0 J=19950,160000 cumulativeFE=0,0 gated=0
+[04:53:18] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=3 deltaJ=50.0,0.0 J=19950,160000 cumulativeFE=0,0 gated=0
+[04:53:18] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=4 deltaJ=50.0,350.0 J=19950,350 cumulativeFE=0,0 gated=0
+[04:53:19] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=50 deltaJ=50.0,350.0 J=19950,16450 cumulativeFE=0,0 gated=0
+[04:53:21] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=100 deltaJ=50.0,350.0 J=19950,33950 cumulativeFE=0,0 gated=0
+[04:53:24] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=150 deltaJ=50.0,350.0 J=19950,51450 cumulativeFE=0,0 gated=0
+[04:53:26] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=200 deltaJ=50.0,350.0 J=19950,68950 cumulativeFE=0,0 gated=0
+[04:53:27] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:147]: POWER tick=201 deltaJ=50.0,350.0 J=19950,69300 cumulativeFE=0,0 gated=0
+[04:53:27] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.PowerTrial:run:166]: POWER PASS disabled=true generated=0 consumed=0

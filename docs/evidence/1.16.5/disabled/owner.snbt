@@ -1,0 +1,20 @@
+{
+	version: 1
+	uuid: "7bbdb0b11967335bbe5d3c1a10fe3328"
+	name: ""
+	can_edit: false
+	lock: false
+	auto_pin: false
+	task_progress: {
+		0000000000768020: 100
+	}
+	started: {
+		0000000000768010: 1798607762185L
+		0000000000000001: 1798607762185L
+		0000000000768020: 1798607762185L
+		0000000000768011: 1798607762185L
+	}
+	completed: { }
+	claimed_rewards: { }
+	pinned_quests: [ ]
+}

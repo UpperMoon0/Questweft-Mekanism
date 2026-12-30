@@ -1,0 +1,20 @@
+{
+    tasks: [
+        {
+            id: "456AA10100000031"
+            type: "questweft_mekanism:pipe_nodes"
+            comparison: "MINIMUM"
+            threshold: 16L
+            filter: ""
+            duration: 0
+        }
+        {
+            id: "456AA10100000032"
+            type: "questweft_mekanism:pipe_transfer"
+            comparison: "MINIMUM"
+            threshold: 250L
+            filter: ""
+            duration: 200
+        }
+    ]
+}

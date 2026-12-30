@@ -1,0 +1,12 @@
+GENERATOR_PASS create MeasurementTask id=63402 progress=73 unrelated=4 {aggregation:"HIGHEST",comparison:"MINIMUM",corners:"",dimension:"minecraft:overworld",duration:180,filter:"mekanismgenerators:fission_reactor_casing",grace:7,radius:33,scope:"RADIUS",threshold:1500L}
+2026-12-30 04:51:10.429331228 +0000 912 bytes quests-create/quests/chapters/000000000000F7A8.snbt
+GENERATOR_PASS missing MissingProviderTask id=63402 progress=73 unrelated=6 {aggregation:"HIGHEST",comparison:"MINIMUM",corners:"",dimension:"minecraft:overworld",duration:180,filter:"mekanismgenerators:fission_reactor_casing",grace:7,radius:33,scope:"RADIUS",threshold:1500L,type:"questweft_mekanism:fission_burn_rate"}
+2026-12-30 04:53:07.812041589 +0000 912 bytes quests-missing/quests/chapters/000000000000F7A8.snbt
+GENERATOR_PASS restore MeasurementTask id=63402 progress=73 unrelated=6 {aggregation:"HIGHEST",comparison:"MINIMUM",corners:"",dimension:"minecraft:overworld",duration:180,filter:"mekanismgenerators:fission_reactor_casing",grace:7,radius:33,scope:"RADIUS",threshold:1500L}
+2026-12-30 04:55:43.811638521 +0000 912 bytes quests-restore/quests/chapters/000000000000F7A8.snbt
+2c84ee68014bc22af79fc3c17a7bc61b00d9a1a4a2dffc6f9d25593085d689a8  quests-create/quests/chapters/000000000000F7A8.snbt
+2c84ee68014bc22af79fc3c17a7bc61b00d9a1a4a2dffc6f9d25593085d689a8  quests-missing/quests/chapters/000000000000F7A8.snbt
+2c84ee68014bc22af79fc3c17a7bc61b00d9a1a4a2dffc6f9d25593085d689a8  quests-restore/quests/chapters/000000000000F7A8.snbt
+c49aae7f88213ccabd8d023f3ed52552aed5041eeee92c21ad82c42d8b28af2a  create.log
+bb32f406d4d4d6a714beed09129a2b5b3819768fd7401dfabec2cd0cb70bd68e  missing.log
+3c6ef91d291ad44eb7650e9c7b2a9c536d2e37ce98bfc2ac25cc0f4929a6fecc  restore.log

@@ -1,0 +1,24 @@
+{
+    tasks: [
+        {
+            id: "456BB10200000231"
+            type: "questweft_mekanism:miner_output"
+            scope: "LINKED"
+            output: "minecraft:gold_block"
+            count: 2L
+        }
+        {
+            id: "456BB10200000232"
+            type: "questweft:energy_consumption"
+            scope: "LINKED"
+            count: 4000L
+        }
+        {
+            id: "456BB10200000233"
+            type: "questweft_mekanism:machine_processing"
+            scope: "LINKED"
+            output: "minecraft:iron_ingot"
+            count: 1L
+        }
+    ]
+}

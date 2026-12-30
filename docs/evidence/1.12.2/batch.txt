@@ -1,0 +1,31 @@
+17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1  mods/Ce6I4WUE.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+e458fe39aba9ba28122496e54f826e4f61df515ed1f8d0c70cc9e56f67a5404a  mods/ftb-utilities-237102.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+036e4d1d96ba56a8d8ae3d963c5ae3c4056c2821a6c0132351fdf670d76ea394  mods/probe.jar
+6d34c21617f14c4c963ebcf2e22bbc9d69e99f5c4447c08fc200be07778a0401  mods/questweft-forge-1.12.2-0.0.1.jar
+4739f951e279bc521d150bc1e66ceddd22e90066f3e7a797a85ce7bcb7b8a6b8  mods/questweft-mekanism-forge-1.12.2-0.0.1.jar
+ff578d670d2c720a72f8fff31ea3d6868595c7e980ecdecba3254f307ef2c2a9  forge-1.12.2-14.23.5.2864.jar
+fe1f9274e6dad9191bf6e6e8e36ee6ebc737f373603df0946aafcded0d53167e  minecraft_server.1.12.2.jar
+[19:36:35] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:setup:87]: PARITY sample chapter loaded with three tasks
+[19:36:35] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=0 saw=0 sticks=0 apples=0 oxygen=0 gas=0 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/64xitem.apple@0
+[19:36:37] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=50 saw=0 sticks=0 apples=0 oxygen=0 gas=0 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/5xitem.apple@0
+[19:36:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:153]: PARITY tick=60 joules=5120 cells=1 providers=1 capacity=1000000000 fe=400000000
+[19:36:40] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:153]: PARITY tick=100 joules=-1 cells=-1 providers=-1 capacity=-1 fe=-1
+[19:36:40] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=100 saw=0 sticks=0 apples=0 oxygen=0 gas=0 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/5xitem.apple@0
+[19:36:42] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=150 saw=0 sticks=0 apples=0 oxygen=125 gas=125 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/5xitem.apple@0
+[19:36:43] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:153]: PARITY tick=160 joules=5120 cells=1 providers=1 capacity=1000000000 fe=400000000
+[19:36:45] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=200 saw=0 sticks=0 apples=0 oxygen=125 gas=125 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/5xitem.apple@0
+[19:36:47] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=250 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[19:36:50] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=300 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[19:36:52] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=350 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[19:36:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=400 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[19:36:57] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=450 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[19:37:00] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=500 saw=2 sticks=6 apples=4 oxygen=125 gas=125 hydrogen=0 wildcard=10 machineGate=1 stickGate=3 afterMachine=2 afterStick=2 physical=6xitem.stick@0/9xitem.apple@0
+[19:37:02] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:162]: PARITY tick=550 saw=2 sticks=6 apples=4 oxygen=125 gas=125 hydrogen=0 wildcard=10 machineGate=1 stickGate=3 afterMachine=2 afterStick=2 physical=6xitem.stick@0/9xitem.apple@0
+[19:37:02] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:185]: PARITY PASS generators=false
+<testsuite name="dev.nstut.questweft.mekanism.BlockFiltersTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:34:55" hostname="c031061500a1" time="0.001">
+<testsuite name="dev.nstut.questweft.mekanism.QuantitiesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:34:55" hostname="c031061500a1" time="0.02">
+<testsuite name="dev.nstut.questweft.mekanism.launch.RecipeTransformerTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:34:55" hostname="c031061500a1" time="0.075">
+BUILD SUCCESSFUL in 29s

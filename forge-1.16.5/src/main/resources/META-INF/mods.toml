@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="MIT"
+[[mods]]
+logoFile="questweft_mekanism.png"
+modId="questweft_mekanism"
+version="${file.jarVersion}"
+displayName="Questweft Mekanism"
+description="Connect FTB Quests to live measurements from your world."
+[[dependencies.questweft_mekanism]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.16.5]"
+[[dependencies.questweft_mekanism]]
+modId="forge"
+mandatory=true
+versionRange="[36.2.42,)"
+[[dependencies.questweft_mekanism]]
+modId="ftbquests"
+mandatory=true
+versionRange="[1605.3.7-build.199,)"
+ordering="AFTER"
+[[dependencies.questweft_mekanism]]
+modId="questweft"
+mandatory=true
+versionRange="[0.0.1,)"
+ordering="AFTER"
+[[dependencies.questweft_mekanism]]
+modId="mekanism"
+mandatory=true
+versionRange="[10.1.2,)"
+ordering="AFTER"

@@ -1,0 +1,13 @@
+Questweft matrix charge and discharge passed
+Questweft turbine 20 mB/t generated 28 J/t
+Questweft fission cooling water=10000 steam=0 waste=5
+Questweft QIO drive removal and restoration passed
+Questweft reformed matrix energy and identity passed
+Questweft fusion ignition and depletion passed
+Questweft fission fuel and waste balance passed
+Questweft turbine steam and power passed
+Questweft boiler steam and invalidation passed
+Questweft block-built SPS reaction and removal passed
+Questweft evaporation and invalidation passed
+[19:19:30] [Server thread/INFO] [minecraft/GameTestServer]: All 7 required tests passed :)
+BUILD SUCCESSFUL in 1m 34s
