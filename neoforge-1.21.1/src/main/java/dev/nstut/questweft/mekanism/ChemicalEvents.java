@@ -16,6 +16,8 @@ public final class ChemicalEvents {
     private static final ResourceLocation SPS_INPUT = ResourceLocation.parse(QuestweftMekanism.ID + ":sps_polonium_consumed");
     private static final ResourceLocation SPS_OUTPUT = ResourceLocation.parse(QuestweftMekanism.ID + ":sps_antimatter_produced");
 
+    public static final ResourceLocation GAS = ResourceLocation.parse(QuestweftMekanism.ID + ":gas_consumed");
+    public static final ResourceLocation SLURRY = ResourceLocation.parse(QuestweftMekanism.ID + ":slurry_produced");
     public static final ResourceLocation PIGMENT = ResourceLocation.parse(QuestweftMekanism.ID + ":pigment_extracted");
     public static final ResourceLocation PAINT = ResourceLocation.parse(QuestweftMekanism.ID + ":pigment_used");
     public static final ResourceLocation INFUSE = ResourceLocation.parse(QuestweftMekanism.ID + ":infusion_consumed");
@@ -32,6 +34,8 @@ public final class ChemicalEvents {
     }
 
     static void register() {
+        Processing.registerChemical(GAS.toString(), "minecraft:item/glass_bottle", ProviderRules::chemicals, true);
+        Processing.registerChemical(SLURRY.toString(), "minecraft:item/iron_ore", ProviderRules::chemicals, true);
         Processing.registerChemical(PIGMENT.toString(), "minecraft:item/red_dye", ProviderRules::chemicals, true);
         Processing.registerChemical(PAINT.toString(), "minecraft:item/blue_dye", ProviderRules::chemicals, true);
         Processing.registerChemical(INFUSE.toString(), "minecraft:item/redstone", ProviderRules::chemicals, true);

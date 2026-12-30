@@ -29,7 +29,34 @@ public final class GeneratorGameTest {
         return Metrics.identity(ResourceLocation.fromNamespaceAndPath(QuestweftMekanism.ID, metric), target);
     }
 
-    @GameTest(template = "plant", timeoutTicks = 190)
+    private static void sample(GameTestHelper test, BlockEntity tile, String metric, long base, long expected) {
+        var file = dev.ftb.mods.ftbquests.quest.ServerQuestFile.INSTANCE;
+        var owner = file.getOrCreateTeamData(java.util.UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(java.util.UUID.randomUUID());
+        var quest = new dev.ftb.mods.ftbquests.quest.Quest(base,
+                new dev.ftb.mods.ftbquests.quest.Chapter(base + 1, file, new dev.ftb.mods.ftbquests.quest.ChapterGroup(base + 2, file)));
+        var id = ResourceLocation.fromNamespaceAndPath(QuestweftMekanism.ID, metric);
+        var task = (dev.nstut.questweft.MeasurementTask) dev.ftb.mods.ftbquests.quest.task.TaskTypes.TYPES.get(id)
+                .createTask(base + 3, quest);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("scope", "LINKED");
+        tag.putLong("threshold", expected);
+        task.readData(tag, test.getLevel().registryAccess());
+        task.onCreated();
+        MekanismGameTest.link(test, owner.getTeamId(), tile);
+        try {
+            var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(test.getLevel());
+            task.submitTask(owner, player, ItemStack.EMPTY);
+            task.submitTask(rival, player, ItemStack.EMPTY);
+            test.assertTrue(owner.getProgress(task) == expected && rival.getProgress(task) == 0,
+                    metric + " team=" + owner.getProgress(task) + " expected=" + expected);
+        } finally {
+            task.deleteSelf();
+            MekanismGameTest.link(test, owner.getTeamId(), null);
+        }
+    }
+
+    @GameTest(template = "plant", timeoutTicks = 270)
     public static void fusionIgnition(GameTestHelper test) {
         BlockPos controller = new BlockPos(2, 4, 2);
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) {
@@ -65,12 +92,18 @@ public final class GeneratorGameTest {
         });
         test.runAfterDelay(125, () -> {
             test.assertTrue(identity("fusion_burning", tile) == null, "Invalid fusion frame retained credit");
-            System.out.println("Questweft fusion ignition and depletion passed");
+            test.setBlock(new BlockPos(2, 0, 2), GeneratorsBlocks.FUSION_REACTOR_FRAME.defaultState());
+        });
+        test.runAfterDelay(210, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.isFormed() && !data.isBurning() && identity("fusion_formed", tile) == data, "Fusion repair failed");
+            sample(test, tile, "fusion_formed", 728100, 1);
+            System.out.println("FUSION ignited=1 depleted=1 broken=1 repaired=1 team=1 rival=0");
             test.succeed();
         });
     }
 
-    @GameTest(template = "plant", timeoutTicks = 190)
+    @GameTest(template = "plant", timeoutTicks = 270)
     public static void fissionBurn(GameTestHelper test) {
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) {
             BlockPos p = cursor.immutable();
@@ -90,24 +123,43 @@ public final class GeneratorGameTest {
             data.setRateLimit(1);
             data.setActive(true);
         });
+        long[] held = {0};
         test.runAfterDelay(53, () -> {
             var data = tile.getMultiblock();
             test.assertTrue(data.isBurning() && data.lastBurnRate == 1 && data.wasteTank.getStored() > 0, "Fission burn and waste");
+            data.setActive(false);
+            held[0] = data.fuelTank.getStored();
+        });
+        test.runAfterDelay(65, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(!data.isBurning() && held[0] > 0 && data.fuelTank.getStored() == held[0], "Inactive reactor consumed fuel");
+            data.setActive(true);
         });
         test.runAfterDelay(75, () -> {
             var data = tile.getMultiblock();
             test.assertTrue(!data.isBurning() && data.fuelTank.isEmpty() && data.wasteTank.getStored() == 5, "Fission depletion or waste");
+            sample(test, tile, "fission_waste", 728200, 5);
             data.setActive(false);
             test.setBlock(new BlockPos(2, 3, 2), Blocks.AIR);
         });
         test.runAfterDelay(125, () -> {
             test.assertTrue(identity("fission_waste", tile) == null, "Invalid fission frame retained credit");
-            System.out.println("Questweft fission fuel and waste balance passed");
+            test.setBlock(new BlockPos(2, 3, 2), GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.defaultState());
+        });
+        // Request a native frame check, as on a casing interaction after an interior repair.
+        test.runAfterDelay(155, () -> {
+            if (!tile.getMultiblock().isFormed()) tile.getStructure().runUpdate(tile);
+        });
+        test.runAfterDelay(210, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.isFormed() && !data.isBurning() && identity("fission_formed", tile) == data, "Fission repair failed");
+            sample(test, tile, "fission_formed", 728210, 1);
+            System.out.println("FISSION fuel=5 pausedRemaining=" + held[0] + " waste=5 team=5 rival=0 broken=1 repaired=1");
             test.succeed();
         });
     }
 
-    @GameTest(template = "tower", timeoutTicks = 190)
+    @GameTest(template = "tower", timeoutTicks = 270)
     public static void turbinePower(GameTestHelper test) {
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 6, 4))) {
             BlockPos p = cursor.immutable();
@@ -136,11 +188,22 @@ public final class GeneratorGameTest {
         test.runAfterDelay(65, () -> {
             var data = tile.getMultiblock();
             test.assertTrue(data.chemicalTank.getStored() < 10000 && !data.energyContainer.isEmpty(), "Steam consumption or generated power missing");
+            System.out.println("TURBINE steamUsed=" + (10000 - data.chemicalTank.getStored()) + " joules=" + data.energyContainer.getEnergy());
+            sample(test, tile, "turbine_blades", 728300, 6);
             test.setBlock(new BlockPos(2, 4, 2), Blocks.AIR);
         });
         test.runAfterDelay(125, () -> {
             test.assertTrue(identity("turbine_flow", tile) == null, "Missing complex retained turbine flow");
-            System.out.println("Questweft turbine steam and power passed");
+            test.setBlock(new BlockPos(2, 4, 2), GeneratorsBlocks.ROTATIONAL_COMPLEX.defaultState());
+        });
+        test.runAfterDelay(155, () -> {
+            if (!tile.getMultiblock().isFormed()) tile.getStructure().runUpdate(tile);
+        });
+        test.runAfterDelay(210, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.isFormed() && data.blades == 6 && identity("turbine_flow", tile) == data, "Turbine repair failed");
+            sample(test, tile, "turbine_formed", 728310, 1);
+            System.out.println("TURBINE blades=6 team=6 rival=0 broken=1 repaired=1");
             test.succeed();
         });
     }

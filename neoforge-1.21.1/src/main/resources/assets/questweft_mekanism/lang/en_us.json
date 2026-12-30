@@ -59,6 +59,8 @@
   "ftbquests.task.questweft_mekanism.pigment_extracted": "Pigment extracted (mB)",
   "ftbquests.task.questweft_mekanism.pigment_used": "Painting pigment consumed (mB)",
   "ftbquests.task.questweft_mekanism.infusion_consumed": "Infusion material consumed (mB)",
+  "ftbquests.task.questweft_mekanism.gas_consumed": "Gas consumed in assisted processing (mB)",
+  "ftbquests.task.questweft_mekanism.slurry_produced": "Dissolution chamber chemical produced (mB)",
   "ftbquests.task.questweft_mekanism.slurry_consumed": "Washer chemical consumed (mB)",
   "ftbquests.task.questweft_mekanism.slurry_washed": "Washer chemical produced (mB)",
   "ftbquests.task.questweft_mekanism.chemical_production": "Oxidizer chemical produced (mB)",

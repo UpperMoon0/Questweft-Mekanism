@@ -7,7 +7,7 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-/** A cache belongs to a single lane. Only compare the slots around its final recipe call. */
+/** A cache belongs to a single lane. Measure actual reagent debits separately from final item conversion. */
 public final class HybridOperation {
     public interface Listener {
         void questweft$attach(HybridOperation operation);
@@ -39,10 +39,13 @@ public final class HybridOperation {
         } else if (machine instanceof mekanism.common.tile.machine.TileEntityPaintingMachine painter) {
             tank = painter.pigmentTank;
             debit = ChemicalEvents.PAINT;
-        } else if (machine instanceof mekanism.common.tile.factory.TileEntityItemStackChemicalToItemStackFactory line
-                && line.getRecipeType() == mekanism.common.recipe.MekanismRecipeType.METALLURGIC_INFUSING) {
+        } else if (machine instanceof mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine advanced) {
+            tank = advanced.chemicalTank;
+            debit = ChemicalEvents.GAS;
+        } else if (machine instanceof mekanism.common.tile.factory.TileEntityItemStackChemicalToItemStackFactory line) {
             tank = line.getChemicalTank();
-            debit = ChemicalEvents.INFUSE;
+            debit = line.getRecipeType() == mekanism.common.recipe.MekanismRecipeType.METALLURGIC_INFUSING
+                    ? ChemicalEvents.INFUSE : ChemicalEvents.GAS;
         } else {
             tank = null;
             debit = null;
@@ -64,11 +67,25 @@ public final class HybridOperation {
         return null;
     }
 
+    public void beforeDebit() {
+        if (tank == null) return;
+        stock = tank.getStored();
+        chemical = tank.isEmpty() ? null : tank.getStack().getChemical();
+    }
+
+    private long consumed() {
+        if (chemical == null || !tank.isEmpty() && tank.getStack().getChemical() != chemical) return 0;
+        return stock - tank.getStored();
+    }
+
+    public void afterDebit(Object lane) {
+        long spent = consumed();
+        if (spent > 0 && recipe != null && !input.isEmpty())
+            ChemicalEvents.commit(machine, debit, FactoryOperation.token(machine, lane), chemical, spent, input.getStack());
+    }
+
     public void before(int count) {
-        if (tank != null) {
-            stock = tank.getStored();
-            chemical = tank.isEmpty() ? null : tank.getStack().getChemical();
-        }
+        beforeDebit();
         original = input.getStack().copy();
         previous = output.getCount();
         if (secondary != null) extra = secondary.getCount();
@@ -89,7 +106,7 @@ public final class HybridOperation {
         ItemStack product = output.getStack().copy();
         consumed.setCount(used / operations);
         product.setCount(made / operations);
-        long spent = tank == null ? 0 : stock - tank.getStored();
+        long spent = consumed();
         for (int i = 0; i < operations; i++) {
             Object token = i == 0 ? FactoryOperation.token(machine, lane) : new Object();
             if (chemical != null && spent > 0 && spent % operations == 0)

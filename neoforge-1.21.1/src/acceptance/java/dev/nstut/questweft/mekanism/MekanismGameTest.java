@@ -206,15 +206,175 @@ public final class MekanismGameTest {
         return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 950)
+    @GameTest(template = "empty", timeoutTicks = 3250)
     public static void ironChain(GameTestHelper test) {
         reactions.clear();
         ironYield = 0;
-        var iron = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("mekanism:clump_iron"));
-        processStage(test, 0, new ItemStack(iron));
+        new IronTrial(test).dissolve();
     }
 
-    private static void processStage(GameTestHelper test, int stage, ItemStack ingredient) {
+    // A single physical ore. Transfer the actual stacks between machines, including
+    // enough slurry for one crystal. Retain the rest in the washer for inspection.
+    private static final class IronTrial {
+        private final GameTestHelper test;
+        private final BlockPos start = new BlockPos(0, 1, 0);
+        private final dev.ftb.mods.ftbquests.quest.TeamData owner, rival;
+        private final Task acid, dissolved, washed, crystallized, chloride, oxygen, wrong, products, machines, factories;
+        private final java.util.List<Task> tasks;
+        private mekanism.common.tile.machine.TileEntityChemicalWasher washer;
+
+        IronTrial(GameTestHelper test) {
+            this.test = test;
+            var file = ServerQuestFile.INSTANCE;
+            var quest = new Quest(727101, new Chapter(727102, file, new ChapterGroup(727103, file)));
+            owner = file.getOrCreateTeamData(UUID.randomUUID());
+            rival = file.getOrCreateTeamData(UUID.randomUUID());
+            acid = chemicalTask(test, quest, 727104, ChemicalEvents.GAS, "mekanism:sulfuric_acid", "minecraft:iron_ore");
+            dissolved = chemicalTask(test, quest, 727105, ChemicalEvents.SLURRY, "mekanism:dirty_iron", "minecraft:iron_ore");
+            washed = chemicalTask(test, quest, 727106, ChemicalEvents.WASH_OUTPUT, "mekanism:clean_iron", "");
+            crystallized = transitTask(test, quest, 727107, ResourceLocation.parse("questweft_mekanism:chemical_consumption"), "mekanism:clean_iron");
+            chloride = chemicalTask(test, quest, 727108, ChemicalEvents.GAS, "mekanism:hydrogen_chloride", "mekanism:crystal_iron");
+            oxygen = chemicalTask(test, quest, 727109, ChemicalEvents.GAS, "mekanism:oxygen", "mekanism:shard_iron");
+            wrong = chemicalTask(test, quest, 727110, ChemicalEvents.GAS, "mekanism:oxygen", "mekanism:crystal_iron");
+            products = transitTask(test, quest, 727111, ResourceLocation.parse("questweft:item_production"), "");
+            machines = transitTask(test, quest, 727112, ResourceLocation.parse(FactoryOperation.MACHINE_TASK), "");
+            factories = transitTask(test, quest, 727113, ResourceLocation.parse(FactoryOperation.TASK), "");
+            tasks = java.util.List.of(acid, dissolved, washed, crystallized, chloride, oxygen, wrong, products, machines, factories);
+        }
+
+        private void select(BlockEntity machine) {
+            link(test, owner.getTeamId(), null);
+            link(test, owner.getTeamId(), machine);
+        }
+
+        private static mekanism.api.chemical.ChemicalStack gas(String id, long amount) {
+            var chemical = mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getHolder(ResourceLocation.parse("mekanism:" + id)).orElseThrow();
+            return new mekanism.api.chemical.ChemicalStack(chemical, amount);
+        }
+
+        void dissolve() {
+            test.setBlock(start, MekanismBlocks.CHEMICAL_DISSOLUTION_CHAMBER.defaultState());
+            mekanism.common.tile.machine.TileEntityChemicalDissolutionChamber chamber = test.getBlockEntity(start);
+            select(chamber);
+            var input = chamber.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                    .findFirst().orElseThrow();
+            chamber.injectTank.setStack(gas("sulfuric_acid", 1000));
+            input.setStack(new ItemStack(Items.IRON_ORE));
+            test.runAfterDelay(15, () -> {
+                test.assertTrue(tasks.stream().allMatch(task -> owner.getProgress(task) == 0), "Unpowered ore credited");
+                chamber.getEnergyContainer().setEnergy(chamber.getEnergyContainer().getMaxEnergy());
+            });
+            test.runAfterDelay(50L + chamber.getTicksRequired(), () -> {
+                long spent = 1000 - chamber.injectTank.getStored();
+                System.out.println("ORE_DISSOLVE ore=" + input.getCount() + " acid=" + spent + "/" + owner.getProgress(acid)
+                        + " dirty=" + chamber.outputTank.getStored() + "/" + owner.getProgress(dissolved));
+                test.assertTrue(input.isEmpty() && chamber.outputTank.getStored() == 1000 && owner.getProgress(dissolved) == 1000
+                        && spent > 0 && owner.getProgress(acid) == spent, "Dissolution did not balance");
+                var dirty = chamber.outputTank.getStack().copy();
+                chamber.outputTank.setEmpty();
+                wash(dirty);
+            });
+        }
+
+        private void wash(mekanism.api.chemical.ChemicalStack dirty) {
+            test.setBlock(start, MekanismBlocks.CHEMICAL_WASHER.defaultState());
+            washer = test.getBlockEntity(start);
+            select(washer);
+            washer.inputTank.setStack(dirty);
+            washer.fluidTank.setStack(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 5000));
+            for (int tick = 5; tick < 1050; tick += 100) test.runAfterDelay(tick, () ->
+                    washer.getEnergyContainer().setEnergy(washer.getEnergyContainer().getMaxEnergy()));
+            test.runAfterDelay(1060, () -> {
+                test.assertTrue(washer.inputTank.isEmpty() && washer.fluidTank.isEmpty()
+                        && washer.outputTank.getStored() == 1000 && owner.getProgress(washed) == 1000,
+                        "Washer output=" + washer.outputTank.getStored() + " credit=" + owner.getProgress(washed));
+                var clean = washer.outputTank.extract(200, mekanism.api.Action.EXECUTE, mekanism.api.AutomationType.INTERNAL);
+                var pos = start.east(2);
+                test.setBlock(pos, MekanismBlocks.CHEMICAL_CRYSTALLIZER.defaultState());
+                mekanism.common.tile.machine.TileEntityChemicalCrystallizer chamber = test.getBlockEntity(pos);
+                select(chamber);
+                chamber.inputTank.setStack(clean);
+                chamber.getEnergyContainer().setEnergy(chamber.getEnergyContainer().getMaxEnergy());
+                test.runAfterDelay(chamber.getTicksRequired() + 25L, () -> {
+                    var output = take(chamber.getInventorySlots(null), "mekanism:crystal_iron");
+                    test.assertTrue(chamber.inputTank.isEmpty() && owner.getProgress(crystallized) == 200
+                            && owner.getProgress(products) == 1, "Expected exactly one crystal");
+                    assisted(output, false);
+                });
+            });
+        }
+
+        private ItemStack take(java.util.List<mekanism.api.inventory.IInventorySlot> slots, String id) {
+            var slot = slots.stream().filter(s -> key(s.getStack()).equals(id)).findFirst().orElseThrow();
+            var output = slot.getStack().copy();
+            test.assertTrue(output.getCount() == 1, "Wrong quantity " + output);
+            slot.setEmpty();
+            return output;
+        }
+
+        private void assisted(ItemStack ingredient, boolean factory) {
+            var pos = start.east(2);
+            test.setBlock(pos, factory ? MekanismBlocks.getFactory(FactoryTier.BASIC, FactoryType.PURIFYING).defaultState()
+                    : MekanismBlocks.CHEMICAL_INJECTION_CHAMBER.defaultState());
+            mekanism.common.tile.base.TileEntityMekanism machine = test.getBlockEntity(pos);
+            select(machine);
+            var line = factory ? (mekanism.common.tile.factory.TileEntityItemStackChemicalToItemStackFactory) machine : null;
+            var injector = factory ? null : (mekanism.common.tile.machine.TileEntityChemicalInjectionChamber) machine;
+            var energy = factory ? line.getEnergyContainer() : injector.getEnergyContainer();
+            var tank = factory ? line.getChemicalTank() : injector.chemicalTank;
+            if (factory && line.isSorting()) line.toggleSorting();
+            var slots = machine.getInventorySlots(null);
+            var input = slots.stream().filter(s -> factory ? s instanceof FactoryInputInventorySlot
+                    : s instanceof mekanism.common.inventory.slot.InputInventorySlot).findFirst().orElseThrow();
+            String id = factory ? "oxygen" : "hydrogen_chloride";
+            var task = factory ? oxygen : chloride;
+            input.setStack(ingredient);
+            tank.setStack(gas(id, 8));
+            energy.setEnergy(energy.getMaxEnergy());
+            long[] supplied = {8};
+            long[] stalled = {0};
+            test.runAfterDelay(45, () -> {
+                stalled[0] = supplied[0] - tank.getStored();
+                test.assertTrue(stalled[0] > 0 && owner.getProgress(task) == stalled[0] && input.getCount() == 1,
+                        "Partial debit=" + stalled[0] + " credit=" + owner.getProgress(task));
+                energy.setEnergy(0);
+                tank.setStack(gas(id, 180));
+                supplied[0] += 180 - (8 - stalled[0]);
+            });
+            test.runAfterDelay(70, () -> {
+                test.assertTrue(tank.getStored() == 180 && owner.getProgress(task) == stalled[0], "Idle refill credited");
+                energy.setEnergy(energy.getMaxEnergy());
+            });
+            for (int tick = 110; tick < 320; tick += 40) test.runAfterDelay(tick, () -> {
+                supplied[0] += 180 - tank.getStored();
+                tank.setStack(gas(id, 180));
+                energy.setEnergy(energy.getMaxEnergy());
+            });
+            test.runAfterDelay(345, () -> {
+                long spent = supplied[0] - tank.getStored();
+                System.out.println("ORE_ASSIST " + id + " partial=" + stalled[0] + " spent=" + spent
+                        + " team=" + owner.getProgress(task) + " wrong=" + owner.getProgress(wrong) + " rival=" + rival.getProgress(task));
+                test.assertTrue(input.isEmpty() && spent > stalled[0] && owner.getProgress(task) == spent
+                        && owner.getProgress(wrong) == 0 && rival.getProgress(task) == 0, "Incorrect assisted debit");
+                var output = take(slots, factory ? "mekanism:clump_iron" : "mekanism:shard_iron");
+                if (factory) processStage(test, 0, output, this);
+                else assisted(output, true);
+            });
+        }
+
+        private void finish() {
+            System.out.println("ORE_CHAIN cleanLeft=" + washer.outputTank.getStored() + " products=" + owner.getProgress(products)
+                    + " standalone=" + owner.getProgress(machines) + " factory=" + owner.getProgress(factories));
+            test.assertTrue(washer.outputTank.getStored() == 800 && owner.getProgress(products) == 6
+                    && owner.getProgress(machines) == 4 && owner.getProgress(factories) == 1
+                    && tasks.stream().allMatch(task -> rival.getProgress(task) == 0), "Ore task totals mismatch");
+            link(test, owner.getTeamId(), null);
+            tasks.forEach(Task::deleteSelf);
+            test.succeed();
+        }
+    }
+
+    private static void processStage(GameTestHelper test, int stage, ItemStack ingredient, IronTrial trial) {
         String[] products = {"mekanism:dirty_dust_iron", "mekanism:dust_iron", "minecraft:iron_ingot"};
         BlockPos pos = new BlockPos(stage, 1, 1);
         test.setBlock(pos, switch (stage) {
@@ -224,6 +384,7 @@ public final class MekanismGameTest {
         });
         mekanism.common.tile.prefab.TileEntityElectricMachine machine = test.getBlockEntity(pos);
         chain = machine;
+        trial.select(machine);
         var slots = machine.getInventorySlots(null);
         var input = slots.stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
                 .findFirst().orElseThrow();
@@ -243,8 +404,8 @@ public final class MekanismGameTest {
             if (stage == 2) {
                 test.assertTrue(ironYield == 3, "Universal output bridge mismatch");
                 chain = null;
-                test.succeed();
-            } else processStage(test, stage + 1, next);
+                trial.finish();
+            } else processStage(test, stage + 1, next, trial);
         });
     }
 
@@ -403,7 +564,7 @@ public final class MekanismGameTest {
     }
 
     // Equivalent to the operator link action, isolated from the production API.
-    private static void link(GameTestHelper test, UUID team, BlockEntity machine) {
+    static void link(GameTestHelper test, UUID team, BlockEntity machine) {
         try {
             var type = Class.forName("dev.nstut.questweft.Bindings");
             var of = type.getDeclaredMethod("of", net.minecraft.server.MinecraftServer.class);

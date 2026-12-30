@@ -63,7 +63,7 @@ class HookCompatibilityTest {
     }
 
     @Test void chemicalProcessingHasExactlyOneTransactionBoundary() throws IOException {
-        for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer", "ChemicalWasher", "PigmentExtractor"}) {
+        for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer", "ChemicalWasher", "PigmentExtractor", "ChemicalDissolutionChamber"}) {
             String descriptor = machine.equals("ChemicalWasher") ? "(Lmekanism/api/energy/IEnergyContainer;)J" : "()Z";
             ClassNode tile = inspect("mekanism/common/tile/machine/TileEntity" + machine);
             int transactions = 0;
@@ -102,6 +102,11 @@ class HookCompatibilityTest {
         assertTrue(qio.methods.stream().anyMatch(m -> m.name.equals("getTotalItemTypes") && m.desc.equals("(Z)I")));
         assertTrue(qio.methods.stream().anyMatch(m -> m.name.equals("getTotalItemTypeCapacity") && m.desc.equals("()I")));
         assertTrue(qio.methods.stream().anyMatch(m -> m.name.equals("getAllDrives") && m.desc.equals("()Ljava/util/Collection;")));
+    }
+
+    @Test void chemicalUsageIsChargedAtOneOfTwoSites() throws IOException {
+        assertEquals(java.util.List.of("useEnergy", "finishProcessing", "useResources"),
+                calls("mekanism/api/recipes/cache/CachedRecipe", "process", "useEnergy", "finishProcessing", "useResources"));
     }
 
     @Test void hybridLaneCacheCommitsExactlyOnce() throws IOException {
