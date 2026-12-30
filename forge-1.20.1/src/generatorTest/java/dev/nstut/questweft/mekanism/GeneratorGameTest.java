@@ -29,7 +29,7 @@ public final class GeneratorGameTest {
         return Metrics.identity(new ResourceLocation(QuestweftMekanism.ID, metric), target);
     }
 
-    @GameTest(template = "plant", timeoutTicks = 190)
+    @GameTest(template = "plant", timeoutTicks = 340)
     public static void fusionIgnition(GameTestHelper test) {
         BlockPos controller = new BlockPos(2, 4, 2);
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) {
@@ -53,6 +53,10 @@ public final class GeneratorGameTest {
             for (int i = 0; i < capacity && tank.getChemicalInTank(0).getAmount() < capacity; i++)
                 tank.insertChemical(new mekanism.api.chemical.gas.GasStack(GeneratorsGases.FUSION_FUEL, capacity), Action.EXECUTE);
             test.assertTrue(tank.getChemicalInTank(0).getAmount() == capacity, "Hohlraum did not fill");
+            data.setInjectionRate(4);
+            data.deuteriumTank.setStack(new mekanism.api.chemical.gas.GasStack(GeneratorsGases.DEUTERIUM, 64));
+            data.tritiumTank.setStack(new mekanism.api.chemical.gas.GasStack(GeneratorsGases.TRITIUM, 64));
+            data.waterTank.setStack(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 5000));
             data.getInventorySlots(null).get(0).setStack(fuel);
             data.addTemperatureFromEnergyInput(mekanism.api.math.FloatingLong.create(2_000_000_000L));
         });
@@ -60,19 +64,32 @@ public final class GeneratorGameTest {
             var data = tile.getMultiblock();
             test.assertTrue(data.isBurning() && data.getInventorySlots(null).get(0).isEmpty(), "Ignition did not consume hohlraum");
         });
-        test.runAfterDelay(70, () -> {
+        test.runAfterDelay(72, () -> {
+            var data = tile.getMultiblock();
+            System.out.println("Questweft fusion D/T=" + data.deuteriumTank.getStored() + "/" + data.tritiumTank.getStored()
+                    + " burning=" + data.isBurning() + " water/steam=" + data.waterTank.getFluidAmount() + "/" + data.steamTank.getStored());
+            test.assertTrue(data.isBurning() && data.getInjectionRate() == 4 && data.deuteriumTank.getStored() < 64
+                    && data.deuteriumTank.getStored() == data.tritiumTank.getStored(), "Missing balanced fuel injection");
+            test.assertTrue(data.waterTank.getFluidAmount() + data.steamTank.getStored() == 5000, "Unbalanced fusion coolant");
+        });
+        test.runAfterDelay(140, () -> {
             var data = tile.getMultiblock();
             test.assertTrue(!data.isBurning() && data.fuelTank.isEmpty(), "Fusion still burning without fuel");
             test.setBlock(new BlockPos(2, 0, 2), Blocks.AIR);
         });
-        test.runAfterDelay(125, () -> {
+        test.runAfterDelay(195, () -> {
             test.assertTrue(identity("fusion_burning", tile) == null, "Invalid fusion frame retained credit");
-            System.out.println("Questweft fusion ignition and depletion passed");
+            test.setBlock(new BlockPos(2, 0, 2), GeneratorsBlocks.FUSION_REACTOR_FRAME.getBlock().defaultBlockState());
+        });
+        test.runAfterDelay(250, () -> {
+            test.assertTrue(identity("fusion_burning", tile) == tile.getMultiblock() && !tile.getMultiblock().isBurning(),
+                    "Fusion did not reform idle");
+            System.out.println("Questweft fusion ignition, depletion and reformation passed");
             test.succeed();
         });
     }
 
-    @GameTest(template = "plant", timeoutTicks = 190)
+    @GameTest(template = "plant", timeoutTicks = 340)
     public static void fissionBurn(GameTestHelper test) {
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) {
             BlockPos p = cursor.immutable();
@@ -87,8 +104,8 @@ public final class GeneratorGameTest {
             var data = tile.getMultiblock();
             test.assertTrue(data.isFormed() && !data.isBurning(), "Fission did not form");
             test.assertTrue(identity("fission_waste", tile) == data, "Fission identity missing");
-            data.fluidCoolantTank.setStack(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 10000));
-            data.fuelTank.setStack(new mekanism.api.chemical.gas.GasStack(MekanismGases.FISSILE_FUEL, 5));
+            data.fluidCoolantTank.setStack(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 200000));
+            data.fuelTank.setStack(new mekanism.api.chemical.gas.GasStack(MekanismGases.FISSILE_FUEL, 100));
             data.setRateLimit(1);
             data.setActive(true);
         });
@@ -96,26 +113,48 @@ public final class GeneratorGameTest {
             var data = tile.getMultiblock();
             test.assertTrue(data.isBurning() && data.lastBurnRate == 1 && data.wasteTank.getStored() > 0, "Fission burn and waste");
         });
-        test.runAfterDelay(75, () -> {
+        test.runAfterDelay(100, () -> {
             var data = tile.getMultiblock();
-            test.assertTrue(!data.isBurning() && data.fuelTank.isEmpty() && data.wasteTank.getStored() == 5, "Fission depletion or waste");
+            test.assertTrue(data.isBurning() && data.fuelTank.getStored() + data.wasteTank.getStored() == 100
+                    && data.wasteTank.getStored() >= 48 && data.getDamagePercent() == 0, "Sustained burn balance");
+            data.setActive(false);
+        });
+        test.runAfterDelay(112, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(!data.isBurning() && data.fuelTank.getStored() >= 48 && data.getDamagePercent() == 0,
+                    "Control rods failed to stop burn");
+            data.setActive(true);
+        });
+        test.runAfterDelay(185, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(!data.isBurning() && data.fuelTank.isEmpty() && data.wasteTank.getStored() == 100, "Fission depletion or waste");
             for (String id : new String[]{"fission_water", "fission_gas_coolant", "fission_heated", "fission_temperature"})
                 test.assertTrue(identity(id, tile) == data, "Missing fission reading " + id);
-            test.assertTrue(data.fluidCoolantTank.getFluidAmount() + data.heatedCoolantTank.getStored() == 10000,
+            test.assertTrue(data.fluidCoolantTank.getFluidAmount() + data.heatedCoolantTank.getStored() == 200000 && data.heatedCoolantTank.getStored() > 0,
                     "Water and steam imbalance");
             System.out.println("Questweft fission cooling water=" + data.fluidCoolantTank.getFluidAmount()
                     + " steam=" + data.heatedCoolantTank.getStored() + " waste=" + data.wasteTank.getStored());
             data.setActive(false);
             test.setBlock(new BlockPos(2, 3, 2), Blocks.AIR);
         });
-        test.runAfterDelay(125, () -> {
+        test.runAfterDelay(235, () -> {
             test.assertTrue(identity("fission_waste", tile) == null, "Invalid fission frame retained credit");
-            System.out.println("Questweft fission fuel and waste balance passed");
+            test.setBlock(new BlockPos(2, 3, 2), GeneratorsBlocks.CONTROL_ROD_ASSEMBLY.getBlock().defaultBlockState());
+            test.setBlock(new BlockPos(1, 0, 0), Blocks.AIR);
+        });
+        test.runAfterDelay(243, () -> {
+            test.setBlock(new BlockPos(1, 0, 0), GeneratorsBlocks.FISSION_REACTOR_CASING.getBlock().defaultBlockState());
+        });
+        test.runAfterDelay(295, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.isFormed() && !data.isBurning() && data.wasteTank.getStored() == 100
+                    && identity("fission_waste", tile) == data, "Fission repair formed=" + data.isFormed() + " waste=" + data.wasteTank.getStored());
+            System.out.println("Questweft fission sustained burn, stop, depletion and repair efficiency=" + data.getBoilEfficiency());
             test.succeed();
         });
     }
 
-    @GameTest(template = "tower", timeoutTicks = 190)
+    @GameTest(template = "tower", timeoutTicks = 340)
     public static void turbinePower(GameTestHelper test) {
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 6, 4))) {
             BlockPos p = cursor.immutable();
@@ -157,7 +196,17 @@ public final class GeneratorGameTest {
         });
         test.runAfterDelay(125, () -> {
             test.assertTrue(identity("turbine_flow", tile) == null, "Missing complex retained turbine flow");
-            System.out.println("Questweft turbine steam and power passed");
+            test.setBlock(new BlockPos(2, 4, 2), GeneratorsBlocks.ROTATIONAL_COMPLEX.getBlock().defaultBlockState());
+            test.setBlock(new BlockPos(1, 0, 0), Blocks.AIR);
+        });
+        test.runAfterDelay(133, () -> {
+            test.setBlock(new BlockPos(1, 0, 0), GeneratorsBlocks.TURBINE_CASING.getBlock().defaultBlockState());
+        });
+        test.runAfterDelay(185, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.isFormed() && data.blades == 6 && identity("turbine_power", tile) == data,
+                    "Turbine repair formed=" + data.isFormed() + " blades=" + data.blades);
+            System.out.println("Questweft turbine steam, power and repair passed");
             test.succeed();
         });
     }

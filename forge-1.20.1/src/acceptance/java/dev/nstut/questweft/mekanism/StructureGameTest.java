@@ -29,7 +29,7 @@ public final class StructureGameTest {
         return Metrics.identity(new ResourceLocation(QuestweftMekanism.ID, metric), target);
     }
 
-    @GameTest(template = "reactor", timeoutTicks = 520)
+    @GameTest(template = "reactor", timeoutTicks = 720)
     public static void spsTransactions(GameTestHelper test) {
         var rule = EditorRules.forMetric(ResourceLocation.parse("questweft_mekanism:machine_active"));
         test.assertTrue(rule.problem("mekanism:crusher").isEmpty(), "Valid machine target rejected");
@@ -91,11 +91,19 @@ public final class StructureGameTest {
             test.assertTrue(!port.getMultiblock().isFormed() && identity("sps_antimatter", port) == null,
                     "Broken SPS still counted");
             System.out.println("Questweft block-built SPS reaction and removal passed");
+            test.setBlock(new BlockPos(6, 6, 3), MekanismBlocks.SPS_CASING.getBlock().defaultBlockState());
+        });
+        test.runAfterDelay(215, () -> {
+            var data = port.getMultiblock();
+            test.assertTrue(data.isFormed() && identity("sps_formed", port) == data && data.outputTank.isEmpty()
+                    && ((SpsWindow.Source)data).questweft$window().read(test.getLevel().getGameTime(), true) == 0,
+                    "SPS repair gave stale credit");
+            System.out.println("Questweft SPS repaired, idle window cleared");
             TransferChecks.chemicals(test);
         });
     }
 
-    @GameTest(template = "plant", timeoutTicks = 200)
+    @GameTest(template = "plant", timeoutTicks = 340)
     public static void boilerSteam(GameTestHelper test) {
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 4, 4))) {
             BlockPos p = cursor.immutable();
@@ -124,11 +132,20 @@ public final class StructureGameTest {
         test.runAfterDelay(130, () -> {
             test.assertTrue(identity("boiler_steam", casing) == null, "Invalid boiler retained steam measurement");
             System.out.println("Questweft boiler steam and invalidation passed");
+            test.setBlock(new BlockPos(2, 2, 2), MekanismBlocks.PRESSURE_DISPERSER.getBlock().defaultBlockState());
+        });
+        test.runAfterDelay(135, () -> test.setBlock(new BlockPos(1, 0, 0), Blocks.AIR));
+        test.runAfterDelay(145, () -> test.setBlock(new BlockPos(1, 0, 0), MekanismBlocks.BOILER_CASING.getBlock().defaultBlockState()));
+        test.runAfterDelay(195, () -> {
+            var data = casing.getMultiblock();
+            test.assertTrue(data.isFormed() && identity("boiler_steam", casing) == data
+                    && data.waterTank.getFluidAmount() + data.steamTank.getStored() == 1000, "Boiler repair formed=" + data.isFormed() + " steam=" + data.steamTank.getStored());
+            System.out.println("Questweft boiler repaired steam=" + data.steamTank.getStored());
             networkTopology(test);
         });
     }
 
-    @GameTest(template = "plant", timeoutTicks = 200)
+    @GameTest(template = "plant", timeoutTicks = 340)
     public static void evaporation(GameTestHelper test) {
         BlockPos controller = new BlockPos(1, 1, 0);
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(3, 4, 3))) {
@@ -153,11 +170,18 @@ public final class StructureGameTest {
         test.runAfterDelay(160, () -> {
             test.assertTrue(identity("evaporation_output", tile) == null, "Stale brine after dismantling");
             System.out.println("Questweft evaporation and invalidation passed");
+            test.setBlock(BlockPos.ZERO, MekanismBlocks.THERMAL_EVAPORATION_BLOCK.getBlock().defaultBlockState());
+        });
+        test.runAfterDelay(220, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.isFormed() && data.outputTank.getFluidAmount() > 0
+                    && identity("evaporation_output", tile) == data, "Evaporation tank repair");
+            System.out.println("Questweft evaporation repaired brine=" + data.outputTank.getFluidAmount());
             pipeThroughput(test);
         });
     }
 
-    @GameTest(template = "matrix", timeoutTicks = 320)
+    @GameTest(template = "matrix", timeoutTicks = 425)
     public static void inductionMatrixScope(GameTestHelper test) {
         BlockPos a = new BlockPos(0, 1, 1);
         BlockPos b = new BlockPos(3, 1, 1);

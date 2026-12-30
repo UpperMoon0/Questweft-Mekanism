@@ -225,6 +225,7 @@ final class TransferChecks {
         var imports = task(quest, 62713, "qio_import");
         var exports = task(quest, 62714, "qio_export");
         var delivered = task(quest, 62715, "transporter_delivery");
+        var mined = task(quest, 62716, "miner_output", "minecraft:gold_block");
         file.refreshIDMap();
         var drive = (TileEntityQIODriveArray) test.getBlockEntity(new BlockPos(0, 1, 1));
         var key = new FrequencyIdentity("QuestweftTransfers", false);
@@ -253,6 +254,19 @@ final class TransferChecks {
         if (!exporter.getExportWithoutFilter()) exporter.toggleExportWithoutFilter();
         importer.setFrequency(FrequencyType.QIO, key, team);
         exporter.setFrequency(FrequencyType.QIO, key, team);
+        // Native search, block replacement and inventory insertion, without calling the output hook.
+        var drill = new BlockPos(1, 5, 1);
+        var vein = drill.below(2);
+        test.setBlock(vein, Blocks.GOLD_BLOCK);
+        test.setBlock(drill, MekanismBlocks.DIGITAL_MINER.getBlock().defaultBlockState());
+        var miner = (mekanism.common.tile.machine.TileEntityDigitalMiner) test.getBlockEntity(drill);
+        link(server, team, miner);
+        int height = test.absolutePos(vein).getY();
+        miner.setRadiusFromPacket(1);
+        miner.setMinYFromPacket(height);
+        miner.setMaxYFromPacket(height);
+        miner.getFilterManager().addFilter(new mekanism.common.content.miner.MinerItemStackFilter(new ItemStack(Items.GOLD_BLOCK)));
+        miner.start();
         // A separate north row exercises the real transporter tick and final insertion.
         var source = new BlockPos(0, 2, 0);
         var sink = source.east(3);
@@ -274,13 +288,24 @@ final class TransferChecks {
         });
         test.runAfterDelay(60, () -> {
             test.assertTrue(owner.getProgress(delivered) == 0, "Blocked transporter credited");
+            test.assertTrue(test.getBlockState(vein).is(Blocks.GOLD_BLOCK) && owner.getProgress(mined) == 0,
+                    "Unpowered miner credited");
+            miner.getEnergyContainer().setEnergy(miner.getEnergyContainer().getMaxEnergy());
             destination.setItem(0, ItemStack.EMPTY);
             test.assertTrue(from.isEmpty() && stock.getTotalItemCount() == 12 && owner.getProgress(imports) == 12
                     && owner.getProgress(exports) == 0, "Blocked QIO balance " + stock.getTotalItemCount() + " credits "
                     + owner.getProgress(imports) + "/" + owner.getProgress(exports));
             to.setItem(0, ItemStack.EMPTY);
         });
-        test.runAfterDelay(140, () -> {
+        test.runAfterDelay(210, () -> {
+            long drops = miner.getInventorySlots(null).stream().filter(s -> s.getStack().is(Items.GOLD_BLOCK))
+                    .mapToLong(s -> s.getCount()).sum();
+            test.assertTrue(test.getBlockState(vein).isAir() && drops == 1 && owner.getProgress(mined) == 1
+                    && rival.getProgress(mined) == 0, "Miner block=" + test.getBlockState(vein)
+                    + " drops=" + drops + " owner=" + owner.getProgress(mined) + " queued=" + miner.getToMine());
+            System.out.println("Questweft miner unpowered 0, one gold block removed, drops 1 owner 1 rival 0");
+            miner.stop();
+            mined.deleteSelf();
             test.assertTrue(stock.getTotalItemCount() == 0 && to.getItem(0).is(Items.IRON_INGOT)
                     && to.getItem(0).getCount() == 12 && owner.getProgress(exports) == 12
                     && owner.getProgress(imports) == 12 && rival.getProgress(exports) == 0 && rival.getProgress(imports) == 0,
