@@ -50,6 +50,22 @@ class HookCompatibilityTest {
         }
     }
 
+    @Test void assistedRecipeDebitBoundaries() throws IOException {
+        ClassNode cached = inspect("mekanism/api/recipes/cache/CachedRecipe");
+        for (String target : new String[]{"useResources", "finishProcessing"}) {
+            int boundaries = 0;
+            for (org.objectweb.asm.tree.MethodNode method : cached.methods) {
+                if (!method.name.equals("process")) continue;
+                for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
+                    if (!(insn instanceof MethodInsnNode)) continue;
+                    MethodInsnNode call = (MethodInsnNode)insn;
+                    if (call.owner.equals(cached.name) && target.equals(call.name) && "(I)V".equals(call.desc)) boundaries++;
+                }
+            }
+            assertEquals(1, boundaries, target);
+        }
+    }
+
     @Test void chemicalProcessingHasExactlyOneTransactionBoundary() throws IOException {
         for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer"}) {
             ClassNode tile = inspect("mekanism/common/tile/machine/TileEntity" + machine);

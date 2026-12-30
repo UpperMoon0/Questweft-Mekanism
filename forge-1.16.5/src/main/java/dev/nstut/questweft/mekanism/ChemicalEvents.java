@@ -3,6 +3,7 @@ package dev.nstut.questweft.mekanism;
 import dev.nstut.questweft.ProcessingTask;
 import dev.nstut.questweft.api.Metrics;
 import dev.nstut.questweft.api.Processing;
+import mekanism.api.MekanismAPI;
 import mekanism.common.content.sps.SPSMultiblockData;
 import mekanism.common.tile.prefab.TileEntityMultiblock;
 import net.minecraft.tileentity.TileEntity;
@@ -29,6 +30,14 @@ public final class ChemicalEvents {
             if (!(part.getMultiblock() instanceof SPSMultiblockData) || !part.getMultiblock().isFormed()) return -1;
             return part.isMaster() ? 1 : 0;
         });
+    }
+
+    public static String label(ResourceLocation id, String registry) {
+        int matches = (MekanismAPI.gasRegistry().containsKey(id) ? 1 : 0)
+                + (MekanismAPI.infuseTypeRegistry().containsKey(id) ? 1 : 0)
+                + (MekanismAPI.pigmentRegistry().containsKey(id) ? 1 : 0)
+                + (MekanismAPI.slurryRegistry().containsKey(id) ? 1 : 0);
+        return matches > 1 ? registry + "/" + id : id.toString();
     }
 
     public static void emit(TileEntity tile, boolean production, Object token, String chemical, long amount, ItemStack input) {

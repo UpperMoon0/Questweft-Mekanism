@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import net.minecraft.item.ItemStack;
 import dev.nstut.questweft.api.ResourceEvents;
-import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.IChemicalTank;
 import mekanism.api.chemical.merged.MergedChemicalTank;
 import mekanism.common.tile.machine.TileEntityChemicalCrystallizer;
@@ -51,12 +50,7 @@ abstract class Crystallization {
         ItemStack product = outputSlot.getStack().copy();
         product.setCount(made);
         Object token = new Object();
-        int matches = (MekanismAPI.gasRegistry().containsKey(questweft$chemical) ? 1 : 0)
-                + (MekanismAPI.infuseTypeRegistry().containsKey(questweft$chemical) ? 1 : 0)
-                + (MekanismAPI.pigmentRegistry().containsKey(questweft$chemical) ? 1 : 0)
-                + (MekanismAPI.slurryRegistry().containsKey(questweft$chemical) ? 1 : 0);
-        String name = questweft$chemical.toString();
-        if (matches > 1) name = questweft$registry.name().toLowerCase(java.util.Locale.ROOT) + "/" + name;
+        String name = ChemicalEvents.label(questweft$chemical, questweft$registry.name().toLowerCase(java.util.Locale.ROOT));
         ChemicalEvents.emit(machine, false, token, name, amount, ItemStack.EMPTY);
         ResourceEvents.produced(machine, token, null, ItemStack.EMPTY, product);
     }

@@ -1,0 +1,20 @@
+[04:51:37] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=200 oxygen=80 carbon=0 red=0 machine=0 factory=0 ingots=1 air
+[04:51:42] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=300 oxygen=260 carbon=0 red=0 machine=0 factory=0 ingots=1 air
+[04:51:45] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:171]: Q16_HANDOFF 3 clump_iron
+[04:51:47] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=400 oxygen=363 carbon=10 red=256 machine=3 factory=1 ingots=1 air
+[04:51:52] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=500 oxygen=382 carbon=10 red=256 machine=3 factory=1 ingots=1 air
+[04:51:55] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:171]: Q16_HANDOFF 1 dirty_dust_iron
+[04:51:57] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=600 oxygen=469 carbon=10 red=256 machine=4 factory=1 ingots=1 air
+[04:52:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=700 oxygen=546 carbon=10 red=256 machine=4 factory=2 ingots=1 air
+[04:52:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:171]: Q16_HANDOFF 1 dirty_dust_iron
+[04:52:05] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:171]: Q16_HANDOFF 1 dust_iron
+[04:52:07] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=800 oxygen=546 carbon=10 red=256 machine=6 factory=2 ingots=1 air
+[04:52:14] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=900 oxygen=546 carbon=10 red=256 machine=6 factory=2 ingots=1 air
+[04:52:15] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:171]: Q16_HANDOFF 1 dirty_dust_iron
+[04:52:15] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:171]: Q16_HANDOFF 1 dust_iron
+[04:52:20] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=1000 oxygen=546 carbon=10 red=256 machine=9 factory=2 ingots=1 iron_ingot
+[04:52:25] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=1100 oxygen=546 carbon=10 red=256 machine=9 factory=2 ingots=1 iron_ingot
+[04:52:30] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:171]: Q16_HANDOFF 1 dust_iron
+[04:52:30] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=1200 oxygen=546 carbon=10 red=256 machine=11 factory=2 ingots=2 iron_ingot
+[04:52:35] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:161]: Q16_ORE tick=1300 oxygen=546 carbon=10 red=256 machine=11 factory=2 ingots=2 iron_ingot
+[04:52:39] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.OreCheck:tick:187]: Q16_PASS ore oxygen=546 carbon=10 pigment=256 machine=12 factory=2 ingots=3 rival=0
