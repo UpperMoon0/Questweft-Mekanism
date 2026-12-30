@@ -22,10 +22,12 @@ public final class ChemicalCommit {
 
     // Only paired sites in the current server update may share an operation.
     private static final Map<TileEntity, ChemicalCommit> steps = new WeakHashMap<>();
+    private final Object token;
     private final Gas gas;
     private final int consumed;
 
-    private ChemicalCommit(Gas gas, int consumed) {
+    private ChemicalCommit(TileEntity tile, Gas gas, int consumed) {
+        token = EnergyCommit.token(tile);
         this.gas = gas;
         this.consumed = consumed;
     }
@@ -35,9 +37,9 @@ public final class ChemicalCommit {
     }
 
     static Object advanced(TileEntity tile, Gas gas, int consumed) {
-        ChemicalCommit step = new ChemicalCommit(gas, consumed);
+        ChemicalCommit step = new ChemicalCommit(tile, gas, consumed);
         if (tile.getWorld() != null && !tile.getWorld().isRemote) steps.put(tile, step);
-        return step;
+        return step.token;
     }
 
     /** Both the advancing and completing branches end with this exact draw. */
@@ -51,7 +53,7 @@ public final class ChemicalCommit {
             used += step.consumed;
             gas = step.gas;
         }
-        if (used > 0 && gas != null) consume(tile, step == null ? new Object() : step, gas, used);
+        if (used > 0 && gas != null) consume(tile, step == null ? EnergyCommit.token(tile) : step.token, gas, used);
         return taken;
     }
 
@@ -63,9 +65,9 @@ public final class ChemicalCommit {
     public static GasStack reagent(GasTank tank, int amount, boolean execute, TileEntity tile) {
         GasStack taken = tank.draw(amount, execute);
         if (execute && taken != null && taken.amount > 0 && tile.getWorld() != null && !tile.getWorld().isRemote) {
-            ChemicalCommit step = new ChemicalCommit(taken.getGas(), taken.amount);
+            ChemicalCommit step = new ChemicalCommit(tile, taken.getGas(), taken.amount);
             steps.put(tile, step);
-            consume(tile, step, taken.getGas(), taken.amount);
+            consume(tile, step.token, taken.getGas(), taken.amount);
         }
         return taken;
     }
@@ -78,7 +80,7 @@ public final class ChemicalCommit {
         ChemicalCommit step = steps.remove(tile);
         int made = output.getStored() - before;
         if (input.getCount() <= slots.get(1).getCount() || made <= 0 || output.getGasType() == null) return;
-        ProcessingTask.quantity(tile, MADE, step == null ? new Object() : step, null,
+        ProcessingTask.quantity(tile, MADE, step == null ? EnergyCommit.token(tile) : step.token, null,
                 input, ItemStack.EMPTY, output.getGasType().getName(), made);
     }
 
@@ -88,7 +90,7 @@ public final class ChemicalCommit {
         recipe.operate(input, water, output, count);
         int used = stored - input.getStored(), made = output.getStored() - before;
         if (dirty == null || output.getGasType() == null || used <= 0 || made <= 0) return;
-        Object token = new Object();
+        Object token = EnergyCommit.token(tile);
         consume(tile, token, dirty, used);
         ProcessingTask.quantity(tile, MADE, token, null, ItemStack.EMPTY, ItemStack.EMPTY,
                 output.getGasType().getName(), made);

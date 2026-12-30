@@ -44,7 +44,7 @@ public final class RecipeCommit {
             accepted[i] = result.copy();
             accepted[i].setCount(gain);
         }
-        ProcessingTask.minedBatch(tile, new Object(), accepted);
+        ProcessingTask.minedBatch(tile, EnergyCommit.token(tile), accepted);
     }
 
     public static void run(BasicMachineRecipe<?> recipe, NonNullList<ItemStack> slots,
@@ -74,7 +74,7 @@ public final class RecipeCommit {
         int stored = tank.getAmount();
         mekanism.api.infuse.InfuseType kind = tank.getType();
         recipe.output(slots, input, output, tank);
-        Object token = new Object();
+        Object token = EnergyCommit.token(machine);
         report(machine, slots, input, output, before, existing, recipe.getInput().inputStack.getCount(),
                 recipe.getOutput().output, ItemStack.EMPTY, token);
         if (kind != null && stored > tank.getAmount())
@@ -116,7 +116,7 @@ public final class RecipeCommit {
 
     private static void report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,
                                ItemStack before, int existing, int used, ItemStack produced, ItemStack byproduct) {
-        report(machine, slots, input, output, before, existing, used, produced, byproduct, new Object());
+        report(machine, slots, input, output, before, existing, used, produced, byproduct, EnergyCommit.token(machine));
     }
 
     private static void report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,
@@ -141,7 +141,7 @@ public final class RecipeCommit {
         int made = tank.getStored() - before;
         if (made <= 0 || input.getCount() <= slots.get(0).getCount() || tank.getGasType() == null) return;
         ProcessingTask.quantity(machine, new ResourceLocation(LegacyMetrics.ID, "chemical_production"),
-                new Object(), null, input, ItemStack.EMPTY, tank.getGasType().getName(), made);
+                EnergyCommit.token(machine), null, input, ItemStack.EMPTY, tank.getGasType().getName(), made);
     }
 
     public static void run(CrystallizerRecipe recipe, GasTank tank, NonNullList<ItemStack> slots, TileEntity machine) {
@@ -154,7 +154,7 @@ public final class RecipeCommit {
         if (gas == null || used <= 0 || made <= 0) return;
         ItemStack product = slots.get(1).copy();
         product.setCount(made);
-        Object token = new Object();
+        Object token = EnergyCommit.token(machine);
         ProcessingTask.quantity(machine, new ResourceLocation(LegacyMetrics.ID, "chemical_consumption"),
                 token, null, ItemStack.EMPTY, ItemStack.EMPTY, gas, used);
         ResourceEvents.produced(machine, token, null, ItemStack.EMPTY, product);
