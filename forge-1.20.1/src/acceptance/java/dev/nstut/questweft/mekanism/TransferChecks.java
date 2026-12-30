@@ -114,6 +114,7 @@ final class TransferChecks {
         quest.onCreated();
         staleFilters(test, quest);
         NuclearChecks.run(test, owner, rival, quest);
+        EnergyChecks.start(test);
         var clean = task(quest, 62903, "slurry_cleaned", "mekanism:clean_iron");
         var dirty = task(quest, 62904, "slurry_used", "mekanism:dirty_iron");
         var pigment = task(quest, 62905, "pigment_extracted", "mekanism:red");
@@ -217,7 +218,6 @@ final class TransferChecks {
             quest.deleteSelf();
             chapter.deleteSelf();
             file.refreshIDMap();
-            test.succeed();
         });
     }
 

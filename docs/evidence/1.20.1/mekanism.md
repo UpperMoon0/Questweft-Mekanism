@@ -37,6 +37,7 @@ run_profile() (
   if test -e "$wd"; then mv "$wd" "$wd-$(date +%s)"; fi
   mkdir -p "$wd/config/ftbquests/quests/chapters"
   cp docs/evidence/1.20.1/examples/chapters/weft_iron.snbt "$wd/config/ftbquests/quests/chapters/"
+  cp docs/evidence/1.20.1/edited-sps.snbt "$wd/"
   # Only after accepting the Minecraft EULA
   echo eula=true > "$wd/eula.txt"
   ./gradlew -p forge-1.20.1 -PquestweftMaven="$REPO" --max-workers=2 -Pacceptance "$@" processResources
@@ -99,7 +100,7 @@ The [crossing restart](transit.md) and [optional Generators removal and restorat
 
 All seven chemical counters register chemical output rules. Each selector uses the applicable Mekanism registry. The SPS accepts only `mekanism:polonium` for consumption and `mekanism:antimatter` for production. Neither takes an item input or recipe. A generic processing record with an antimatter pellet, a pellet ID submitted as a chemical and a different gas all left an unfiltered SPS task at zero. A corrected same-token report of two units followed by a duplicate left it at two. The test deletes that diagnostic task before conversion. The shared empty ID across the four registries is rejected in both qualified and unqualified form.
 
-Link the elected SPS master. The block-built coil started with 1,000 mB of polonium and no power. The test saved and read the typed tasks, supplied power and removed the single native unit of antimatter. The counters retained 1,000 consumed and one produced after idling, loss of formation and repair. Rival progress remained zero. For a client-authored objective, place its serialized output task tag in `edited-sps.snbt` in the GameTest working directory before launch. The optional import checks count 1,000, Linked scope and the canonical antimatter output.
+Link the elected SPS master. The block-built coil started with 1,000 mB of polonium and no power. The test saved and read the typed tasks, supplied power and removed the single native unit of antimatter. The counters retained 1,000 consumed and one produced after idling, loss of formation and repair. Rival progress remained zero. For a client-authored objective, place its serialized output task tag in `edited-sps.snbt` in the GameTest working directory before launch. The [captured editor tag](edited-sps.snbt) specifies count 1,000, Linked scope and the canonical antimatter output. The script above copies the literal output of the native menu into each disposable test directory.
 
 ### Ore and waste processing
 
@@ -107,6 +108,8 @@ Link the elected SPS master. The block-built coil started with 1,000 mB of polon
 * Ten units of redstone infusion plus one iron ingot produced one infused alloy. The debit is measured around the cached recipe's `useResources` or `finishProcessing` call. A shared factory tank is sampled only within the lane's call. Multiple candidate tanks are left unattributed.
 * The isotopic centrifuge and solar neutron activator took 100 mB nuclear waste each. They made 10 mB plutonium and 10 mB polonium respectively. The pressurized reaction chamber waited at 990 mB plutonium with 1,000 mB water and fluorite dust. The fixture transferred the centrifuge's 10 mB into the chamber. Only the committed conversion credited 1,000 mB plutonium consumed and 1,000 mB spent nuclear waste produced. The chamber also contained a plutonium pellet.
 * The [pinned Mekanism binary](../../UPSTREAM.md) provides the recipes under `data/mekanism/recipes/processing/iron/clump/from_ore.json` and `processing/lategame/{plutonium,polonium,plutonium_pellet/from_reaction}.json`. The tests seed waste, reactor fuel and SPS feed independently. They establish the measured stages, without claiming a continuous reactor-to-SPS pipe route or origin tracking through intermediate inventories.
+
+See also [executed energy transactions](energy.md) for core counter semantics.
 
 ### Power and safety
 

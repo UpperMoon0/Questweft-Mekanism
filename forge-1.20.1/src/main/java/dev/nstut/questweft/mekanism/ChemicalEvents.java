@@ -50,7 +50,7 @@ public final class ChemicalEvents {
                                   long previous, ItemStack consumed) {
         long made = out.getStored() - previous;
         if (used <= 0 || made <= 0) return;
-        var token = new Object();
+        Object token = tile;
         emit(tile, false, token, chemical, used, ItemStack.EMPTY);
         emit(tile, true, token, name("gas", out.getType().getRegistryName()), made, consumed);
     }

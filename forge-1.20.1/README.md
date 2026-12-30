@@ -16,6 +16,8 @@ The base mod supplies 65 objectives. Installing matching Generators on both side
 
 Use `sps_master` to identify the elected source for SPS reactions. Link it and select `mekanism:antimatter` for `sps_antimatter_produced`. The pellet is a separate item. For `chemical_consumption`, a purification chamber spends oxygen on intermediate ticks and a metallurgic infuser consumes infusion at completion. The chemical count can advance before the final item. To measure finished clumps or alloy, use `machine_output`.
 
+Track actual power with the core [FE counters](../docs/evidence/1.20.1/energy.md). Link the machine for recipe consumption or the generator for production. Charge received from a cable and power spent on a recipe are separate events.
+
 See the [runtime evidence](../docs/evidence/1.20.1/mekanism.md), [network restart](../docs/evidence/1.20.1/transit.md) and [Generators restoration](../docs/evidence/1.20.1/generator-restore.md).
 
 To test against a staged Forge core binary, run the following from this directory.

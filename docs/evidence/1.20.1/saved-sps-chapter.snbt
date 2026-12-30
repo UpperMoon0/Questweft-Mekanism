@@ -1,0 +1,52 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "000000000000F956"
+	group: ""
+	id: "000000000000F956"
+	order_index: 1
+	quest_links: [ ]
+	quests: [{
+		id: "000000000000F957"
+		tasks: [
+			{
+				aggregation: "SUM"
+				batches: 1
+				best: false
+				consecutive: false
+				corners: ""
+				count: 1000L
+				dimension: ""
+				id: "000000000000F959"
+				input: ""
+				output: "mekanism:polonium"
+				radius: 16
+				recipe: ""
+				scope: "LINKED"
+				sustain: 0
+				type: "questweft_mekanism:sps_polonium_consumed"
+				window: 0
+			}
+			{
+				aggregation: "SUM"
+				batches: 1
+				best: false
+				consecutive: false
+				corners: ""
+				count: 1000L
+				dimension: ""
+				id: "000000000000F95A"
+				input: ""
+				output: "mekanism:antimatter"
+				radius: 16
+				recipe: ""
+				scope: "LINKED"
+				sustain: 0
+				type: "questweft_mekanism:sps_antimatter_produced"
+				window: 0
+			}
+		]
+		x: 0.0d
+		y: 0.0d
+	}]
+}

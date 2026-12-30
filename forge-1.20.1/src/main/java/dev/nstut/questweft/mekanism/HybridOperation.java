@@ -66,11 +66,11 @@ public final class HybridOperation {
         chemical = ChemicalEvents.name(family, assistant.getType().getRegistryName());
     }
 
-    public void afterDebit(Object token) {
+    public void afterDebit(Object lane) {
         var tank = assistant;
         assistant = null;
         if (tank != null && stock > tank.getStored())
-            ChemicalEvents.emit(machine, false, token, chemical, stock - tank.getStored(), ItemStack.EMPTY);
+            ChemicalEvents.emit(machine, false, FactoryOperation.token(machine, lane), chemical, stock - tank.getStored(), ItemStack.EMPTY);
     }
 
     public void before(int count) {
@@ -81,9 +81,9 @@ public final class HybridOperation {
         operations = count;
     }
 
-    public void after() {
-        Object first = new Object();
-        afterDebit(first);
+    public void after(Object lane) {
+        Object first = FactoryOperation.token(machine, lane);
+        afterDebit(lane);
         ItemStack consumed = original;
         original = ItemStack.EMPTY;
         int used = consumed.getCount() - input.getCount();

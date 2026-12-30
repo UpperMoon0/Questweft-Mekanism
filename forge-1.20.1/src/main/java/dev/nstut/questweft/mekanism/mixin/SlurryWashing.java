@@ -26,7 +26,7 @@ abstract class SlurryWashing {
         long used = dirty - machine.inputTank.getStored();
         long made = machine.outputTank.getStored() - clean;
         if (used > 0 && made > 0 && water > machine.fluidTank.getFluidAmount()) {
-            Object token = new Object();
+            Object token = machine;
             ChemicalEvents.transfer(machine, "slurry_used", token, ChemicalEvents.name("slurry", type.getRegistryName()),
                     used, ItemStack.EMPTY);
             ChemicalEvents.transfer(machine, "slurry_cleaned", token,

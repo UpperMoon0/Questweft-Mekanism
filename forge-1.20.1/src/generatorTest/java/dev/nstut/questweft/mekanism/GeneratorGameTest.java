@@ -158,6 +158,7 @@ public final class GeneratorGameTest {
 
     @GameTest(template = "tower", timeoutTicks = 340)
     public static void turbinePower(GameTestHelper test) {
+        SolarChecks.start(test);
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.ZERO, new BlockPos(4, 6, 4))) {
             BlockPos p = cursor.immutable();
             boolean center = p.getX() == 2 && p.getZ() == 2;

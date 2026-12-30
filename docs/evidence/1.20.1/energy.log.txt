@@ -1,0 +1,102 @@
+dede1487bd4c5110d250d2be075148be019dbc82edc633447c7582285e192ff1  debit1.log
+11ef472dae384456550cec01e9c4b1fbba46faca90f6628d8a814d333611d1b1  questweft-mekanism-forge-1.20.1-0.0.1.jar
+"dev.nstut.questweft.mekanism.HookCompatibilityTest" tests="13" skipped="0" failures="0" errors="0"
+"dev.nstut.questweft.mekanism.MeasurementsTest" tests="7" skipped="0" failures="0" errors="0"
+BUILD SUCCESSFUL in 2m 42s
+[30Dec2026 05:08:16.854] [modloading-worker-0/DEBUG] [mixin/]: Mixing GeneratorPower from questweft_mekanism.mixins.json into mekanism.generators.common.tile.TileEntityGasGenerator
+[30Dec2026 05:08:16.965] [modloading-worker-0/DEBUG] [mixin/]: Mixing HeatPower from questweft_mekanism.mixins.json into mekanism.generators.common.tile.TileEntityHeatGenerator
+[30Dec2026 05:08:17.051] [modloading-worker-0/DEBUG] [mixin/]: Mixing GeneratorPower from questweft_mekanism.mixins.json into mekanism.generators.common.tile.TileEntitySolarGenerator
+[30Dec2026 05:08:17.068] [modloading-worker-0/DEBUG] [mixin/]: Mixing GeneratorPower from questweft_mekanism.mixins.json into mekanism.generators.common.tile.TileEntityWindGenerator
+[30Dec2026 05:08:22.030] [modloading-worker-0/DEBUG] [mixin/]: Mixing EnergyOwner from questweft_mekanism.mixins.json into mekanism.common.capabilities.energy.MachineEnergyContainer
+[30Dec2026 05:09:20.991] [Server thread/DEBUG] [mixin/]: Mixing RecipeEnergy from questweft_mekanism.mixins.json into mekanism.api.recipes.cache.CachedRecipe
+Questweft matrix_energy J, default FE, 5 J/FE, disabled 8192/3276/1638/-1
+Questweft matrix charge and discharge passed
+SPS_PICKER 7 registries validated, pellet/generic/wrong=0 same-token corrected=2 duplicate=0
+Questweft turbine_power J, default FE, 5 J/FE, disabled 28/11/5/-1
+Questweft turbine 20 mB/t generated 28 J/t
+Questweft fusion D/T=20/20 burning=true water/steam=0/5000
+Questweft chemical filters 67 including 1000 mB polonium
+Questweft QIO drive removal and restoration passed
+Questweft reformed matrix energy and identity passed
+Questweft boiler steam and invalidation passed
+SOLAR_FE full=0 three 10 J fills default=4 changed=2 disabled=0
+Questweft block-built SPS reaction and removal passed
+Questweft evaporation and invalidation passed
+Questweft turbine steam, power and repair passed
+Questweft fission cooling water=0 steam=200000 waste=100
+Questweft boiler repaired steam=1000
+Questweft SPS repaired, idle window cleared
+SPS_NATIVE after save, conversion, output removal, idle and repair 1000/1 rival=0
+Questweft 11 provider filter rules passed NBT and wire, valid machine filters preserved
+Questweft evaporation repaired brine=1000
+Questweft energy_input J, default FE, 5 J/FE, disabled 1000/400/200/-1
+Questweft pipe delivered 250 mB then returned to idle
+Questweft fusion ignition, depletion and reformation passed
+Questweft cable split/merge, tube and transporter shared identities passed
+Questweft fission sustained burn, stop, depletion and repair efficiency=1.0
+Questweft partial Pu/Po/waste/O2/native debit 10/10/200/78/78
+Questweft miner unpowered 0, one gold block removed, drops 1 owner 1 rival 0
+Questweft QIO 12 iron imported, blocked export 0, retry 12, rival 0
+Questweft two transporters blocked 0, delivered 5 iron, owner 5 rival 0
+SMELTER_UNLOCK finalFE=4000 dependent=0 open=1
+MINER_BATCH first open=2 dependent=0 filtered=1
+Questweft standalone smelter 1 raw iron, 1 operation, 1 ingot, rival 0
+Questweft 32 dirty iron + 160 water -> 32 clean, red dye -> 256 pigment, rival 0
+Questweft imported weft_iron progress 32/0, rival 0
+Questweft final wash unlocked dependent at 0, existing task reached 32
+Questweft Pu/Po/waste/used/spent/infusion/O2/clumps/alloy [10, 10, 200, 1000, 1000, 10, 171, 3, 1] native O2 debit=171
+Questweft imported weft_iron progress 32/1, rival 0
+Questweft next wash advanced dependent to 1, existing to 33, rival 0
+MINER_BATCH flowers=2 pots=2 open=4 dependent=2 filtered=2 pending=0 rival=0
+MINER_BATCH partial offered=5 accepted=1 retry credit=0
+SMELTER_NEXT dependent=1 open=2 rival=0
+[05:09:35] [Server thread/INFO] [minecraft/GameTestServer]: All 7 required tests passed :)
+142ed2f490c5d50a00eb4f14a9336b0ba4e036042e57a01bbe0ed9931eba4818  debitbase1.log
+2a2d7629eac0c6ccd3d8760668f323f7a5c45b63456ea4e6bf2c3978c60c634b  edited-sps.snbt
+a1e8706bdb5be5961c9131934cdd7f46a10bc2c25011e114c0cbbd44b32fc2ba  saved-sps-chapter.snbt
+[05:13:47] [main/WARN] [mixin/]: Error loading class: mekanism/generators/common/tile/TileEntitySolarGenerator (java.lang.ClassNotFoundException: mekanism.generators.common.tile.TileEntitySolarGenerator)
+[05:13:47] [main/WARN] [mixin/]: Error loading class: mekanism/generators/common/tile/TileEntityWindGenerator (java.lang.ClassNotFoundException: mekanism.generators.common.tile.TileEntityWindGenerator)
+[05:13:47] [main/WARN] [mixin/]: Error loading class: mekanism/generators/common/tile/TileEntityGasGenerator (java.lang.ClassNotFoundException: mekanism.generators.common.tile.TileEntityGasGenerator)
+[05:13:47] [main/WARN] [mixin/]: Error loading class: mekanism/generators/common/tile/TileEntityHeatGenerator (java.lang.ClassNotFoundException: mekanism.generators.common.tile.TileEntityHeatGenerator)
+[30Dec2026 05:13:47.447] [main/DEBUG] [mixin/]: Skipping virtual target mekanism.generators.common.tile.TileEntitySolarGenerator for questweft_mekanism.mixins.json:GeneratorPower
+[30Dec2026 05:13:47.457] [main/DEBUG] [mixin/]: Skipping virtual target mekanism.generators.common.tile.TileEntityWindGenerator for questweft_mekanism.mixins.json:GeneratorPower
+[30Dec2026 05:13:47.469] [main/DEBUG] [mixin/]: Skipping virtual target mekanism.generators.common.tile.TileEntityGasGenerator for questweft_mekanism.mixins.json:GeneratorPower
+[30Dec2026 05:13:47.472] [main/DEBUG] [mixin/]: Skipping virtual target mekanism.generators.common.tile.TileEntityHeatGenerator for questweft_mekanism.mixins.json:HeatPower
+Questweft matrix_energy J, default FE, 5 J/FE, disabled 8192/3276/1638/-1
+Questweft matrix charge and discharge passed
+SPS_EDITOR loaded {aggregation:"SUM",batches:1,best:0b,consecutive:0b,corners:"",count:1000L,dimension:"",input:"",output:"mekanism:antimatter",radius:16,recipe:"",scope:"LINKED",sustain:0,window:0}
+SPS_PICKER 7 registries validated, pellet/generic/wrong=0 same-token corrected=2 duplicate=0
+Questweft chemical filters 64 including 1000 mB polonium
+Questweft QIO drive removal and restoration passed
+Questweft reformed matrix energy and identity passed
+Questweft boiler steam and invalidation passed
+Questweft block-built SPS reaction and removal passed
+Questweft evaporation and invalidation passed
+Questweft boiler repaired steam=1000
+Questweft SPS repaired, idle window cleared
+SPS_NATIVE after save, conversion, output removal, idle and repair 1000/1 rival=0
+Questweft 11 provider filter rules passed NBT and wire, valid machine filters preserved
+Questweft evaporation repaired brine=1000
+Questweft energy_input J, default FE, 5 J/FE, disabled 1000/400/200/-1
+Questweft pipe delivered 250 mB then returned to idle
+Questweft cable split/merge, tube and transporter shared identities passed
+Questweft partial Pu/Po/waste/O2/native debit 10/10/200/78/78
+Questweft miner unpowered 0, one gold block removed, drops 1 owner 1 rival 0
+Questweft QIO 12 iron imported, blocked export 0, retry 12, rival 0
+Questweft two transporters blocked 0, delivered 5 iron, owner 5 rival 0
+FACTORY_ENERGY active=2 blocked=1 FE=8000 output=2
+SMELTER_UNLOCK finalFE=4000 dependent=0 open=1
+MINER_BATCH first open=2 dependent=0 filtered=1
+Questweft standalone smelter 1 raw iron, 1 operation, 1 ingot, rival 0
+Questweft 32 dirty iron + 160 water -> 32 clean, red dye -> 256 pigment, rival 0
+Questweft imported weft_iron progress 32/0, rival 0
+Questweft final wash unlocked dependent at 0, existing task reached 32
+Questweft Pu/Po/waste/used/spent/infusion/O2/clumps/alloy [10, 10, 200, 1000, 1000, 10, 177, 3, 1] native O2 debit=177
+Questweft imported weft_iron progress 32/1, rival 0
+Questweft next wash advanced dependent to 1, existing to 33, rival 0
+MINER_BATCH flowers=2 pots=2 open=4 dependent=2 filtered=2 pending=0 rival=0
+MINER_BATCH partial offered=5 accepted=1 retry credit=0
+FACTORY_RETRY output=3
+SMELTER_NEXT 5 J/FE added=2000 dependent=1 open=2 rival=0
+SMELTER_DISABLED added=0 dependent=2 open=3 rival=0
+[05:16:08] [Server thread/INFO] [minecraft/GameTestServer]: All 4 required tests passed :)

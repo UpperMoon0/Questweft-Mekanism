@@ -27,7 +27,7 @@ abstract class PigmentExtraction {
         long made = machine.pigmentTank.getStored() - before;
         int used = count - inputSlot.getCount();
         if (made > 0 && used > 0)
-            ChemicalEvents.transfer(machine, "pigment_extracted", new Object(),
+            ChemicalEvents.transfer(machine, "pigment_extracted", machine,
                     ChemicalEvents.name("pigment", machine.pigmentTank.getType().getRegistryName()),
                     made, new ItemStack(input, used));
         return result;

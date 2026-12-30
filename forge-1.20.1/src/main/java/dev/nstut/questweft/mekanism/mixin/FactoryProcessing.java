@@ -31,6 +31,8 @@ abstract class FactoryProcessing {
         var factory = (TileEntityItemStackToItemStackFactory) (Object) this;
         var lane = ((FactoryAccess) factory).questweft$lanes()[index];
         var observer = new FactoryOperation(factory, lane.inputSlot(), lane.outputSlot(), recipe, input, output);
-        return original.call(recipe, recheck, observer, observer.outputHandler());
+        var cache = original.call(recipe, recheck, observer, observer.outputHandler());
+        observer.attach(cache);
+        return cache;
     }
 }

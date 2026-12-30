@@ -29,7 +29,7 @@ public final class StructureGameTest {
         return Metrics.identity(new ResourceLocation(QuestweftMekanism.ID, metric), target);
     }
 
-    @GameTest(template = "reactor", timeoutTicks = 720)
+    @GameTest(template = "reactor", timeoutTicks = 1030)
     public static void spsTransactions(GameTestHelper test) {
         var rule = EditorRules.forMetric(ResourceLocation.parse("questweft_mekanism:machine_active"));
         test.assertTrue(rule.problem("mekanism:crusher").isEmpty(), "Valid machine target rejected");

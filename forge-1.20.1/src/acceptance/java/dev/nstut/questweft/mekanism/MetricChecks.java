@@ -30,7 +30,7 @@ final class MetricChecks {
     // Simulate a Forge config reload. CachedResolvableConfigValue.set directly overwrites
     // the old rate and prevents the inverse-conversion listener from seeing the change.
     @SuppressWarnings("unchecked")
-    private static void reloadRate(FloatingLong value) {
+    static void reloadRate(FloatingLong value) {
         var rate = MekanismConfig.general.forgeConversionRate;
         try {
             var field = mekanism.common.config.value.CachedValue.class.getDeclaredField("internal");

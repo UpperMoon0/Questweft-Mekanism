@@ -26,6 +26,17 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
     private ItemStack consumed = ItemStack.EMPTY;
     private int operations;
 
+    private Object lane;
+
+    /** One cache per factory lane, one monitor per standalone machine per server tick. */
+    public static Object token(TileEntityMekanism machine, Object lane) {
+        return machine instanceof mekanism.common.tile.factory.TileEntityFactory<?> ? lane : machine;
+    }
+
+    public void attach(Object cache) {
+        lane = cache;
+    }
+
     public FactoryOperation(TileEntityMekanism machine, IInventorySlot inputSlot, IInventorySlot outputSlot,
                             ItemStackToItemStackRecipe recipe, IInputHandler<ItemStack> input,
                             IOutputHandler<ItemStack> output) {
@@ -89,7 +100,7 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
         String task = machine instanceof TileEntityElectricMachine ? MACHINE_TASK : TASK;
         // A speed upgrade can complete more than one operation per lane in the same tick.
         for (int i = 0; i < count; i++) {
-            Object token = new Object();
+            Object token = i == 0 ? token(machine, lane) : new Object();
             Processing.record(machine, task, token, id, used, stack);
             Processing.recordUnits(machine, task.equals(FactoryOperation.TASK)
                     ? "questweft_mekanism:factory_output" : "questweft_mekanism:machine_output", token, id, used, stack);

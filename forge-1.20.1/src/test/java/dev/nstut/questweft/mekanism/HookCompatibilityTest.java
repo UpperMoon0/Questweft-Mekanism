@@ -89,6 +89,20 @@ class HookCompatibilityTest {
         assertTrue(qio.methods.stream().anyMatch(m -> m.name.equals("getAllDrives") && m.desc.equals("()Ljava/util/Collection;")));
     }
 
+    @Test void cachedEnergyDebitPrecedesAllRecipeOutputs() throws IOException {
+        var cache = inspect("mekanism/api/recipes/cache/CachedRecipe");
+        var process = cache.methods.stream().filter(m -> m.name.equals("process") && m.desc.equals("()V"))
+                .findFirst().orElseThrow();
+        var calls = Arrays.stream(process.instructions.toArray()).filter(MethodInsnNode.class::isInstance)
+                .map(MethodInsnNode.class::cast).map(call -> call.name).toList();
+        assertEquals(1, java.util.Collections.frequency(calls, "useEnergy"));
+        assertTrue(calls.indexOf("useEnergy") < calls.indexOf("finishProcessing"));
+        assertTrue(calls.indexOf("useEnergy") < calls.indexOf("useResources"));
+        var energy = inspect("mekanism/common/capabilities/energy/MachineEnergyContainer");
+        assertTrue(energy.fields.stream().anyMatch(f -> f.name.equals("tile")
+                && f.desc.equals("Lmekanism/common/tile/base/TileEntityMekanism;")));
+    }
+
     @Test void hybridLaneCacheCommitsExactlyOnce() throws IOException {
         ClassNode cached = inspect("mekanism/api/recipes/cache/CachedRecipe");
         int commits = 0, debits = 0;
