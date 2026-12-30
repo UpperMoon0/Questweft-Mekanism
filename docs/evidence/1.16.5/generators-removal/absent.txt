@@ -1,0 +1,45 @@
+flat seed=1048576 layers=bedrock/1,dirt/2,grass_block/1 dimensions=minecraft:overworld,minecraft:the_end,minecraft:the_nether
+[04:55:27] [main/INFO] [minecraft/SimpleReloadableResourceManager]: Reloading ResourceManager: Default, Mekanism.jar, forge-1.16.5-36.2.42-universal.jar, architectury-forge-1.32.68.jar, ftb-library-forge-1605.3.5-build.724.jar, ftb-teams-forge-1605.3.0-build.157.jar, item-filters-309674-3376819.jar, ftb-quests-forge-1605.3.7-build.199.jar, questweft-forge-1.16.5-0.0.1.jar, questweft-mekanism-forge-1.16.5-0.0.1.jar
+[04:55:40] [main/ERROR] [ne.mi.fm.FMLWorldPersistenceHook/WP]: This world was saved with mod mekanismgenerators which appears to be missing, things may not work well
+[04:55:41] [main/ERROR] [ne.mi.re.GameData/REGISTRIES]: Unidentified mapping from registry minecraft:block
+[04:55:41] [main/ERROR] [ne.mi.re.GameData/REGISTRIES]: Unidentified mapping from registry minecraft:fluid
+[04:55:41] [main/ERROR] [ne.mi.re.GameData/REGISTRIES]: Unidentified mapping from registry mekanism:gas
+[04:55:41] [main/ERROR] [ne.mi.re.GameData/REGISTRIES]: Unidentified mapping from registry minecraft:item
+[04:55:41] [main/ERROR] [ne.mi.re.GameData/REGISTRIES]: Unidentified mapping from registry mekanism:module
+[04:55:41] [main/ERROR] [ne.mi.re.GameData/REGISTRIES]: Unidentified mapping from registry minecraft:sound_event
+[04:55:41] [main/ERROR] [ne.mi.re.GameData/REGISTRIES]: There are unidentified mappings in this world - we are going to attempt to process anyway
+[04:55:45] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on 127.0.0.1:0
+[04:56:01] [Server thread/INFO] [FTB Quests/]: Loaded 1 chapter groups, 1 chapters, 1 quests, 0 reward tables
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767100 StoredObjective 1/1200 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767101 StoredObjective 2/1201 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767102 StoredObjective 3/1202 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767103 StoredObjective 4/1203 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767104 StoredObjective 5/1204 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767105 StoredObjective 6/1205 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767106 StoredObjective 7/1206 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767107 StoredObjective 8/1207 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767108 StoredObjective 9/1208 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767109 StoredObjective 10/1209 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076710A StoredObjective 11/1210 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076710B StoredObjective 12/1211 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076710C StoredObjective 13/1212 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076710D StoredObjective 14/1213 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076710E StoredObjective 15/1214 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076710F StoredObjective 16/1215 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767110 StoredObjective 17/1216 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767111 StoredObjective 18/1217 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767112 StoredObjective 19/1218 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767113 StoredObjective 20/1219 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767114 StoredObjective 21/1220 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767115 StoredObjective 22/1221 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767116 StoredObjective 23/1222 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767117 StoredObjective 24/1223 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767118 StoredObjective 25/1224 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 0000000000767119 StoredObjective 26/1225 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076711A StoredObjective 27/1226 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076711B StoredObjective 28/1227 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076711C MeasurementTask 29/1228 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:43]: Q16_LOADED 000000000076711D MeasurementTask 30/1229 rival=0
+[04:56:03] [Server thread/INFO] [STDOUT/]: [dev.nstut.validation.GeneratorProbe:inspect:49]: Q16_SAVED absent inert=28
+[04:56:06] [Server thread/INFO] [minecraft/DedicatedServer]: Saved the game
+[04:56:06] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
