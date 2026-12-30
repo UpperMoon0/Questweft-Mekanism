@@ -32,7 +32,7 @@ On NeoForge 1.21.1 install Questweft Mekanism, [Questweft](https://github.com/Up
 | Target | Mekanism release | Status |
 |---|---|---|
 | Forge 1.12.2 | 9.8.3.390 | [Legacy measurements](forge-1.12.2/README.md), [matrix, gas and saw trial](docs/evidence/1.12.2/README.md) with and without Generators |
-| Forge 1.16.5 | 10.1.2.457 | [Integrated structure checks](docs/DEVELOPMENT.md) passed. Wider pack testing is pending. |
+| Forge 1.16.5 | 10.1.2.457 | [Integrated structure checks](docs/DEVELOPMENT.md) and [dedicated freight, mining and reactor trials](docs/evidence/1.16.5/README.md) passed. Player-built networks remain unverified. |
 | Forge 1.20.1 | 10.4.16.80 | Empty energy cube GameTest passed |
 | NeoForge 1.21.1 | 10.7.20.86 | [21 JVM checks, 16 GameTests without Generators and 19 with it](neoforge-1.21.1/docs/miner-and-smelter.md#verification) |
 | NeoForge 26.1.2 | none verified | Upstream development branch only |

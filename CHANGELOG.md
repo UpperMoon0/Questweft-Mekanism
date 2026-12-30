@@ -2,6 +2,8 @@
 
 ## 0.0.1 · Unreleased
 
+- Added nine [Forge 1.16.5 generator readings](docs/COMPATIBILITY.md#forge-1165-generator-readings) and a [freight chapter](docs/evidence/1.16.5/README.md) for QIO movements, transporter deliveries and retained miner drops.
+
 - Added [Digital Miner drops and recipe energy debits](neoforge-1.21.1/docs/miner-and-smelter.md) on NeoForge 1.21.1. Chemical choices exclude empty entries. Missing Generators tasks retain their saved settings.
 
 - Added [QIO import, dispatch and transporter delivery](neoforge-1.21.1/docs/qio-route.md) on 1.21.1 and verified secondary output quantities on Forge 1.12.2.

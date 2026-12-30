@@ -5,7 +5,7 @@ The table covers the Questweft Mekanism 0.0.1 development builds. Use the same v
 | Minecraft | Loader | Mekanism and optional Generators | Tasks with Generators |
 |---|---|---|---:|
 | [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 57 |
-| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 72 |
+| [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 81 |
 | [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 72 |
 | [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 76 |
 
@@ -13,6 +13,9 @@ There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [revi
 
 | Task IDs | 1.12.2 | 1.16.5 | 1.20.1 | 1.21.1 |
 |---|---|---|---|---|
+| `fusion_deuterium`, `fusion_tritium`, `fusion_water`, `fusion_steam` | — | G | — | — |
+| `fission_water`, `fission_coolant`, `fission_heated` | — | G | — | — |
+| `turbine_production`, `turbine_steam` | — | G | — | — |
 | `miner_output` | — | — | — | Yes |
 | `qio_import`, `qio_export`, `transporter_delivery` | — | — | — | Yes |
 | `chemical_production`, `chemical_consumption` | Gas | Yes | Yes | Yes |
@@ -44,6 +47,12 @@ There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [revi
 | `sps_formed` | — | Yes | Yes | Yes |
 | `fusion_burning`, `turbine_flow` | G | G | G | G |
 | `fission_burning`, `fission_boil` | — | G | G | G |
+
+## Forge 1.16.5 generator readings
+
+Install matching Generators 10.1.2.457 on both sides. Link a casing on the formed structure and leave the filter blank. The four fusion readings measure stored deuterium, tritium, water and steam in mB. For fission, `fission_water` reads fluid coolant, `fission_coolant` reads gas coolant and `fission_heated` reads heated coolant, all in mB. Use `turbine_steam` for stored steam in mB and `turbine_production` for the displayed rate in whole J/t. The rate cannot establish cumulative energy delivery.
+
+The [freight chapter](evidence/1.16.5/README.md) uses Core’s `questweft:item_throughput` for QIO and final transporter deliveries. Both directions count, so 12 bread in and 12 out give 24. Use `questweft:item_production` for retained Digital Miner drops on this port. Leave input and recipe blank. The separate NeoForge task IDs do not apply here.
 
 ## Moving a quest between versions
 
