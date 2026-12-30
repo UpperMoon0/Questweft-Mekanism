@@ -39,6 +39,14 @@ public final class LegacyMetrics {
         Processing.register(event, ID + ":miner_output", "minecraft:items/diamond_pickaxe");
         Processing.register(event, ID + ":chemical_production", "minecraft:items/blaze_powder");
         Processing.register(event, ID + ":chemical_consumption", "minecraft:items/quartz");
+        Processing.register(event, ID + ":infusion_consumption", "minecraft:items/redstone");
+        Objective.register(ID + ":infusion_consumption", Picker.TEXT, "units", tile -> Problem.UNKNOWN);
+        Objective.choices(ID + ":infusion_consumption", () -> {
+            java.util.Map<String, String> options = new java.util.TreeMap<>();
+            mekanism.api.infuse.InfuseRegistry.getInfuseMap().forEach((key, type) ->
+                    options.put(type.name, type.getLocalizedName()));
+            return options;
+        });
         Processing.register(event, RecipeCommit.FACTORY, "minecraft:items/iron_ingot");
         Processing.register(event, RecipeCommit.MACHINE, "minecraft:items/iron_ingot");
         local(event, "machine_active", t -> t instanceof TileEntityMachine ? bit(((IActiveState)t).getActive()) : -1);

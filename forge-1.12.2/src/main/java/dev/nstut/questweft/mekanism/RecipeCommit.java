@@ -59,16 +59,27 @@ public final class RecipeCommit {
                            int input, int output, GasTank gas, int needed, TileEntity machine) {
         ItemStack before = slots.get(input).copy();
         int existing = slots.get(output).getCount();
+        int stored = gas.getStored();
+        mekanism.api.gas.Gas kind = gas.getGasType();
         recipe.operate(slots, input, output, gas, needed);
-        report(machine, slots, input, output, before, existing, recipe.getInput().itemStack.getCount(), recipe.getOutput().output);
+        Object token = ChemicalCommit.advanced(machine, kind, stored - gas.getStored());
+        report(machine, slots, input, output, before, existing, recipe.getInput().itemStack.getCount(),
+                recipe.getOutput().output, ItemStack.EMPTY, token);
     }
 
     public static void run(MetallurgicInfuserRecipe recipe, NonNullList<ItemStack> slots,
                            int input, int output, InfuseStorage tank, TileEntity machine) {
         ItemStack before = slots.get(input).copy();
         int existing = slots.get(output).getCount();
+        int stored = tank.getAmount();
+        mekanism.api.infuse.InfuseType kind = tank.getType();
         recipe.output(slots, input, output, tank);
-        report(machine, slots, input, output, before, existing, recipe.getInput().inputStack.getCount(), recipe.getOutput().output);
+        Object token = new Object();
+        report(machine, slots, input, output, before, existing, recipe.getInput().inputStack.getCount(),
+                recipe.getOutput().output, ItemStack.EMPTY, token);
+        if (kind != null && stored > tank.getAmount())
+            ProcessingTask.quantity(machine, ChemicalCommit.INFUSION, token, null, ItemStack.EMPTY, ItemStack.EMPTY,
+                    kind.name, stored - tank.getAmount());
     }
 
     public static void run(DoubleMachineRecipe<?> recipe, NonNullList<ItemStack> slots,
@@ -105,13 +116,18 @@ public final class RecipeCommit {
 
     private static void report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,
                                ItemStack before, int existing, int used, ItemStack produced, ItemStack byproduct) {
+        report(machine, slots, input, output, before, existing, used, produced, byproduct, new Object());
+    }
+
+    private static void report(TileEntity machine, NonNullList<ItemStack> slots, int input, int output,
+                               ItemStack before, int existing, int used, ItemStack produced, ItemStack byproduct,
+                               Object operation) {
         ItemStack actual = slots.get(output);
         if (before.isEmpty() || !Quantities.committed(before.getCount() - slots.get(input).getCount(), used,
                 actual.getCount() - existing, produced.getCount())
                 || !ItemHandlerHelper.canItemStacksStack(produced, actual)) return;
         before.setCount(used);
         String task = machine instanceof TileEntityFactory ? FACTORY : MACHINE;
-        Object operation = new Object();
         Processing.record(machine, task, operation, null, before, produced.copy());
         // Both slots belong to one commit. A separate token could fund a freshly unlocked quest.
         if (byproduct.isEmpty()) ResourceEvents.produced(machine, operation, null, before, produced.copy());

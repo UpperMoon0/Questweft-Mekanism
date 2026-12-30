@@ -1,0 +1,17 @@
+17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1  mods/Ce6I4WUE.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+4927c089b805282d754c8f94084e244acd8b9da5aef97d64d6dc100865734888  mods/probe.jar
+254003758bca026a85630cf63e1df9b13ce7ee3db76abaf3abf5f48509551ad6  mods/questweft-forge-1.12.2-0.0.1.jar
+839196d2a8ee88190cdbf5e75c3e3d8bba53e1441b0859ca26ce86e79cb884f3  mods/questweft-mekanism-forge-1.12.2-0.0.1.jar
+[04:42:30] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=50 oxygen=32 carbon=0 acid=61 dirty=0 washed=0 gated=0
+[04:42:33] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=100 oxygen=87 carbon=0 acid=124 dirty=0 washed=0 gated=0
+[04:42:33] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=102 oxygen=89 carbon=0 acid=125 dirty=1000 washed=1 gated=0
+[04:42:33] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=103 oxygen=90 carbon=0 acid=125 dirty=1000 washed=2 gated=1
+[04:42:35] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=150 oxygen=127 carbon=0 acid=125 dirty=1000 washed=49 gated=48
+[04:42:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=199 oxygen=164 carbon=0 acid=125 dirty=1000 washed=98 gated=97
+[04:42:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=200 oxygen=166 carbon=0 acid=125 dirty=1000 washed=99 gated=98
+[04:42:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=201 oxygen=166 carbon=6 acid=125 dirty=1000 washed=100 gated=99
+[04:42:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:149]: GAS tick=202 oxygen=170 carbon=6 acid=125 dirty=1000 washed=101 gated=100
+[04:42:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.GasTrial:run:172]: GAS PASS every tick matched physical deltas, rival zero

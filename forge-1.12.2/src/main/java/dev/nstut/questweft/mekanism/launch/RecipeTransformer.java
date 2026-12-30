@@ -22,6 +22,7 @@ public final class RecipeTransformer implements IClassTransformer {
 
     @Override public byte[] transform(String name, String mapped, byte[] bytes) {
         if (bytes == null || mapped == null) return bytes;
+        bytes = ChemicalTransformer.apply(mapped, bytes);
         final String machines = "mekanism/common/recipe/machines/";
         String advanced = machines + "AdvancedMachineRecipe";
         String infusion = machines + "MetallurgicInfuserRecipe";
