@@ -41,7 +41,7 @@ abstract class Crystallization {
         TileEntityChemicalCrystallizer machine = (TileEntityChemicalCrystallizer)(Object)this;
         ItemStack product = outputSlot.getStack().copy();
         product.setCount(made);
-        Object token = new Object();
+        Object token = machine;
         ChemicalEvents.emit(machine, false, token, questweft$chemical.toString(), amount, ItemStack.EMPTY);
         ResourceEvents.produced(machine, token, null, ItemStack.EMPTY, product);
     }

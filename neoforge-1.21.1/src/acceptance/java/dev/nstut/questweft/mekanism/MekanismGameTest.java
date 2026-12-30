@@ -349,11 +349,15 @@ public final class MekanismGameTest {
     }
 
     private static Task transitTask(GameTestHelper test, Quest quest, long id, ResourceLocation kind, String output) {
+        return transitTask(test, quest, id, kind, output, 100000000);
+    }
+
+    private static Task transitTask(GameTestHelper test, Quest quest, long id, ResourceLocation kind, String output, long count) {
         Task task = TaskTypes.TYPES.get(kind).createTask(id, quest);
         var settings = new net.minecraft.nbt.CompoundTag();
         settings.putString("scope", "LINKED");
         settings.putString("output", output);
-        settings.putLong("count", 100);
+        settings.putLong("count", count);
         task.readData(settings, test.getLevel().registryAccess());
         task.onCreated();
         return task;
@@ -552,11 +556,19 @@ public final class MekanismGameTest {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 40)
+    @GameTest(template = "matrix", timeoutTicks = 470)
     public static void chemicalStorage(GameTestHelper test) {
         BlockPos pos = new BlockPos(1, 1, 1);
         test.setBlock(pos, MekanismBlocks.BASIC_CHEMICAL_TANK.defaultState());
         TileEntityChemicalTank tank = test.getBlockEntity(pos);
+        var metric = ResourceLocation.parse("questweft_mekanism:chemical_stock");
+        var choices = dev.nstut.questweft.api.EditorRules.choices(metric);
+        test.assertTrue(choices.containsKey("mekanism:hydrogen") && choices.containsKey("mekanism:oxygen")
+                        && !choices.containsKey(mekanism.api.MekanismAPI.EMPTY_CHEMICAL_KEY.location().toString())
+                        && !choices.containsKey("minecraft:bread") && !choices.containsKey("")
+                        && !dev.nstut.questweft.api.EditorRules.forMetric(metric).problem("").isEmpty(),
+                "Chemical catalog contains empty or unsupported entries");
+        System.out.println("CHEMICAL_CHOICES count=" + choices.size() + " hydrogen=1 oxygen=1 empty=0 item=0");
         test.assertTrue(identity("chemical_stock", tank) == tank, "Standalone tank should remain local");
         test.assertTrue(QuestweftMekanism.chemicalStock(tank, "mekanism:hydrogen") == 0, "Empty tank unavailable");
         tank.getChemicalTank().setStack(MekanismChemicals.HYDROGEN.asStack(1234));
@@ -566,7 +578,61 @@ public final class MekanismGameTest {
         test.assertTrue(invalid.value() == -1 && invalid.reason() == Metrics.Failure.FILTER, "Unknown ID treated as zero");
         tank.getChemicalTank().setStack(MekanismChemicals.OXYGEN.asStack(10));
         test.assertTrue(QuestweftMekanism.chemicalStock(tank, "mekanism:hydrogen") == 0, "Stale tank reading");
-        test.succeed();
+        test.setBlock(pos, MekanismBlocks.DIGITAL_MINER.defaultState());
+        test.setBlock(pos.below(), Blocks.GOLD_BLOCK);
+        test.setBlock(pos.below().east(), Blocks.GOLD_BLOCK);
+        test.setBlock(pos.below().west(), Blocks.IRON_BLOCK);
+        mekanism.common.tile.machine.TileEntityDigitalMiner miner = test.getBlockEntity(pos);
+        var file = ServerQuestFile.INSTANCE;
+        var quest = new Quest(726201, new Chapter(726202, file, new ChapterGroup(726203, file)));
+        var output = transitTask(test, quest, 726204, ItemTransit.MINED, "minecraft:gold_block");
+        var wrong = transitTask(test, quest, 726205, ItemTransit.MINED, "minecraft:iron_block");
+        var team = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        link(test, team.getTeamId(), miner);
+        var filter = new mekanism.common.content.miner.MinerItemStackFilter();
+        filter.setItemStack(new ItemStack(Items.GOLD_BLOCK));
+        miner.getFilterManager().addFilter(filter);
+        var slots = miner.getInventorySlots(null).stream()
+                .filter(slot -> !(slot instanceof mekanism.common.inventory.slot.EnergyInventorySlot)).toList();
+        test.assertTrue(slots.size() == 27, "Expected 27 miner output slots");
+        slots.forEach(slot -> slot.setStack(new ItemStack(Items.STONE, 64)));
+        int y = test.absolutePos(pos.below()).getY();
+        test.runAtTickTime(5, () -> {
+            miner.setRadiusFromPacket(1);
+            miner.setMinYFromPacket(y);
+            miner.setMaxYFromPacket(y);
+            miner.start();
+        });
+        var energy = miner.getEnergyContainer();
+        test.runAtTickTime(55, () -> {
+            test.assertTrue(miner.getToMine() == 2 && team.getProgress(output) == 0 && energy.getEnergy() == 0,
+                    "Unpowered scan found " + miner.getToMine());
+            energy.setEnergy(energy.getMaxEnergy());
+        });
+        test.runAtTickTime(160, () -> {
+            test.assertTrue(miner.getToMine() == 2 && team.getProgress(output) == 0 && energy.getEnergy() < energy.getMaxEnergy(),
+                    "Full miner output advanced");
+            slots.getFirst().setStack(ItemStack.EMPTY);
+            energy.setEnergy(energy.getMaxEnergy());
+        });
+        // The internal buffer cannot run two complete mining intervals at this cost.
+        test.runAtTickTime(225, () -> energy.setEnergy(energy.getMaxEnergy()));
+        test.runAtTickTime(290, () -> energy.setEnergy(energy.getMaxEnergy()));
+        test.runAtTickTime(430, () -> {
+            long gold = slots.stream().filter(slot -> slot.getStack().is(Items.GOLD_BLOCK)).mapToLong(s -> s.getCount()).sum();
+            test.assertTrue(gold == 2 && miner.getToMine() == 0 && team.getProgress(output) == 2
+                            && team.getProgress(wrong) == 0 && rival.getProgress(output) == 0
+                            && test.getBlockState(pos.below()).isAir() && test.getBlockState(pos.below().east()).isAir()
+                            && test.getBlockState(pos.below().west()).is(Blocks.IRON_BLOCK),
+                    "Miner mismatch pending=" + miner.getToMine() + " inventory=" + gold + " ledger=" + team.getProgress(output));
+            System.out.println("DIGITAL_MINER scan=2 unpowered=0 full=0 mined=" + gold
+                    + " team=" + team.getProgress(output) + " wrong=0 rival=0");
+            link(test, team.getTeamId(), null);
+            output.deleteSelf();
+            wrong.deleteSelf();
+            test.succeed();
+        });
     }
 
     @GameTest(template = "empty", timeoutTicks = 500)
@@ -579,6 +645,18 @@ public final class MekanismGameTest {
         standalone = smelter;
         standaloneCalls = standaloneMatches = 0;
         var energy = smelter.getEnergyContainer();
+        var file = ServerQuestFile.INSTANCE;
+        var quest = new Quest(726501, new Chapter(726502, file, new ChapterGroup(726503, file)));
+        var settings = new net.minecraft.nbt.CompoundTag();
+        settings.putBoolean("require_sequential_tasks", true);
+        quest.readData(settings, test.getLevel().registryAccess());
+        var team = file.getOrCreateTeamData(UUID.randomUUID());
+        link(test, team.getTeamId(), smelter);
+        var conversion = mekanism.api.energy.IEnergyConversionHelper.INSTANCE.feConversion();
+        long target = conversion.convertTo(energy.getEnergyPerTick()) * smelter.getTicksRequired();
+        var spent = transitTask(test, quest, 726504, ResourceLocation.parse("questweft:energy_consumption"), "", target);
+        var locked = transitTask(test, quest, 726505, ResourceLocation.parse(FactoryOperation.MACHINE_TASK), "");
+        var open = transitTask(test, new Quest(726506, quest.getChapter()), 726507, ResourceLocation.parse(FactoryOperation.MACHINE_TASK), "");
         var slots = smelter.getInventorySlots(null);
         var output = slots.stream().filter(mekanism.common.inventory.slot.OutputInventorySlot.class::isInstance)
                 .findFirst().orElseThrow();
@@ -597,6 +675,14 @@ public final class MekanismGameTest {
         });
         test.runAfterDelay(35L + smelter.getTicksRequired(), () -> {
             test.assertTrue(standaloneCalls == 1, "Output extraction counted as processing");
+            test.assertTrue(team.getProgress(spent) == target && team.getProgress(locked) == 0 && team.getProgress(open) == 1,
+                    "Unexpected smelter debit " + team.getProgress(spent) + "/" + target + " locked=" + team.getProgress(locked)
+                            + " open=" + team.getProgress(open));
+            System.out.println("SMELTER_UNLOCK finalFE=" + target + " dependent=0 open=1");
+            link(test, team.getTeamId(), null);
+            locked.deleteSelf();
+            spent.deleteSelf();
+            open.deleteSelf();
             standalone = null;
             test.succeed();
         });
@@ -606,9 +692,29 @@ public final class MekanismGameTest {
     public static void parallelSmelting(GameTestHelper test) {
         var id = ResourceLocation.parse("questweft_mekanism:factory_lanes");
         test.assertTrue(TaskTypes.TYPES.containsKey(id), "Missing FTB factory task");
-        var fusion = ResourceLocation.parse("questweft_mekanism:fusion_burning");
-        test.assertTrue(TaskTypes.TYPES.containsKey(fusion) == ModList.get().isLoaded("mekanismgenerators"),
-                "Generators task registration does not match the loaded mods");
+        boolean generators = ModList.get().isLoaded("mekanismgenerators");
+        for (String name : QuestweftMekanism.GENERATOR_TASKS) {
+            var key = ResourceLocation.parse("questweft_mekanism:" + name);
+            var fallback = dev.nstut.questweft.UnavailableTask.fallback(key.toString());
+            test.assertTrue(TaskTypes.TYPES.containsKey(key) == generators && (fallback == null) == generators,
+                    "Generators task registration mismatch for " + key);
+            if (fallback != null) {
+                var file = ServerQuestFile.INSTANCE;
+                var quest = new Quest(726401, new Chapter(726402, file, new ChapterGroup(726403, file)));
+                var task = fallback.createTask(726404, quest);
+                var original = new net.minecraft.nbt.CompoundTag();
+                original.putString("type", key.toString());
+                original.putLong("count", 12345);
+                original.putString("scope", "AREA");
+                task.readData(original, test.getLevel().registryAccess());
+                var restored = new net.minecraft.nbt.CompoundTag();
+                task.writeData(restored, test.getLevel().registryAccess());
+                test.assertTrue(key.toString().equals(restored.getString("type")) && restored.getLong("count") == 12345
+                        && restored.getString("scope").equals("AREA"), "Lost optional task data for " + key);
+            }
+        }
+        test.assertTrue(dev.nstut.questweft.UnavailableTask.fallback("questweft_mekanism:typo") == null, "Accepted typo");
+        System.out.println("GENERATOR_TASKS loaded=" + generators + " checked=" + QuestweftMekanism.GENERATOR_TASKS.size());
 
         BlockPos pos = new BlockPos(1, 1, 1);
         test.setBlock(pos, MekanismBlocks.getFactory(FactoryTier.BASIC, FactoryType.SMELTING).defaultState());
@@ -617,6 +723,22 @@ public final class MekanismGameTest {
         operations.clear();
         calls = 0;
         var energy = factory.getEnergyContainer();
+        var file = ServerQuestFile.INSTANCE;
+        var quest = new Quest(726301, new Chapter(726302, file, new ChapterGroup(726303, file)));
+        var spent = transitTask(test, quest, 726304, ResourceLocation.parse("questweft:energy_consumption"), "");
+        var team = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        link(test, team.getTeamId(), factory);
+        var conversion = mekanism.api.energy.IEnergyConversionHelper.INSTANCE.feConversion();
+        var sequence = new Quest(726305, quest.getChapter());
+        var settings = new net.minecraft.nbt.CompoundTag();
+        settings.putBoolean("require_sequential_tasks", true);
+        sequence.readData(settings, test.getLevel().registryAccess());
+        var product = ResourceLocation.parse("questweft:item_production");
+        var first = transitTask(test, sequence, 726306, ResourceLocation.parse(FactoryOperation.TASK), "", 1);
+        var locked = transitTask(test, sequence, 726307, product, "minecraft:iron_ingot");
+        var open = transitTask(test, quest, 726308, product, "minecraft:iron_ingot");
+        long[] debits = new long[1];
         energy.setEnergy(energy.getMaxEnergy());
         test.assertTrue(QuestweftMekanism.energyStored(factory, "") == energy.getEnergy(), "Wrong initial joules");
         if (factory.isSorting()) factory.toggleSorting();
@@ -627,12 +749,16 @@ public final class MekanismGameTest {
             test.assertTrue(QuestweftMekanism.factoryLanes(factory, "") == 2, "Expected two processing lanes");
             test.assertTrue(QuestweftMekanism.factoryLanes(factory, "minecraft:furnace") == -1, "Block filter ignored");
             test.assertTrue(factory.getLastUsage() > 0, "Running factory consumed no energy");
+            debits[0] = energy.getMaxEnergy() - energy.getEnergy();
             energy.setEnergy(0);
         });
         test.runAfterDelay(15, () -> {
             test.assertTrue(QuestweftMekanism.factoryLanes(factory, "") == 0, "Stalled lanes counted");
             test.assertTrue(factory.getLastUsage() == 0, "Power loss did not stop consumption");
             test.assertTrue(calls == 0, "Stalled lanes reported operations");
+            long expected = conversion.isEnabled() ? debits[0] / energy.getEnergyPerTick()
+                    * conversion.convertTo(energy.getEnergyPerTick()) : 0;
+            test.assertTrue(team.getProgress(spent) == expected, "External drain counted as recipe energy");
             energy.setEnergy(energy.getMaxEnergy());
         });
         test.runAfterDelay(15L + factory.getTicksRequired() + 10, () -> {
@@ -640,6 +766,21 @@ public final class MekanismGameTest {
                     .mapToInt(slot -> slot.getCount()).sum();
             test.assertTrue(ingots == 2, "Expected one ingot per lane");
             test.assertTrue(calls == 2 && operations.size() == 2, "Expected two distinct committed operations");
+            long joules = debits[0] + energy.getMaxEnergy() - energy.getEnergy();
+            long lane = energy.getEnergyPerTick();
+            long expected = conversion.isEnabled() ? joules / lane * conversion.convertTo(lane) : 0;
+            test.assertTrue(joules > 0 && joules % lane == 0 && team.getProgress(spent) == expected
+                    && rival.getProgress(spent) == 0, "Factory consumption " + team.getProgress(spent) + "/" + expected);
+            System.out.println("FACTORY_ENERGY joules=" + joules + " laneJ=" + lane + " feEnabled=" + conversion.isEnabled()
+                    + " ratio=" + conversion.getConversion() + " creditedFE=" + team.getProgress(spent) + " rival=0");
+            link(test, team.getTeamId(), null);
+            test.assertTrue(team.getProgress(first) == 1 && team.getProgress(open) == 2 && team.getProgress(locked) == 1,
+                    "Expected only second simultaneous lane to advance the dependent task");
+            System.out.println("FACTORY_UNLOCK first=1 open=2 dependent=1");
+            open.deleteSelf();
+            locked.deleteSelf();
+            first.deleteSelf();
+            spent.deleteSelf();
             observed = null;
             test.succeed();
         });

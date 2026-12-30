@@ -19,10 +19,12 @@ public final class ChemicalEvents {
     private ChemicalEvents() {}
 
     static void register() {
-        Processing.register(MADE.toString(), "minecraft:item/blaze_powder");
-        Processing.register(USED.toString(), "minecraft:item/quartz");
-        Processing.register(SPS_OUTPUT.toString(), "minecraft:item/nether_star");
-        Processing.register(SPS_INPUT.toString(), "minecraft:item/slime_ball");
+        Processing.registerChemical(MADE.toString(), "minecraft:item/blaze_powder", ProviderRules::chemicals, true);
+        Processing.registerChemical(USED.toString(), "minecraft:item/quartz", ProviderRules::chemicals);
+        Processing.registerChemical(SPS_OUTPUT.toString(), "minecraft:item/nether_star",
+                () -> java.util.Map.of("mekanism:antimatter", mekanism.common.registries.MekanismChemicals.ANTIMATTER.get().getTextComponent()));
+        Processing.registerChemical(SPS_INPUT.toString(), "minecraft:item/slime_ball",
+                () -> java.util.Map.of("mekanism:polonium", mekanism.common.registries.MekanismChemicals.POLONIUM.get().getTextComponent()));
         Metrics.register(QuestweftMekanism.ID + ":sps_master", "minecraft:item/nether_star", (tile, filter) -> {
             if (!filter.isEmpty() || !(tile instanceof TileEntityMultiblock<?>)) return -1;
             TileEntityMultiblock<?> part = (TileEntityMultiblock<?>) tile;

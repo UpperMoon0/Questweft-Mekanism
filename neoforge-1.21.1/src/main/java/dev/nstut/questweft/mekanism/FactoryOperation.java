@@ -30,6 +30,17 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
     private final IOutputHandler<ItemStack> output;
     private ItemStack consumed = ItemStack.EMPTY;
     private int operations;
+    private Object lane;
+
+    public void attach(Object cachedRecipe) {
+        lane = cachedRecipe;
+    }
+
+    // One process call per lane per tick. The first result shares the lane debit.
+    // Distinct lanes and additional operations must remain separately creditable.
+    public static Object token(TileEntityMekanism machine, Object lane) {
+        return machine instanceof mekanism.common.tile.factory.TileEntityFactory<?> ? lane : machine;
+    }
 
     public FactoryOperation(TileEntityMekanism machine, IInventorySlot inputSlot, IInventorySlot outputSlot,
                             ItemStackToItemStackRecipe recipe, IInputHandler<ItemStack> input,
@@ -92,7 +103,7 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
         String task = machine instanceof TileEntityElectricMachine ? MACHINE_TASK : TASK;
         // A speed upgrade can complete more than one operation per lane in the same tick.
         for (int i = 0; i < count; i++) {
-            Object token = new Object();
+            Object token = i == 0 ? token(machine, lane) : new Object();
             Processing.record(machine, task, token, id, used, stack);
             dev.nstut.questweft.api.ResourceEvents.produced(machine, token, id, used, stack);
         }

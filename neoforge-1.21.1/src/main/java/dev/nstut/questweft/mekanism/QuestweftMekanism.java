@@ -39,6 +39,12 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @Mod(QuestweftMekanism.ID)
 public final class QuestweftMekanism {
+    // Safe to load even when every generator class is absent.
+    static final java.util.List<String> GENERATOR_TASKS = java.util.List.of(
+            "fusion_plasma", "fusion_case", "fusion_fuel", "fusion_burning", "fusion_formed",
+            "fission_fuel", "fission_waste", "fission_damage", "fission_burn_rate", "fission_burning",
+            "fission_boil", "fission_formed", "turbine_formed", "turbine_blades", "turbine_condensers",
+            "turbine_coils", "turbine_vents", "turbine_input", "turbine_flow");
     static final String ID = "questweft_mekanism";
     private static final String FACTORY = "minecraft:item/iron_ingot";
     private static final String POWER = "minecraft:item/redstone";
@@ -104,6 +110,8 @@ public final class QuestweftMekanism {
             spsRate("sps_consumption", false);
 
             if (ModList.get().isLoaded("mekanismgenerators")) GeneratorMetrics.registerAll();
+            else for (String task : GENERATOR_TASKS)
+                dev.nstut.questweft.UnavailableTask.optional(ID + ":" + task, "mekanismgenerators");
         });
     }
 

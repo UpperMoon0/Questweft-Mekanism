@@ -27,6 +27,6 @@ abstract class HybridCommit implements HybridOperation.Listener {
     @Inject(method = "process()V", at = @At(value = "INVOKE",
             target = "Lmekanism/api/recipes/cache/CachedRecipe;finishProcessing(I)V", shift = At.Shift.AFTER), require = 1, allow = 1)
     private void questweft$after(CallbackInfo ci) {
-        if (questweft$hybrid != null) questweft$hybrid.after();
+        if (questweft$hybrid != null) questweft$hybrid.after(this);
     }
 }

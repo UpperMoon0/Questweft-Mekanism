@@ -6,7 +6,19 @@ import net.minecraft.core.registries.BuiltInRegistries;
 final class ProviderRules {
     private ProviderRules() {}
 
+    static java.util.Map<String, net.minecraft.network.chat.Component> chemicals() {
+        var options = new java.util.HashMap<String, net.minecraft.network.chat.Component>();
+        for (var entry : mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.entrySet()) {
+            if (!entry.getKey().equals(mekanism.api.MekanismAPI.EMPTY_CHEMICAL_KEY))
+                options.put(entry.getKey().location().toString(), entry.getValue().getTextComponent());
+        }
+        return options;
+    }
+
     static void register() {
+        String stock = "questweft_mekanism:chemical_stock";
+        EditorRules.register(stock, EditorRules.Kind.TEXT, false, false, "questweft_mekanism.editor.chemical", id -> true);
+        EditorRules.choices(stock, ProviderRules::chemicals);
         EditorRules.flag("questweft_mekanism:machine_active");
         EditorRules.flag("questweft_mekanism:miner_active");
         EditorRules.flag("questweft_mekanism:matrix_formed");

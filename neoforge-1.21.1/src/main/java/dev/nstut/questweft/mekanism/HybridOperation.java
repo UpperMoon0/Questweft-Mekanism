@@ -53,7 +53,7 @@ public final class HybridOperation {
         operations = count;
     }
 
-    public void after() {
+    public void after(Object lane) {
         ItemStack consumed = original;
         original = ItemStack.EMPTY;
         int used = consumed.getCount() - input.getCount();
@@ -68,7 +68,7 @@ public final class HybridOperation {
         consumed.setCount(used / operations);
         product.setCount(made / operations);
         for (int i = 0; i < operations; i++) {
-            Object token = new Object();
+            Object token = i == 0 ? FactoryOperation.token(machine, lane) : new Object();
             Processing.record(machine, task, token, recipe, consumed, product);
             ResourceEvents.produced(machine, token, recipe, consumed, product);
         }

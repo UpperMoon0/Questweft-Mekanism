@@ -11,6 +11,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Check the actual binary used by this build without bootstrapping game registries. */
 class HookCompatibilityTest {
+    @Test void recipeEnergyRunsBeforeCommitAndAfterAvailability() throws IOException {
+        var recipe = "mekanism/api/recipes/cache/CachedRecipe";
+        assertEquals(java.util.List.of("calculateOperationsThisTick", "useEnergy", "finishProcessing"),
+                calls(recipe, "process", "calculateOperationsThisTick", "useEnergy", "finishProcessing"));
+        assertEquals(java.util.List.of("accept", "accept"), calls(recipe, "useEnergy", "accept"));
+    }
+
+    @Test void minerWritesDropsOnceAfterReplacement() throws IOException {
+        var miner = "mekanism/common/tile/machine/TileEntityDigitalMiner";
+        assertEquals(java.util.List.of("getDrops", "canInsert", "setReplace", "add", "tryAddOverflow"),
+                calls(miner, "tryMineBlock", "getDrops", "canInsert", "setReplace", "add", "tryAddOverflow"));
+        assertEquals(java.util.List.of("insertItem"), calls(miner, "add", "insertItem"));
+        assertEquals(java.util.List.of(), calls(miner, "tryAddOverflow", "add"));
+    }
+
     @Test void transferBoundariesMatchPinnedBinary() throws IOException {
         var source = "mekanism/common/tile/qio/TileEntityQIO";
         assertEquals(java.util.List.of("extractItem", "addItem", "extractItem"),

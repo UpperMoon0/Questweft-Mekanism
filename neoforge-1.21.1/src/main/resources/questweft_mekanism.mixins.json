@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "FactoryAccess",
+    "EnergyOwner",
+    "RecipeEnergy",
+    "MinerOutput",
     "QioImport",
     "QioExport",
     "TransportDelivery",

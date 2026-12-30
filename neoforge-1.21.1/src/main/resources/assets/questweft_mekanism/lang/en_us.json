@@ -1,4 +1,6 @@
 {
+  "questweft_mekanism.editor.chemical": "Choose a registered chemical.",
+  "ftbquests.task.questweft_mekanism.miner_output": "Drops collected by Digital Miner",
   "ftbquests.task.questweft_mekanism.qio_import": "Items imported into QIO",
   "ftbquests.task.questweft_mekanism.qio_export": "Items dispatched from QIO",
   "ftbquests.task.questweft_mekanism.transporter_delivery": "Items delivered by transporter",
