@@ -4,10 +4,10 @@ The table covers the Questweft Mekanism 0.0.1 development builds. Use the same v
 
 | Minecraft | Loader | Mekanism and optional Generators | Tasks with Generators |
 |---|---|---|---:|
-| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 58 |
+| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 60 |
 | [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 81 |
 | [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 94 |
-| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 76 |
+| [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 81 |
 
 There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [reviewed catalogs](UPSTREAM.md). Development branches use a different recipe transaction lifecycle.
 
@@ -22,8 +22,11 @@ There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [revi
 | `turbine_steam` | — | G | G | — |
 | `turbine_power`, `turbine_condensate` | — | — | G | — |
 | `machine_output`, `factory_output`, `energy_input` | — | — | Yes | — |
-| `slurry_used`, `slurry_cleaned`, `pigment_extracted` | — | — | Yes | — |
-| `miner_output` | — | — | Yes | Yes |
+| `slurry_used`, `slurry_cleaned` | — | — | Yes | — |
+| `pigment_extracted` | — | — | Yes | Yes |
+| `pigment_used`, `slurry_consumed`, `slurry_washed`, `infusion_consumed` | — | — | — | Yes |
+| `infusion_consumption` | Yes | — | — | — |
+| `miner_output` | Yes | — | Yes | Yes |
 | `qio_import`, `qio_export`, `transporter_delivery` | — | — | Yes | Yes |
 | `chemical_production`, `chemical_consumption` | Gas | Yes | Yes | Yes |
 | `sps_master`, `sps_antimatter_produced`, `sps_polonium_consumed` | — | Yes | Yes | Yes |
