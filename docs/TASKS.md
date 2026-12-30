@@ -139,6 +139,10 @@ The core editor can combine a processing count with a rolling window. For a thro
 - Binding authorizes a location and block type. A replacement of the same type or a change to a QIO frequency may change whose resources are visible. Use operator-controlled assignments and revoke them before ownership changes. Bind a QIO component only when its full frequency is in scope.
 - For a machine activity task, specify the exact block when identity matters. Different machine types use their active flag for different purposes.
 
+## Transporter arrivals on Forge 1.12.2
+
+Link a logistical transporter, select `transporter_insertions` and leave the filter blank. The last 20 completed ticks include inventory acceptances across the network. A blocked offer and an item still in flight contribute zero. Recirculation can count an item again. Restart clears the window. See the [physical chest trial](evidence/1.12.2/transporter.txt).
+
 ## QIO and transporter orders on NeoForge 1.21.1
 
 Select `qio_import` on the importer, `qio_export` on the exporter and `transporter_delivery` on the final logistical transporter. Link each block to the intended team. Filter by output item or leave it empty. Set count in items, with window zero for cumulative totals. A shared frequency alone grants no credit. Dispatch can precede arrival, and rerouting may change which team owns the final link. Internal hops and returns home give no delivery credit. Circulation can satisfy these totals.

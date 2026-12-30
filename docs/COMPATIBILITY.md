@@ -4,7 +4,7 @@ The table covers the Questweft Mekanism 0.0.1 development builds. Use the same v
 
 | Minecraft | Loader | Mekanism and optional Generators | Tasks with Generators |
 |---|---|---|---:|
-| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 57 |
+| [1.12.2](../forge-1.12.2/README.md) | Forge | 9.8.3.390 | 58 |
 | [1.16.5](../forge-1.16.5/README.md) | Forge | 10.1.2.457 | 81 |
 | [1.20.1](../forge-1.20.1/README.md) | Forge | 10.4.16.80 | 94 |
 | [1.21.1](../README.md) | NeoForge | 10.7.20.86 | 76 |
@@ -36,6 +36,7 @@ There is no qualifying stable Mekanism artifact for NeoForge 26.1.2 in the [revi
 | `cable_nodes`, `cable_capacity`, `cable_energy` | Yes | Yes | Yes | Yes |
 | `pipe_nodes`, `pipe_capacity`, `pipe_fluid`, `pipe_transfer` | Yes | Yes | Yes | Yes |
 | `tube_nodes`, `tube_capacity`, `tube_chemical`, `tube_transfer` | Gas | Yes | Yes | Yes |
+| `transporter_insertions` | Yes | — | — | — |
 | `transporter_nodes` | Yes | Yes | Yes | Yes |
 | `matrix_formed`, `matrix_cells`, `matrix_providers` | Yes | Yes | Yes | Yes |
 | `matrix_capacity`, `matrix_capacity_fe`, `matrix_energy` | Yes | Yes | Yes | Yes |
