@@ -2,6 +2,8 @@
 
 ## 0.0.1 · Unreleased
 
+- Added [Digital Miner drops and recipe energy debits](neoforge-1.21.1/docs/miner-and-smelter.md) on NeoForge 1.21.1. Chemical choices exclude empty entries. Missing Generators tasks retain their saved settings.
+
 - Added [QIO import, dispatch and transporter delivery](neoforge-1.21.1/docs/qio-route.md) on 1.21.1 and verified secondary output quantities on Forge 1.12.2.
 
 - Included the quest book logo and MIT license in each runtime JAR. Builds resolve the matching Core 0.0.1 from the NsTut Maven repository by default. Forge 1.20.1 bundles MixinExtras Forge 0.4.1 for packs without Create.

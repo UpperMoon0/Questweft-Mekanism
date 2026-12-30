@@ -6,7 +6,7 @@ Authors configure thresholds, filters and duration in the FTB Quests editor. Pla
 
 Requires Questweft, Mekanism and FTB Quests with their dependencies on both client and server. See the [installation guide](https://github.com/UpperMoon0/Questweft-Mekanism) for compatible builds and the [NsTut Discord](https://discord.gg/4vD9WuT2As) for help.
 
-On NeoForge 1.21.1 track QIO imports, dispatch and final transporter acceptance separately. Measure connected cables, pipes, tubes and transporters. Set sustained pipe and tube output targets for a dedicated line. Recirculation counts towards throughput.
+On NeoForge 1.21.1 count drops stored by a Digital Miner and FE spent on machine recipes. Track QIO imports, dispatch and final transporter acceptance separately. Measure connected cables, pipes, tubes and transporters. Set sustained pipe and tube output targets for a dedicated line. Recirculation counts towards throughput.
 
 **0.0.1 development preview** · CurseForge project 1915821 · MIT
 

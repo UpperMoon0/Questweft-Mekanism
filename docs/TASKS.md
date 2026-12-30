@@ -17,6 +17,7 @@ An unavailable reading never satisfies a comparison, even a maximum of zero. Mis
 | factory_lanes | Number of lanes actively processing in this factory tick | Optional block |
 | factory_usage | Energy spent processing across factory lanes in J/t | Optional block |
 | upgrades | Installed upgrade count | Optional speed, energy, filter, chemical, muffling, anchor or stone_generator |
+| miner_output | Items inserted directly into the Digital Miner when mining | Output item ID |
 | miner_active | Digital Miner active flag, including the delay between attempts | |
 | chemical_stock | Sum of matching internal chemical tank contents in mB | Required chemical ID, e.g. `mekanism:hydrogen` |
 | energy_stored | Internal energy in joules, including matrix storage | Optional block |
@@ -69,6 +70,12 @@ Link an actual transmitter. Set **Pipe network output** to minimum 250 with a du
 Capacity and buffer amounts measure the network itself. They exclude adjacent machines. Transfer tasks count all fluids or chemicals accepted downstream, including recirculated material. They do not prove production, a particular resource, consumption or permanent delivery. Use a verified machine order for those goals. The Logistical Transporter objective only counts connected transmitters. On Mekanism 9, Pressurized Tubes carry gas. Consult [transport examples](../examples/transport.snbt) for two modern FTB task fragments.
 
 Each distinct live grid contributes once, even when several transmitters are linked. A detached transmitter is unavailable. When a network splits, each side needs a loaded bound endpoint to be included. A merge restores a shared reading once Mekanism commits its topology.
+
+## Mining and energy consumption
+
+Link the Digital Miner and set `miner_output` to two `minecraft:gold_block` items. A scan, full inventory, refill or overflow retry gives no credit. One block can yield several drops. Use `miner_active` for machine activity during the delay between attempts.
+
+In the [smelter example](../neoforge-1.21.1/examples/miner-and-smelter.snbt), open the energy and processing tasks in parallel. Core’s `questweft:energy_consumption` sums actual machine recipe debits in FE. Mekanism converts each positive debit from joules and rounds it separately. Disabled FE conversion gives no FE credit. External drains, the miner motor and generator output are excluded. Other linked machines can contribute. The last debit and its operation share credit restrictions on the same lane. A second lane can satisfy a newly unlocked task even in that tick. See [verification and limits](../neoforge-1.21.1/docs/miner-and-smelter.md).
 
 ## Chemical orders
 
