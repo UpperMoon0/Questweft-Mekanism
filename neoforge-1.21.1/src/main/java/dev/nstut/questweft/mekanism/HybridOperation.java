@@ -19,6 +19,10 @@ public final class HybridOperation {
     private final IInventorySlot input;
     private final IInventorySlot output;
     private final IInventorySlot secondary;
+    private final mekanism.api.chemical.IChemicalTank tank;
+    private final ResourceLocation debit;
+    private mekanism.api.chemical.Chemical chemical;
+    private long stock;
     private int extra;
     private ItemStack original = ItemStack.EMPTY;
     private int previous, operations;
@@ -29,6 +33,20 @@ public final class HybridOperation {
 
     public HybridOperation(TileEntityMekanism machine, boolean factory, Object recipe, IInventorySlot input,
                            IInventorySlot output, IInventorySlot secondary) {
+        if (machine instanceof mekanism.common.tile.machine.TileEntityMetallurgicInfuser infuser) {
+            tank = infuser.infusionTank;
+            debit = ChemicalEvents.INFUSE;
+        } else if (machine instanceof mekanism.common.tile.machine.TileEntityPaintingMachine painter) {
+            tank = painter.pigmentTank;
+            debit = ChemicalEvents.PAINT;
+        } else if (machine instanceof mekanism.common.tile.factory.TileEntityItemStackChemicalToItemStackFactory line
+                && line.getRecipeType() == mekanism.common.recipe.MekanismRecipeType.METALLURGIC_INFUSING) {
+            tank = line.getChemicalTank();
+            debit = ChemicalEvents.INFUSE;
+        } else {
+            tank = null;
+            debit = null;
+        }
         this.secondary = secondary;
         this.machine = machine;
         this.task = factory ? FactoryOperation.TASK : FactoryOperation.MACHINE_TASK;
@@ -47,6 +65,10 @@ public final class HybridOperation {
     }
 
     public void before(int count) {
+        if (tank != null) {
+            stock = tank.getStored();
+            chemical = tank.isEmpty() ? null : tank.getStack().getChemical();
+        }
         original = input.getStack().copy();
         previous = output.getCount();
         if (secondary != null) extra = secondary.getCount();
@@ -67,8 +89,11 @@ public final class HybridOperation {
         ItemStack product = output.getStack().copy();
         consumed.setCount(used / operations);
         product.setCount(made / operations);
+        long spent = tank == null ? 0 : stock - tank.getStored();
         for (int i = 0; i < operations; i++) {
             Object token = i == 0 ? FactoryOperation.token(machine, lane) : new Object();
+            if (chemical != null && spent > 0 && spent % operations == 0)
+                ChemicalEvents.commit(machine, debit, token, chemical, spent / operations, consumed);
             Processing.record(machine, task, token, recipe, consumed, product);
             ResourceEvents.produced(machine, token, recipe, consumed, product);
         }

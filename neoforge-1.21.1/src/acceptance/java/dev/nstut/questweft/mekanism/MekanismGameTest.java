@@ -728,8 +728,8 @@ public final class MekanismGameTest {
         var team = file.getOrCreateTeamData(UUID.randomUUID());
         link(test, team.getTeamId(), smelter);
         var conversion = mekanism.api.energy.IEnergyConversionHelper.INSTANCE.feConversion();
-        long target = conversion.convertTo(energy.getEnergyPerTick()) * smelter.getTicksRequired();
-        var spent = transitTask(test, quest, 726504, ResourceLocation.parse("questweft:energy_consumption"), "", target);
+        long target = conversion.isEnabled() ? conversion.convertTo(energy.getEnergyPerTick()) * smelter.getTicksRequired() : 0;
+        var spent = transitTask(test, quest, 726504, ResourceLocation.parse("questweft:energy_consumption"), "", Math.max(1, target));
         var locked = transitTask(test, quest, 726505, ResourceLocation.parse(FactoryOperation.MACHINE_TASK), "");
         var open = transitTask(test, new Quest(726506, quest.getChapter()), 726507, ResourceLocation.parse(FactoryOperation.MACHINE_TASK), "");
         var slots = smelter.getInventorySlots(null);
@@ -932,10 +932,30 @@ public final class MekanismGameTest {
         });
     }
 
+    private static Task chemicalTask(GameTestHelper test, Quest quest, long id, ResourceLocation kind, String output, String input) {
+        var registry = test.getLevel().registryAccess();
+        var task = TaskTypes.TYPES.get(kind).createTask(id, quest);
+        var settings = new net.minecraft.nbt.CompoundTag();
+        settings.putString("scope", "LINKED");
+        settings.putString("recipe", "test:stale_recipe");
+        settings.putString("input", input.isEmpty() ? "minecraft:bread" : input);
+        settings.putString("output", output);
+        settings.putLong("count", 1000);
+        task.readData(settings, registry);
+        var saved = new net.minecraft.nbt.CompoundTag();
+        task.writeData(saved, registry);
+        test.assertTrue(dev.nstut.questweft.api.Processing.chemical(kind)
+                && dev.nstut.questweft.api.Processing.chemicalInput(kind) == !input.isEmpty()
+                && saved.getString("recipe").isEmpty() && saved.getString("input").equals(input)
+                && saved.getString("output").equals(output), "Invalid chemical filter migration for " + kind);
+        task.onCreated();
+        return task;
+    }
+
     private static BlockEntity infuser, infusionFactory;
     private static int infusions, factoryInfusions, alloys;
 
-    @GameTest(template = "empty", timeoutTicks = 550)
+    @GameTest(template = "empty", timeoutTicks = 1050)
     public static void chemicalInfusion(GameTestHelper test) {
         var left = new BlockPos(0, 1, 1);
         var right = new BlockPos(2, 1, 1);
@@ -946,6 +966,14 @@ public final class MekanismGameTest {
         infuser = machine;
         infusionFactory = factory;
         infusions = factoryInfusions = alloys = 0;
+        var file = ServerQuestFile.INSTANCE;
+        var quest = new Quest(726701, new Chapter(726702, file, new ChapterGroup(726703, file)));
+        var owner = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        link(test, owner.getTeamId(), machine);
+        link(test, owner.getTeamId(), factory);
+        var infusion = chemicalTask(test, quest, 726704, ChemicalEvents.INFUSE, "mekanism:redstone", "minecraft:copper_ingot");
+        var mistaken = transitTask(test, quest, 726705, ChemicalEvents.INFUSE, "mekanism:carbon");
         var redstone = mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getHolder(ResourceLocation.parse("mekanism:redstone")).orElseThrow();
         machine.infusionTank.setStack(new mekanism.api.chemical.ChemicalStack(redstone, 10));
         factory.getChemicalTank().setStack(new mekanism.api.chemical.ChemicalStack(redstone, 20));
@@ -963,8 +991,74 @@ public final class MekanismGameTest {
             test.assertTrue(machine.infusionTank.isEmpty() && factory.getChemicalTank().isEmpty(), "Infusion stalled");
             test.assertTrue(infusions == 1 && factoryInfusions == 2 && alloys == 3,
                     "Incorrect infusion counts " + infusions + "/" + factoryInfusions + "/" + alloys);
+            test.assertTrue(owner.getProgress(infusion) == 30 && owner.getProgress(mistaken) == 0
+                    && rival.getProgress(infusion) == 0, "Infusion debits=" + owner.getProgress(infusion));
+            System.out.println("INFUSION standalone=10 factory=20 team=30 wrong=0 rival=0");
             infuser = infusionFactory = null;
-            test.succeed();
+            link(test, owner.getTeamId(), null);
+            infusion.deleteSelf();
+            mistaken.deleteSelf();
+            test.setBlock(left, MekanismBlocks.PIGMENT_EXTRACTOR.defaultState());
+            test.setBlock(right, MekanismBlocks.PAINTING_MACHINE.defaultState());
+            var middle = left.east();
+            test.setBlock(middle, MekanismBlocks.CHEMICAL_WASHER.defaultState());
+            mekanism.common.tile.machine.TileEntityPigmentExtractor extractor = test.getBlockEntity(left);
+            mekanism.common.tile.machine.TileEntityPaintingMachine painter = test.getBlockEntity(right);
+            mekanism.common.tile.machine.TileEntityChemicalWasher washer = test.getBlockEntity(middle);
+            for (var source : java.util.List.of(extractor, painter, washer)) link(test, owner.getTeamId(), source);
+            var extracted = chemicalTask(test, quest, 726706, ChemicalEvents.PIGMENT, "mekanism:red", "minecraft:red_dye");
+            var painted = chemicalTask(test, quest, 726707, ChemicalEvents.PAINT, "mekanism:red", "minecraft:white_wool");
+            var dirty = chemicalTask(test, quest, 726708, ChemicalEvents.WASH_INPUT, "mekanism:dirty_iron", "");
+            var clean = chemicalTask(test, quest, 726709, ChemicalEvents.WASH_OUTPUT, "mekanism:clean_iron", "");
+            var wrong = transitTask(test, quest, 726710, ChemicalEvents.WASH_OUTPUT, "mekanism:dirty_iron");
+            var wool = transitTask(test, quest, 726711, ResourceLocation.parse("questweft:item_production"), "minecraft:red_wool");
+            var wrongItem = chemicalTask(test, quest, 726712, ChemicalEvents.PIGMENT, "mekanism:red", "minecraft:bread");
+            var tasks = java.util.List.of(extracted, painted, dirty, clean, wrong, wool, wrongItem);
+            extractor.getInputSlot().setStack(new ItemStack(Items.RED_DYE));
+            var material = mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getHolder(ResourceLocation.parse("mekanism:dirty_iron")).orElseThrow();
+            washer.inputTank.setStack(new mekanism.api.chemical.ChemicalStack(material, 40));
+            var water = net.minecraft.world.level.material.Fluids.WATER;
+            washer.fluidTank.setStack(new net.neoforged.neoforge.fluids.FluidStack(water, 4));
+            var input = painter.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                    .findFirst().orElseThrow();
+            var output = painter.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.OutputInventorySlot.class::isInstance)
+                    .findFirst().orElseThrow();
+            input.setStack(new ItemStack(Items.WHITE_WOOL));
+            test.runAfterDelay(10, () -> {
+                test.assertTrue(tasks.stream().allMatch(task -> owner.getProgress(task) == 0), "Unpowered deposit counted");
+                extractor.getEnergyContainer().setEnergy(extractor.getEnergyContainer().getMaxEnergy());
+                washer.getEnergyContainer().setEnergy(washer.getEnergyContainer().getMaxEnergy());
+                painter.getEnergyContainer().setEnergy(painter.getEnergyContainer().getMaxEnergy());
+            });
+            test.runAfterDelay(30, () -> {
+                test.assertTrue(washer.inputTank.getStored() == 40 && washer.outputTank.isEmpty()
+                        && owner.getProgress(dirty) == 0, "Four mB water should not allow washing");
+                washer.fluidTank.setStack(new net.neoforged.neoforge.fluids.FluidStack(water, 200));
+            });
+            long transfer = extractor.getTicksRequired() + 50L;
+            test.runAfterDelay(transfer, () -> {
+                test.assertTrue(washer.inputTank.isEmpty() && washer.outputTank.getStored() == 40 && washer.fluidTank.isEmpty()
+                        && owner.getProgress(clean) == 40 && owner.getProgress(dirty) == 40 && owner.getProgress(wrong) == 0,
+                        "Slurry balance in=" + owner.getProgress(dirty) + " out=" + owner.getProgress(clean));
+                test.assertTrue(extractor.pigmentTank.getStored() == 256 && owner.getProgress(extracted) == 256
+                        && output.isEmpty() && owner.getProgress(painted) == 0, "Pigment extraction " + owner.getProgress(extracted));
+                var pigment = extractor.pigmentTank.getStack().copy();
+                extractor.pigmentTank.setEmpty();
+                painter.pigmentTank.setStack(pigment);
+                washer.outputTank.setEmpty();
+            });
+            test.runAfterDelay(transfer + painter.getTicksRequired() + 30, () -> {
+                test.assertTrue(painter.pigmentTank.isEmpty() && output.getStack().is(Items.RED_WOOL)
+                        && owner.getProgress(wool) == 1 && owner.getProgress(extracted) == 256 && owner.getProgress(painted) == 256
+                        && owner.getProgress(clean) == 40 && owner.getProgress(wrongItem) == 0 && tasks.stream().allMatch(task -> rival.getProgress(task) == 0),
+                        "Pigment painting product=" + output.getStack() + " spent=" + owner.getProgress(painted)
+                                + " wool=" + owner.getProgress(wool));
+                System.out.println("WASHER water=4/200 dirty=40 clean=40 wrong=0 rival=0");
+                System.out.println("PIGMENT red=256 painted=256 wool=1 wrongItem=0 rival=0");
+                link(test, owner.getTeamId(), null);
+                tasks.forEach(Task::deleteSelf);
+                test.succeed();
+            });
         });
     }
 

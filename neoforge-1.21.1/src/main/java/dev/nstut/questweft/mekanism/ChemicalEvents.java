@@ -16,9 +16,27 @@ public final class ChemicalEvents {
     private static final ResourceLocation SPS_INPUT = ResourceLocation.parse(QuestweftMekanism.ID + ":sps_polonium_consumed");
     private static final ResourceLocation SPS_OUTPUT = ResourceLocation.parse(QuestweftMekanism.ID + ":sps_antimatter_produced");
 
+    public static final ResourceLocation PIGMENT = ResourceLocation.parse(QuestweftMekanism.ID + ":pigment_extracted");
+    public static final ResourceLocation PAINT = ResourceLocation.parse(QuestweftMekanism.ID + ":pigment_used");
+    public static final ResourceLocation INFUSE = ResourceLocation.parse(QuestweftMekanism.ID + ":infusion_consumed");
+    public static final ResourceLocation WASH_INPUT = ResourceLocation.parse(QuestweftMekanism.ID + ":slurry_consumed");
+    public static final ResourceLocation WASH_OUTPUT = ResourceLocation.parse(QuestweftMekanism.ID + ":slurry_washed");
+
     private ChemicalEvents() {}
 
+    public static void commit(BlockEntity machine, ResourceLocation task, Object token, mekanism.api.chemical.Chemical chemical,
+                              long amount, ItemStack input) {
+        var id = mekanism.api.MekanismAPI.CHEMICAL_REGISTRY.getKey(chemical);
+        if (amount > 0 && id != null && !id.equals(mekanism.api.MekanismAPI.EMPTY_CHEMICAL_KEY.location()))
+            ProcessingTask.quantity(machine, task, token, null, input, ItemStack.EMPTY, id.toString(), amount);
+    }
+
     static void register() {
+        Processing.registerChemical(PIGMENT.toString(), "minecraft:item/red_dye", ProviderRules::chemicals, true);
+        Processing.registerChemical(PAINT.toString(), "minecraft:item/blue_dye", ProviderRules::chemicals, true);
+        Processing.registerChemical(INFUSE.toString(), "minecraft:item/redstone", ProviderRules::chemicals, true);
+        Processing.registerChemical(WASH_INPUT.toString(), "minecraft:item/raw_iron", ProviderRules::chemicals);
+        Processing.registerChemical(WASH_OUTPUT.toString(), "minecraft:item/water_bucket", ProviderRules::chemicals);
         Processing.registerChemical(MADE.toString(), "minecraft:item/blaze_powder", ProviderRules::chemicals, true);
         Processing.registerChemical(USED.toString(), "minecraft:item/quartz", ProviderRules::chemicals);
         Processing.registerChemical(SPS_OUTPUT.toString(), "minecraft:item/nether_star",

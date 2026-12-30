@@ -63,7 +63,8 @@ class HookCompatibilityTest {
     }
 
     @Test void chemicalProcessingHasExactlyOneTransactionBoundary() throws IOException {
-        for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer"}) {
+        for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer", "ChemicalWasher", "PigmentExtractor"}) {
+            String descriptor = machine.equals("ChemicalWasher") ? "(Lmekanism/api/energy/IEnergyContainer;)J" : "()Z";
             ClassNode tile = inspect("mekanism/common/tile/machine/TileEntity" + machine);
             int transactions = 0;
             for (org.objectweb.asm.tree.MethodNode method : tile.methods) {
@@ -72,7 +73,7 @@ class HookCompatibilityTest {
                     if (!(node instanceof MethodInsnNode)) continue;
                     MethodInsnNode call = (MethodInsnNode)node;
                     if (call.owner.equals("mekanism/common/recipe/lookup/monitor/RecipeCacheLookupMonitor")
-                            && call.name.equals("updateAndProcess") && call.desc.equals("()Z")) transactions++;
+                            && call.name.equals("updateAndProcess") && call.desc.equals(descriptor)) transactions++;
                 }
             }
             assertEquals(1, transactions, machine);
