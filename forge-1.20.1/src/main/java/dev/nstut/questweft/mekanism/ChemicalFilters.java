@@ -20,6 +20,29 @@ final class ChemicalFilters {
         return matches(id) > 1 ? family + "/" + id : id.toString();
     }
 
+    /** Use the same canonical spelling as the picker, without enumerating registries on each debit. */
+    static boolean accepts(String required, String text) {
+        int slash = text.indexOf('/');
+        boolean qualified = slash > 0 && slash < text.indexOf(':');
+        String family = qualified ? text.substring(0, slash) : "";
+        String raw = qualified ? text.substring(slash + 1) : text;
+        ResourceLocation id = ResourceLocation.tryParse(raw);
+        if (id == null || !id.toString().equals(raw) || qualified != (matches(id) > 1)) return false;
+        if (qualified && !required.isEmpty() && !required.equals(family)) return false;
+        String kind = qualified ? family : required;
+        return ((kind.isEmpty() || kind.equals("gas")) && present(MekanismAPI.gasRegistry(), id))
+                || ((kind.isEmpty() || kind.equals("infusion")) && present(MekanismAPI.infuseTypeRegistry(), id))
+                || ((kind.isEmpty() || kind.equals("pigment")) && present(MekanismAPI.pigmentRegistry(), id))
+                || ((kind.isEmpty() || kind.equals("slurry")) && present(MekanismAPI.slurryRegistry(), id));
+    }
+
+    private static boolean present(net.minecraftforge.registries.IForgeRegistry<? extends Chemical<?>> registry,
+                                   ResourceLocation id) {
+        if (!registry.containsKey(id)) return false;
+        var value = registry.getValue(id);
+        return value != null && !value.isEmptyType();
+    }
+
     static Collection<String> choices() {
         var values = new TreeSet<String>();
         add(values, "gas", MekanismAPI.gasRegistry());

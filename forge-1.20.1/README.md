@@ -4,7 +4,7 @@ This development target uses Java 17, Forge 47.4.21, Mekanism 10.4.16.80, MixinE
 
 Questweft Mekanism bundles MixinExtras Forge 0.4.1 via Forge Jar-in-Jar. Both client and server require MixinExtras Forge 0.4.1 or later. No separate installation is needed.
 
-The optional Generators module uses the same version. Gas, infusion, pigment and slurry registries are separate in this release. For chemical stock, qualify ambiguous IDs with `gas/`, `infusion/`, `pigment/` or `slurry/`. The energy tasks display whole joules from FloatingLong and use Mekanism’s configured conversion for matrix FE capacity. Fractional joules are truncated.
+The optional Generators module uses the same version. Gas, infusion, pigment and slurry registries are separate in this release. For chemical stock, qualify ambiguous IDs with `gas/`, `infusion/`, `pigment/` or `slurry/`. Joule readings truncate the fractional part of FloatingLong. To compare a Forge Energy target, use `energy_input_fe`, `matrix_energy_fe`, `matrix_capacity_fe` or `turbine_power_fe`. These read the current Mekanism conversion rate before rounding. They become unavailable if Forge Energy integration is disabled.
 
 Use the [scope guide](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/scopes.md) to select team links, dimension, area, radius or claims. Read the [task reference](../docs/TASKS.md) for units and supported operations.
 
@@ -12,7 +12,11 @@ Use `machine_processing` for [standalone operations](../docs/TASKS.md#machine-an
 
 Try the [iron washing chapter](../docs/evidence/1.20.1/examples/chapters/weft_iron.snbt) with the [import instructions and task settings](../docs/evidence/1.20.1/mekanism.md). Link a Chemical Washer and supply 32 mB dirty iron and 160 mB water. The newly unlocked clean slurry order starts at zero. Supply another 1 mB dirty iron and 5 mB water to advance it.
 
-For [all 94 tasks including Generators](../docs/COMPATIBILITY.md#forge-1201-workshop), install matching Generators on both sides. `energy_input` reads the last energy received in whole J/t. `miner_output` counts drops immediately stored in the miner’s main slots and excludes overflow recovery. A transporter counts only final accepted deliveries. Repeated transfers can earn repeated credit.
+The base mod supplies 65 objectives. Installing matching Generators on both sides adds 34 more. `energy_input` reads the last energy received in whole J/t. `miner_output` counts drops immediately stored in the miner’s main slots and excludes overflow recovery. A transporter counts only final accepted deliveries. Repeated transfers can earn repeated credit.
+
+Use `sps_master` to identify the elected source for SPS reactions. Link it and select `mekanism:antimatter` for `sps_antimatter_produced`. The pellet is a separate item. For `chemical_consumption`, a purification chamber spends oxygen on intermediate ticks and a metallurgic infuser consumes infusion at completion. The chemical count can advance before the final item. To measure finished clumps or alloy, use `machine_output`.
+
+See the [runtime evidence](../docs/evidence/1.20.1/mekanism.md), [network restart](../docs/evidence/1.20.1/transit.md) and [Generators restoration](../docs/evidence/1.20.1/generator-restore.md).
 
 To test against a staged Forge core binary, run the following from this directory.
 

@@ -46,7 +46,10 @@ class HookCompatibilityTest {
     }
 
     @Test void chemicalProcessingHasExactlyOneTransactionBoundary() throws IOException {
-        for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer"}) {
+        for (String machine : new String[]{"ChemicalCrystallizer", "ChemicalOxidizer",
+                "PressurizedReactionChamber", "SolarNeutronActivator", "IsotopicCentrifuge"}) {
+            String descriptor = machine.equals("IsotopicCentrifuge")
+                    ? "(Lmekanism/api/energy/IEnergyContainer;)Lmekanism/api/math/FloatingLong;" : "()Z";
             ClassNode tile = inspect("mekanism/common/tile/machine/TileEntity" + machine);
             int transactions = 0;
             for (org.objectweb.asm.tree.MethodNode method : tile.methods) {
@@ -55,7 +58,7 @@ class HookCompatibilityTest {
                     if (!(node instanceof MethodInsnNode)) continue;
                     MethodInsnNode call = (MethodInsnNode)node;
                     if (call.owner.equals("mekanism/common/recipe/lookup/monitor/RecipeCacheLookupMonitor")
-                            && call.name.equals("updateAndProcess") && call.desc.equals("()Z")) transactions++;
+                            && call.name.equals("updateAndProcess") && call.desc.equals(descriptor)) transactions++;
                 }
             }
             assertEquals(1, transactions, machine);
@@ -88,7 +91,7 @@ class HookCompatibilityTest {
 
     @Test void hybridLaneCacheCommitsExactlyOnce() throws IOException {
         ClassNode cached = inspect("mekanism/api/recipes/cache/CachedRecipe");
-        int commits = 0;
+        int commits = 0, debits = 0;
         for (org.objectweb.asm.tree.MethodNode method : cached.methods) {
             if (!method.name.equals("process") || !method.desc.equals("()V")) continue;
             for (org.objectweb.asm.tree.AbstractInsnNode node : method.instructions.toArray()) {
@@ -96,9 +99,12 @@ class HookCompatibilityTest {
                 MethodInsnNode call = (MethodInsnNode) node;
                 if (call.owner.equals(cached.name) && call.name.equals("finishProcessing")
                         && call.desc.equals("(I)V")) commits++;
+                if (call.owner.equals(cached.name) && call.name.equals("useResources")
+                        && call.desc.equals("(I)V")) debits++;
             }
         }
         assertEquals(1, commits);
+        assertEquals(1, debits);
     }
 
     @Test void hybridBindingsMatchThePinnedMachines() throws IOException {

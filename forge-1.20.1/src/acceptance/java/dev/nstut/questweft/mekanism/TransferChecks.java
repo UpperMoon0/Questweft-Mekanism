@@ -113,6 +113,7 @@ final class TransferChecks {
         var quest = new Quest(62902, chapter);
         quest.onCreated();
         staleFilters(test, quest);
+        NuclearChecks.run(test, owner, rival, quest);
         var clean = task(quest, 62903, "slurry_cleaned", "mekanism:clean_iron");
         var dirty = task(quest, 62904, "slurry_used", "mekanism:dirty_iron");
         var pigment = task(quest, 62905, "pigment_extracted", "mekanism:red");
@@ -154,9 +155,15 @@ final class TransferChecks {
                     && owner.getProgress(pigment) == 0, "Unpowered chemical progress");
             test.assertTrue(input.getCount() == 1 && output.isEmpty() && owner.getProgress(ingots) == 0,
                     "Smelting credited before power");
-            smelter.getEnergyContainer().setEnergy(smelter.getEnergyContainer().getMaxEnergy());
+            var rate = mekanism.api.math.FloatingLong.create(1000);
+            test.assertTrue(smelter.insertEnergy(0, rate, null, mekanism.api.Action.EXECUTE).isZero(), "Machine energy insert");
             washer.getEnergyContainer().setEnergy(washer.getEnergyContainer().getMaxEnergy());
             extractor.getEnergyContainer().setEnergy(extractor.getEnergyContainer().getMaxEnergy());
+        });
+        test.runAfterDelay(11, () -> {
+            smelter.insertEnergy(0, mekanism.api.math.FloatingLong.create(1000), null, mekanism.api.Action.EXECUTE);
+            MetricChecks.energy(test, "energy_input", smelter, 1000);
+            smelter.getEnergyContainer().setEnergy(smelter.getEnergyContainer().getMaxEnergy());
         });
         test.runAfterDelay(300, () -> {
             test.assertTrue(input.isEmpty() && output.getStack().is(Items.IRON_INGOT) && output.getCount() == 1
@@ -316,15 +323,87 @@ final class TransferChecks {
                     && rival.getProgress(delivered) == 0, "Transporter final items " + destination.getItem(0)
                     + " credit " + owner.getProgress(delivered));
             System.out.println("Questweft two transporters blocked 0, delivered 5 iron, owner 5 rival 0");
-            link(server, team, null);
             delivered.deleteSelf();
             drive.removeFrequency(FrequencyType.QIO, key, team);
             imports.deleteSelf();
             exports.deleteSelf();
-            quest.deleteSelf();
-            chapter.deleteSelf();
+            var sequence = new Quest(62717, chapter);
+            sequence.onCreated();
+            var first = task(quest, 62718, "miner_output", "");
+            var count = new CompoundTag();
+            first.writeData(count);
+            count.putLong("count", 1);
+            first.readData(count);
+            sequence.addDependency(first);
+            var next = task(sequence, 62719, "miner_output", "");
+            var open = task(quest, 62720, "miner_output", "");
+            var flower = task(quest, 62721, "miner_output", "minecraft:dandelion");
             file.refreshIDMap();
-            test.succeed();
+            var slots = miner.getInventorySlots(null).stream()
+                    .filter(slot -> !(slot instanceof mekanism.common.inventory.slot.EnergyInventorySlot)).toList();
+            test.assertTrue(slots.size() == 27, "Expected 27 main miner slots");
+            miner.getFilterManager().addFilter(new mekanism.common.content.miner.MinerTagFilter("minecraft:flower_pots"));
+            Runnable startPot = () -> {
+                miner.reset();
+                test.setBlock(vein.below(), Blocks.STONE);
+                test.setBlock(vein, Blocks.POTTED_DANDELION);
+                miner.getEnergyContainer().setEnergy(miner.getEnergyContainer().getMaxEnergy());
+                miner.start();
+            };
+            startPot.run();
+            // A full native buffer falls short of the next mining interval at this cost.
+            for (int tick = 25; tick < 300; tick += 25) {
+                test.runAfterDelay(tick, () -> miner.getEnergyContainer().setEnergy(miner.getEnergyContainer().getMaxEnergy()));
+            }
+            test.runAfterDelay(150, () -> {
+                test.assertTrue(miner.getToMine() == 0 && test.getBlockState(vein).isAir()
+                        && owner.getProgress(first) == 1 && owner.getProgress(next) == 0
+                        && owner.getProgress(open) == 2 && owner.getProgress(flower) == 1,
+                        "First pot must not advance newly available task. Open=" + owner.getProgress(open)
+                                + " next=" + owner.getProgress(next) + " pending=" + miner.getToMine()
+                                + " block=" + test.getBlockState(vein) + " energy=" + miner.getEnergyContainer().getEnergy());
+                System.out.println("MINER_BATCH first open=2 dependent=0 filtered=1");
+                startPot.run();
+            });
+            test.runAfterDelay(300, () -> {
+                long flowers = slots.stream().filter(slot -> slot.getStack().is(Items.DANDELION)).mapToLong(s -> s.getCount()).sum();
+                long pots = slots.stream().filter(slot -> slot.getStack().is(Items.FLOWER_POT)).mapToLong(s -> s.getCount()).sum();
+                test.assertTrue(miner.getToMine() == 0 && flowers == 2 && pots == 2 && owner.getProgress(first) == 1
+                        && owner.getProgress(next) == 2 && owner.getProgress(open) == 4 && owner.getProgress(flower) == 2
+                        && rival.getProgress(open) == 0, "Miner batch count mismatch");
+                System.out.println("MINER_BATCH flowers=2 pots=2 open=4 dependent=2 filtered=2 pending=0 rival=0");
+                miner.stop();
+                // tryMineBlock preflights space. Exercise add's partial-insertion branch directly.
+                slots.forEach(slot -> slot.setStack(new ItemStack(Items.STONE, 64)));
+                slots.get(0).setStack(new ItemStack(Items.DANDELION, 63));
+                try {
+                    var add = miner.getClass().getDeclaredMethod("add", java.util.List.class);
+                    add.setAccessible(true);
+                    add.invoke(miner, java.util.List.of(new ItemStack(Items.DANDELION, 4), new ItemStack(Items.FLOWER_POT)));
+                } catch (ReflectiveOperationException failure) {
+                    throw new AssertionError(failure);
+                }
+                test.assertTrue(slots.get(0).getCount() == 64 && owner.getProgress(open) == 5
+                        && owner.getProgress(flower) == 3 && owner.getProgress(next) == 3,
+                        "Partial miner add overcounted");
+                slots.get(1).setStack(ItemStack.EMPTY);
+                slots.get(2).setStack(ItemStack.EMPTY);
+            });
+            test.runAfterDelay(340, () -> {
+                test.assertTrue(owner.getProgress(open) == 5 && owner.getProgress(next) == 3
+                        && rival.getProgress(open) == 0, "Overflow retry double count");
+                System.out.println("MINER_BATCH partial offered=5 accepted=1 retry credit=0");
+                link(server, team, null);
+                next.deleteSelf();
+                sequence.deleteSelf();
+                first.deleteSelf();
+                open.deleteSelf();
+                flower.deleteSelf();
+                quest.deleteSelf();
+                chapter.deleteSelf();
+                file.refreshIDMap();
+                test.succeed();
+            });
         });
     }
 }

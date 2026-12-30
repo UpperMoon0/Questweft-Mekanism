@@ -1,0 +1,44 @@
+f70f3f13c66e6af6f6e76ec945aa22f8c6172b4d7679366e444b5a6ac3b0b79d  round32.log
+577f369302b5e66cc012f0081920c321827208942894d2e993d6c461bfdc9ed6  questweft-mekanism-forge-1.20.1-0.0.1.jar
+"dev.nstut.questweft.mekanism.HookCompatibilityTest" tests="12" skipped="0" failures="0" errors="0"
+"dev.nstut.questweft.mekanism.MeasurementsTest" tests="7" skipped="0" failures="0" errors="0"
+BUILD SUCCESSFUL in 1m 29s
+Questweft matrix_energy J, default FE, 5 J/FE, disabled 8192/3276/1638/-1
+Questweft matrix charge and discharge passed
+SPS_PICKER 7 registries validated, pellet/generic/wrong=0 same-token corrected=2 duplicate=0
+Questweft turbine_power J, default FE, 5 J/FE, disabled 28/11/5/-1
+Questweft turbine 20 mB/t generated 28 J/t
+Questweft fusion D/T=20/20 burning=true water/steam=0/5000
+Questweft chemical filters 67 including 1000 mB polonium
+Questweft QIO drive removal and restoration passed
+Questweft reformed matrix energy and identity passed
+Questweft boiler steam and invalidation passed
+Questweft block-built SPS reaction and removal passed
+Questweft evaporation and invalidation passed
+Questweft turbine steam, power and repair passed
+Questweft fission cooling water=0 steam=200000 waste=100
+Questweft boiler repaired steam=1000
+Questweft SPS repaired, idle window cleared
+SPS_NATIVE after save, conversion, output removal, idle and repair 1000/1 rival=0
+Questweft 11 provider filter rules passed NBT and wire, valid machine filters preserved
+Questweft evaporation repaired brine=1000
+Questweft energy_input J, default FE, 5 J/FE, disabled 1000/400/200/-1
+Questweft pipe delivered 250 mB then returned to idle
+Questweft fusion ignition, depletion and reformation passed
+Questweft cable split/merge, tube and transporter shared identities passed
+Questweft fission sustained burn, stop, depletion and repair efficiency=1.0
+Questweft partial Pu/Po/waste/O2/native debit 10/10/200/79/79
+Questweft miner unpowered 0, one gold block removed, drops 1 owner 1 rival 0
+Questweft QIO 12 iron imported, blocked export 0, retry 12, rival 0
+Questweft two transporters blocked 0, delivered 5 iron, owner 5 rival 0
+MINER_BATCH first open=2 dependent=0 filtered=1
+Questweft standalone smelter 1 raw iron, 1 operation, 1 ingot, rival 0
+Questweft 32 dirty iron + 160 water -> 32 clean, red dye -> 256 pigment, rival 0
+Questweft imported weft_iron progress 32/0, rival 0
+Questweft final wash unlocked dependent at 0, existing task reached 32
+Questweft Pu/Po/waste/used/spent/infusion/O2/clumps/alloy [10, 10, 200, 1000, 1000, 10, 176, 3, 1] native O2 debit=176
+Questweft imported weft_iron progress 32/1, rival 0
+Questweft next wash advanced dependent to 1, existing to 33, rival 0
+MINER_BATCH flowers=2 pots=2 open=4 dependent=2 filtered=2 pending=0 rival=0
+MINER_BATCH partial offered=5 accepted=1 retry credit=0
+[05:06:26] [Server thread/INFO] [minecraft/GameTestServer]: All 7 required tests passed :)

@@ -1,6 +1,5 @@
 package dev.nstut.questweft.mekanism;
 
-import dev.nstut.questweft.ProcessingTask;
 import dev.nstut.questweft.api.Metrics;
 import dev.nstut.questweft.api.Processing;
 import mekanism.common.content.sps.SPSMultiblockData;
@@ -19,13 +18,13 @@ public final class ChemicalEvents {
     private ChemicalEvents() {}
 
     static void register() {
-        Processing.register("questweft_mekanism:pigment_extracted", "minecraft:item/red_dye");
-        Processing.register("questweft_mekanism:slurry_used", "minecraft:item/iron_ore");
-        Processing.register("questweft_mekanism:slurry_cleaned", "minecraft:item/water_bucket");
-        Processing.register(MADE.toString(), "minecraft:item/blaze_powder");
-        Processing.register(USED.toString(), "minecraft:item/quartz");
-        Processing.register(SPS_OUTPUT.toString(), "minecraft:item/nether_star");
-        Processing.register(SPS_INPUT.toString(), "minecraft:item/slime_ball");
+        Processing.registerChemical("questweft_mekanism:pigment_extracted", "minecraft:item/red_dye");
+        Processing.registerChemical("questweft_mekanism:slurry_used", "minecraft:item/iron_ore");
+        Processing.registerChemical("questweft_mekanism:slurry_cleaned", "minecraft:item/water_bucket");
+        Processing.registerChemical(MADE.toString(), "minecraft:item/blaze_powder");
+        Processing.registerChemical(USED.toString(), "minecraft:item/quartz");
+        Processing.registerChemical(SPS_OUTPUT.toString(), "minecraft:item/nether_star");
+        Processing.registerChemical(SPS_INPUT.toString(), "minecraft:item/slime_ball");
         Metrics.register(QuestweftMekanism.ID + ":sps_master", "minecraft:item/nether_star", (tile, filter) -> {
             if (!filter.isEmpty() || !(tile instanceof TileEntityMultiblock<?>)) return -1;
             TileEntityMultiblock<?> part = (TileEntityMultiblock<?>) tile;
@@ -39,13 +38,21 @@ public final class ChemicalEvents {
     }
 
     public static void transfer(BlockEntity tile, String key, Object token, String chemical, long amount, ItemStack input) {
-        ProcessingTask.quantity(tile, ResourceLocation.parse(QuestweftMekanism.ID + ":" + key), token,
-                null, input, ItemStack.EMPTY, chemical, amount);
+        Processing.recordChemical(tile, QuestweftMekanism.ID + ":" + key, token, chemical, amount, input);
     }
 
     public static void emit(BlockEntity tile, boolean production, Object token, String chemical, long amount, ItemStack input) {
         if (amount <= 0 || chemical == null || chemical.isEmpty()) return;
-        ProcessingTask.quantity(tile, production ? MADE : USED, token, null, input, ItemStack.EMPTY, chemical, amount);
+        Processing.recordChemical(tile, (production ? MADE : USED).toString(), token, chemical, amount, input);
+    }
+
+    public static void conversion(BlockEntity tile, String chemical, long used, mekanism.api.chemical.gas.IGasTank out,
+                                  long previous, ItemStack consumed) {
+        long made = out.getStored() - previous;
+        if (used <= 0 || made <= 0) return;
+        var token = new Object();
+        emit(tile, false, token, chemical, used, ItemStack.EMPTY);
+        emit(tile, true, token, name("gas", out.getType().getRegistryName()), made, consumed);
     }
 
     public static void publish(TileEntityMultiblock<?> tile) {
@@ -59,7 +66,7 @@ public final class ChemicalEvents {
         // One live reaction source per SPS. The window is also the stable same-tick deduplication token.
         long input = window.committed(now, false);
         long output = window.committed(now, true);
-        if (input > 0) ProcessingTask.quantity(tile, SPS_INPUT, window, null, ItemStack.EMPTY, ItemStack.EMPTY, "mekanism:polonium", input);
-        if (output > 0) ProcessingTask.quantity(tile, SPS_OUTPUT, window, null, ItemStack.EMPTY, ItemStack.EMPTY, "mekanism:antimatter", output);
+        if (input > 0) Processing.recordChemical(tile, SPS_INPUT.toString(), window, "mekanism:polonium", input);
+        if (output > 0) Processing.recordChemical(tile, SPS_OUTPUT.toString(), window, "mekanism:antimatter", output);
     }
 }

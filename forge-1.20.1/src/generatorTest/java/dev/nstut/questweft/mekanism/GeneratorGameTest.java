@@ -117,6 +117,8 @@ public final class GeneratorGameTest {
             var data = tile.getMultiblock();
             test.assertTrue(data.isBurning() && data.fuelTank.getStored() + data.wasteTank.getStored() == 100
                     && data.wasteTank.getStored() >= 48 && data.getDamagePercent() == 0, "Sustained burn balance");
+            test.assertTrue(MetricChecks.read("fission_boil_efficiency", tile) == 10000
+                    && MetricChecks.read("fission_forced_shutdown", tile) == 0, "Fission efficiency or forced shutdown");
             data.setActive(false);
         });
         test.runAfterDelay(112, () -> {
@@ -186,6 +188,7 @@ public final class GeneratorGameTest {
         test.runAfterDelay(51, () -> {
             var data = tile.getMultiblock();
             test.assertTrue(data.getProductionRate().longValue() > 0 && data.clientFlow > 0, "Idle turbine");
+            MetricChecks.energy(test, "turbine_power", tile, data.getProductionRate().longValue());
             System.out.println("Questweft turbine " + data.clientFlow + " mB/t generated "
                     + data.getProductionRate().longValue() + " J/t");
         });

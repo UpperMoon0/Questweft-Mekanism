@@ -48,12 +48,14 @@ public final class StructureGameTest {
         mekanism.common.tile.multiblock.TileEntitySPSPort port = (mekanism.common.tile.multiblock.TileEntitySPSPort) test.getBlockEntity(feed);
         var energy = port.getEnergyContainers(null).get(0);
         int amount = mekanism.common.config.MekanismConfig.general.spsInputPerAntimatter.get();
+        var checks = new SpsChecks();
         test.runAfterDelay(50, () -> {
             var data = port.getMultiblock();
             test.assertTrue(data.isFormed(), "Block-built SPS failed formation");
             var masters = shell.stream().filter(c -> c.isMaster()).toList();
             test.assertTrue(masters.size() == 1, "SPS must elect one source");
             var spsSource = masters.get(0);
+            checks.prepare(test, spsSource);
             test.assertTrue(identity("sps_antimatter", port) == data && identity("sps_formed", spsSource) == data,
                     "SPS endpoints disagree");
             data.inputTank.setStack(new mekanism.api.chemical.gas.GasStack(mekanism.common.registries.MekanismGases.POLONIUM, amount));
@@ -71,6 +73,7 @@ public final class StructureGameTest {
             test.assertTrue(options.contains("mekanism:polonium") && !options.contains("mekanism:empty"),
                     "Invalid registered chemicals");
             System.out.println("Questweft chemical filters " + options.size() + " including " + amount + " mB polonium");
+            checks.check(test, 0, false);
             energy.setEnergy(energy.getMaxEnergy());
         });
         test.runAfterDelay(80, () -> {
@@ -85,6 +88,7 @@ public final class StructureGameTest {
             var rates = ((SpsWindow.Source)port.getMultiblock()).questweft$window();
             test.assertTrue(rates.read(test.getLevel().getGameTime(), true) == 0,
                     "Idle SPS replayed a transaction");
+            checks.check(test, amount, false);
             test.setBlock(new BlockPos(6, 6, 3), Blocks.AIR);
         });
         test.runAfterDelay(150, () -> {
@@ -99,6 +103,7 @@ public final class StructureGameTest {
                     && ((SpsWindow.Source)data).questweft$window().read(test.getLevel().getGameTime(), true) == 0,
                     "SPS repair gave stale credit");
             System.out.println("Questweft SPS repaired, idle window cleared");
+            checks.check(test, amount, true);
             TransferChecks.chemicals(test);
         });
     }
@@ -181,7 +186,7 @@ public final class StructureGameTest {
         });
     }
 
-    @GameTest(template = "matrix", timeoutTicks = 425)
+    @GameTest(template = "matrix", timeoutTicks = 900)
     public static void inductionMatrixScope(GameTestHelper test) {
         BlockPos a = new BlockPos(0, 1, 1);
         BlockPos b = new BlockPos(3, 1, 1);
@@ -218,6 +223,7 @@ public final class StructureGameTest {
         });
         test.runAfterDelay(43, () -> {
             var matrix = second.getMultiblock();
+            MetricChecks.energy(test, "matrix_energy", second, 8192);
             test.assertTrue(matrix.getEnergy().longValue() == 8192, "Second port missed stored energy");
             test.assertTrue(matrix.getEnergyContainer().extract(FloatingLong.create(3072), Action.EXECUTE, AutomationType.EXTERNAL).longValue() == 3072,
                     "Matrix did not supply energy");

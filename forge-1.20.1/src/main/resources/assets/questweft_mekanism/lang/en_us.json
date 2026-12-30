@@ -1,4 +1,13 @@
 {
+  "ftbquests.task.questweft_mekanism.energy_input_fe": "Mekanism machine energy received (FE/t)",
+  "questweft.metric.questweft_mekanism.energy_input_fe.unit": " FE/t",
+  "ftbquests.task.questweft_mekanism.matrix_energy_fe": "Induction Matrix stored energy (FE)",
+  "questweft.metric.questweft_mekanism.matrix_energy_fe.unit": " FE",
+  "ftbquests.task.questweft_mekanism.turbine_power_fe": "Turbine generation (FE/t)",
+  "questweft.metric.questweft_mekanism.turbine_power_fe.unit": " FE/t",
+  "ftbquests.task.questweft_mekanism.fission_boil_efficiency": "Fission boil efficiency (basis points)",
+  "questweft.metric.questweft_mekanism.fission_boil_efficiency.unit": " bp",
+  "ftbquests.task.questweft_mekanism.fission_forced_shutdown": "Fission reactor forced shutdown",
   "ftbquests.task.questweft_mekanism.energy_input": "Mekanism machine energy received (J/t)",
   "questweft.metric.questweft_mekanism.energy_input.unit": " J/t",
   "ftbquests.task.questweft_mekanism.pigment_extracted": "Pigment extracted (mB)",

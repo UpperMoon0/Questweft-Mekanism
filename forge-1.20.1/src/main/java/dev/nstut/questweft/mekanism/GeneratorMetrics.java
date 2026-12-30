@@ -30,6 +30,12 @@ final class GeneratorMetrics {
                 r -> r.heatedCoolantTank.getStored());
         structure("fission_temperature", "minecraft:item/blaze_rod", FissionReactorMultiblockData.class,
                 r -> Measurements.whole(r.heatCapacitor.getTemperature()));
+        structure("fission_boil_efficiency", "minecraft:item/water_bucket", FissionReactorMultiblockData.class,
+                r -> Measurements.whole(r.getBoilEfficiency() * 10_000));
+        structure("fission_forced_shutdown", "minecraft:item/blaze_rod", FissionReactorMultiblockData.class,
+                r -> flag(r.isForceDisabled()));
+        structure("turbine_power_fe", "minecraft:item/feather", TurbineMultiblockData.class,
+                r -> QuestweftMekanism.forgeEnergy(r.getProductionRate()));
         structure("turbine_power", "minecraft:item/feather", TurbineMultiblockData.class,
                 r -> r.getProductionRate().longValue());
         structure("turbine_condensate", "minecraft:item/feather", TurbineMultiblockData.class,

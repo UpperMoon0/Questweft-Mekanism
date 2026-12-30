@@ -17,6 +17,13 @@ final class ProviderRules {
         for (String id : java.util.List.of("chemical_consumption", "slurry_used", "slurry_cleaned",
                 "sps_polonium_consumed", "sps_antimatter_produced", "miner_output"))
             EditorRules.noRecipe("questweft_mekanism:" + id, false);
+        EditorRules.chemicalOutput("questweft_mekanism:chemical_production", id -> ChemicalFilters.accepts("gas", id));
+        EditorRules.chemicalOutput("questweft_mekanism:chemical_consumption", id -> ChemicalFilters.accepts("", id));
+        EditorRules.chemicalOutput("questweft_mekanism:pigment_extracted", id -> ChemicalFilters.accepts("pigment", id));
+        EditorRules.chemicalOutput("questweft_mekanism:slurry_used", id -> ChemicalFilters.accepts("slurry", id));
+        EditorRules.chemicalOutput("questweft_mekanism:slurry_cleaned", id -> ChemicalFilters.accepts("slurry", id));
+        EditorRules.chemicalOutput("questweft_mekanism:sps_polonium_consumed", "mekanism:polonium"::equals);
+        EditorRules.chemicalOutput("questweft_mekanism:sps_antimatter_produced", "mekanism:antimatter"::equals);
         EditorRules.choices("questweft_mekanism:chemical_stock", ChemicalFilters::choices);
         EditorRules.choices("questweft_mekanism:chemical_production", () -> ChemicalFilters.choices("gas"));
         EditorRules.choices("questweft_mekanism:chemical_consumption", ChemicalFilters::choices);
@@ -36,6 +43,7 @@ final class ProviderRules {
         EditorRules.flag("questweft_mekanism:fission_formed");
         EditorRules.flag("questweft_mekanism:fusion_burning");
         EditorRules.flag("questweft_mekanism:fission_burning");
+        EditorRules.flag("questweft_mekanism:fission_forced_shutdown");
         EditorRules.register("questweft_mekanism:machine_active", EditorRules.Kind.BLOCK, true, false,
                 "questweft.editor.machine", id -> mekanism.common.block.attribute.Attribute.has(
                         BuiltInRegistries.BLOCK.get(id), mekanism.common.block.attribute.AttributeStateActive.class));

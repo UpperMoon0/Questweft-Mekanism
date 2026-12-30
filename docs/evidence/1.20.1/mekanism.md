@@ -90,3 +90,38 @@ The [expanded generator run](repair.log.txt) used the Forge 1.20.1 source change
 * Fission used a two-assembly reactor with 100 mB fissile fuel at 1 mB/t. The test stopped it under load for 12 ticks, checked that fuel remained and damage was zero, then restarted it. The final inventory contained 100 mB waste and 200,000 mB heated coolant from 200,000 mB water. The reactor reformed with the same waste and reported native boil efficiency 1.0.
 * Fusion ignited with a filled hohlraum, 64 mB each of deuterium and tritium and an injection rate of 4. Both fuels fell to 20 mB while burning. All 5,000 mB water became steam. Fuel depletion stopped the reactor. Repair restored a cold measurement.
 * The six-blade turbine, boiler, evaporation plant and SPS lost their measurement on breakage and recovered after repair. The boiler retained 1,000 mB steam and the evaporation plant retained 1,000 mB brine. The SPS production window returned to zero. The turbine, fission and boiler fixtures also remove and replace a casing after restoring their interior. With interior replacement alone, the initial trial failed all three repair checks. These checks use native block formation with test-supplied tank contents and ignition energy.
+
+## Forge 1.20.1 review corrections
+
+The [crossing restart](transit.md) and [optional Generators removal and restoration](generator-restore.md) use dedicated offline processes. The GameTests below use the same Forge and Mekanism versions as the profile above. The normal 0.0.1 build on the matching core with `Processing.recordBatch`, `Processing.registerChemical` and `EditorRules.chemicalOutput` passed 19 JVM tests. The acceptance sources stay out of the production jar.
+
+### Chemical selectors and evidence
+
+All seven chemical counters register chemical output rules. Each selector uses the applicable Mekanism registry. The SPS accepts only `mekanism:polonium` for consumption and `mekanism:antimatter` for production. Neither takes an item input or recipe. A generic processing record with an antimatter pellet, a pellet ID submitted as a chemical and a different gas all left an unfiltered SPS task at zero. A corrected same-token report of two units followed by a duplicate left it at two. The test deletes that diagnostic task before conversion. The shared empty ID across the four registries is rejected in both qualified and unqualified form.
+
+Link the elected SPS master. The block-built coil started with 1,000 mB of polonium and no power. The test saved and read the typed tasks, supplied power and removed the single native unit of antimatter. The counters retained 1,000 consumed and one produced after idling, loss of formation and repair. Rival progress remained zero. For a client-authored objective, place its serialized output task tag in `edited-sps.snbt` in the GameTest working directory before launch. The optional import checks count 1,000, Linked scope and the canonical antimatter output.
+
+### Ore and waste processing
+
+* The purification chamber accepted iron ore and delivered three iron clumps. Its oxygen usage varies. The check sums only accepted tank refills and compares that total minus remaining stock to the owner's recorded consumption, once before item output and once after completion.
+* Ten units of redstone infusion plus one iron ingot produced one infused alloy. The debit is measured around the cached recipe's `useResources` or `finishProcessing` call. A shared factory tank is sampled only within the lane's call. Multiple candidate tanks are left unattributed.
+* The isotopic centrifuge and solar neutron activator took 100 mB nuclear waste each. They made 10 mB plutonium and 10 mB polonium respectively. The pressurized reaction chamber waited at 990 mB plutonium with 1,000 mB water and fluorite dust. The fixture transferred the centrifuge's 10 mB into the chamber. Only the committed conversion credited 1,000 mB plutonium consumed and 1,000 mB spent nuclear waste produced. The chamber also contained a plutonium pellet.
+* The [pinned Mekanism binary](../../UPSTREAM.md) provides the recipes under `data/mekanism/recipes/processing/iron/clump/from_ore.json` and `processing/lategame/{plutonium,polonium,plutonium_pellet/from_reaction}.json`. The tests seed waste, reactor fuel and SPS feed independently. They establish the measured stages, without claiming a continuous reactor-to-SPS pipe route or origin tracking through intermediate inventories.
+
+### Power and safety
+
+Select the appropriate source and omit the filter for multiblocks. The following readings came from the actual registered task probes. The test changed the config-backed rate and invalidated the inverse-conversion cache. It temporarily set the native FE blacklist flag and then restored both values. This checks the read path. For a real pack follow Mekanism's restart requirement for disabling FE integration.
+
+| Task | Native J or J/t | FE at 2.5 J/FE | FE at 5 J/FE | FE disabled |
+|---|---:|---:|---:|---|
+| `energy_input_fe` | 1000 | 400 | 200 | unavailable |
+| `matrix_energy_fe` | 8192 | 3276 | 1638 | unavailable |
+| `turbine_power_fe` | 28 | 11 | 5 | unavailable |
+
+The fission probe `fission_boil_efficiency` reported 10,000 basis points at native efficiency 1.0. The binary `fission_forced_shutdown` reported zero during an undamaged burn. The reactor was stopped by its controls. No damage or emergency shutdown was induced.
+
+### Digital Miner batches
+
+The [Generators profile](batch-review.log.txt) passed seven tests, including two consecutive vanilla potted dandelions. Each block yielded one flower and one pot. A wildcard task with target one finished on the first block. Its dependent stayed at zero, an open task reached two and a flower-only task reached one. After the second block the totals were two, four and two respectively. The rival remained at zero. The native miner required an energy refill during each subsequent mining interval. A separate insertion-level test invoked its actual `add(List)` against 26 full slots and one stack of 63 flowers. Of five offered items only one was credited. Making space for the overflow produced no extra credit.
+
+In Mekanism 10.4.16.80, `TileEntityDigitalMiner.tryMineBlock` calls `add(List)` once after replacement. The adapter collects accepted amounts inside that invocation only and submits them as one batch. Overflow retries follow another path. QIO debits, QIO imports and final transporter delivery each concern one item type per committed transfer. Machine and factory processing, primary output and item production share a token for each completed operation.

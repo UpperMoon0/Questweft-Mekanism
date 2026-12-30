@@ -70,6 +70,9 @@ public final class QuestweftMekanism {
             register("energy_input", POWER, (tile, filter) ->
                     tile instanceof TileEntityMekanism machine && matches(tile, filter)
                             && !machine.getEnergyContainers(null).isEmpty() ? machine.getInputRate().longValue() : -1);
+            register("energy_input_fe", POWER, (tile, filter) ->
+                    tile instanceof TileEntityMekanism machine && matches(tile, filter)
+                            && !machine.getEnergyContainers(null).isEmpty() ? forgeEnergy(machine.getInputRate()) : -1);
             register("miner_active", "minecraft:item/diamond_pickaxe", (tile, filter) ->
                     tile instanceof TileEntityDigitalMiner miner && filter.isEmpty() ? flag(miner.getActive()) : -1);
             Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle",
@@ -85,10 +88,8 @@ public final class QuestweftMekanism {
 
             structure("matrix_formed", POWER, MatrixMultiblockData.class, matrix -> 1);
             structure("matrix_capacity", POWER, MatrixMultiblockData.class, matrix -> matrix.getStorageCap().longValue());
-            structure("matrix_capacity_fe", POWER, MatrixMultiblockData.class, matrix -> {
-                var conversion = IEnergyConversionHelper.INSTANCE.feConversion();
-                return conversion.isEnabled() ? conversion.convertToAsLong(matrix.getStorageCap()) : -1;
-            });
+            structure("matrix_capacity_fe", POWER, MatrixMultiblockData.class, matrix -> forgeEnergy(matrix.getStorageCap()));
+            structure("matrix_energy_fe", POWER, MatrixMultiblockData.class, matrix -> forgeEnergy(matrix.getEnergy()));
             structure("matrix_cells", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getCellCount);
             structure("matrix_providers", POWER, MatrixMultiblockData.class, MatrixMultiblockData::getProviderCount);
             structure("matrix_transfer", POWER, MatrixMultiblockData.class, matrix -> matrix.getTransferCap().longValue());
@@ -162,6 +163,11 @@ public final class QuestweftMekanism {
             if (!type.isInstance(data)) return -1;
             return filter.isEmpty() ? measure.applyAsLong(type.cast(data)) : Metrics.unavailable(Failure.FILTER);
         }, QuestweftMekanism::formed);
+    }
+
+    static long forgeEnergy(mekanism.api.math.FloatingLong joules) {
+        var conversion = IEnergyConversionHelper.INSTANCE.feConversion();
+        return conversion.isEnabled() ? conversion.convertToAsLong(joules) : -1;
     }
 
     static long factoryLanes(BlockEntity tile, String filter) {
