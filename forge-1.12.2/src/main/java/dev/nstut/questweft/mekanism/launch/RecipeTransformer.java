@@ -31,6 +31,7 @@ public final class RecipeTransformer implements IClassTransformer {
         String crystal = machines + "CrystallizerRecipe";
         String recipe;
         switch (mapped) {
+            case "mekanism.common.tile.TileEntityDigitalMiner": return miner(bytes);
             case "mekanism.common.transmitters.TransporterImpl": return transporter(bytes);
             case "mekanism.common.tile.TileEntityFactory": recipe = null; break;
             case "mekanism.common.tile.prefab.TileEntityElectricMachine": recipe = RECIPE; break;
@@ -74,6 +75,41 @@ public final class RecipeTransformer implements IClassTransformer {
         // A changed upstream dispatch should leave processing unavailable and gameplay intact.
         if (changes != (factory ? 5 : 1)) return bytes;
         if (factory) addLaneReading(type);
+        ClassWriter result = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        type.accept(result);
+        return result.toByteArray();
+    }
+
+    private static byte[] miner(byte[] bytes) {
+        ClassNode type = new ClassNode();
+        new ClassReader(bytes).accept(type, 0);
+        int changes = 0;
+        String tile = "Lnet/minecraft/tileentity/TileEntity;";
+        for (MethodNode method : type.methods)
+            for (AbstractInsnNode insn : method.instructions.toArray())
+                if (insn instanceof MethodInsnNode && HOOK.equals(((MethodInsnNode)insn).owner)) return bytes;
+        for (MethodNode method : type.methods) {
+            if (!"onUpdate".equals(method.name) || !"()V".equals(method.desc)) continue;
+            for (AbstractInsnNode insn : method.instructions.toArray()) {
+                if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL) continue;
+                MethodInsnNode call = (MethodInsnNode)insn;
+                if (!type.name.equals(call.owner) || !"add".equals(call.name)
+                        || !"(Ljava/util/List;)V".equals(call.desc)) continue;
+                int local = method.maxLocals++;
+                InsnList before = new InsnList();
+                before.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                before.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "beforeMine", "(" + tile + ")[I", false));
+                before.add(new VarInsnNode(Opcodes.ASTORE, local));
+                method.instructions.insertBefore(call, before);
+                InsnList after = new InsnList();
+                after.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                after.add(new VarInsnNode(Opcodes.ALOAD, local));
+                after.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOK, "mine", "(" + tile + "[I)V", false));
+                method.instructions.insert(call, after);
+                changes++;
+            }
+        }
+        if (changes != 1) return bytes;
         ClassWriter result = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         type.accept(result);
         return result.toByteArray();

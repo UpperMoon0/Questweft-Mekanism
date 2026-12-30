@@ -9,7 +9,7 @@ import static org.junit.Assert.*;
 public class RecipeTransformerTest {
     @Test public void redirectsOnlyOneCommitOnEachRealTile() throws Exception {
         RecipeTransformer transformer = new RecipeTransformer();
-        for (String target : new String[]{"mekanism.common.tile.TileEntityFactory",
+        for (String target : new String[]{"mekanism.common.tile.TileEntityFactory", "mekanism.common.tile.TileEntityDigitalMiner",
                 "mekanism.common.tile.TileEntityChemicalOxidizer", "mekanism.common.tile.TileEntityChemicalCrystallizer",
                 "mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine",
                 "mekanism.common.tile.prefab.TileEntityDoubleElectricMachine",
@@ -41,6 +41,13 @@ public class RecipeTransformerTest {
                     MethodInsnNode call = (MethodInsnNode)node;
                     if (!RecipeTransformer.HOOK.equals(call.owner)) continue;
                     hooks++;
+                    if (target.endsWith("DigitalMiner")) {
+                        assertEquals("onUpdate", method.name);
+                        assertEquals(hooks == 1 ? "beforeMine" : "mine", call.name);
+                        assertEquals(org.objectweb.asm.Opcodes.INVOKESTATIC, call.getOpcode());
+                        assertEquals("(Lnet/minecraft/tileentity/TileEntity;" + (hooks == 1 ? ")[I" : "[I)V"), call.desc);
+                        continue;
+                    }
                     assertEquals("operate", method.name);
                     assertEquals("run", call.name);
                     assertEquals(org.objectweb.asm.Opcodes.INVOKESTATIC, call.getOpcode());
@@ -56,7 +63,7 @@ public class RecipeTransformerTest {
                     } else assertEquals("(Lmekanism/common/recipe/machines/BasicMachineRecipe;Lnet/minecraft/util/NonNullList;IILnet/minecraft/tileentity/TileEntity;)V", call.desc);
                 }
             }
-            assertEquals(factory ? 5 : 1, hooks);
+            assertEquals(factory ? 5 : target.endsWith("DigitalMiner") ? 2 : 1, hooks);
             assertEquals(factory ? 3 : 0, laneWrites);
         }
     }

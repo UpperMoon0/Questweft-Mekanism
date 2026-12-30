@@ -14,6 +14,7 @@ import mekanism.common.recipe.machines.OxidationRecipe;
 import net.minecraft.util.ResourceLocation;
 import mekanism.common.recipe.machines.BasicMachineRecipe;
 import mekanism.common.tile.TileEntityFactory;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.NonNullList;
@@ -23,6 +24,28 @@ import net.minecraftforge.items.ItemHandlerHelper;
 public final class RecipeCommit {
     static final String FACTORY = LegacyMetrics.ID + ":factory_processing";
     static final String MACHINE = LegacyMetrics.ID + ":machine_processing";
+
+    // Mekanism 9.8 calls add only after canInsert and setReplace succeed.
+    // Its 27 output slots may merge drops into existing stacks before auto-eject.
+    public static int[] beforeMine(TileEntity tile) {
+        IInventory miner = (IInventory)tile;
+        int[] before = new int[27];
+        for (int i = 0; i < before.length; i++) before[i] = miner.getStackInSlot(i).getCount();
+        return before;
+    }
+
+    public static void mine(TileEntity tile, int[] before) {
+        IInventory miner = (IInventory)tile;
+        ItemStack[] accepted = new ItemStack[before.length];
+        for (int i = 0; i < before.length; i++) {
+            ItemStack result = miner.getStackInSlot(i);
+            int gain = result.getCount() - before[i];
+            if (gain <= 0) continue;
+            accepted[i] = result.copy();
+            accepted[i].setCount(gain);
+        }
+        ProcessingTask.minedBatch(tile, new Object(), accepted);
+    }
 
     public static void run(BasicMachineRecipe<?> recipe, NonNullList<ItemStack> slots,
                            int input, int output, TileEntity machine) {

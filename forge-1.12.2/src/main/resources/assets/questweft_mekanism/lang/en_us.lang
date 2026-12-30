@@ -56,3 +56,4 @@ ftbquests.task.questweft_mekanism.transporter_nodes=Logistical transporter count
 ftbquests.task.questweft_mekanism.chemical_stock=Stored gas including shared frequencies (mB)
 ftbquests.task.questweft_mekanism.energy_stored=Stored energy including shared frequencies (J)
 ftbquests.task.questweft_mekanism.transporter_insertions=Logistical transporter items inserted (last 20 ticks)
+ftbquests.task.questweft_mekanism.miner_output=Digital Miner Drops Stored

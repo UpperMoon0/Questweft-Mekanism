@@ -36,6 +36,7 @@ public final class LegacyMetrics {
         generators = net.minecraftforge.fml.common.Loader.isModLoaded("mekanismgenerators");
         if (generators) GeneratorMetrics.register(event);
         TransportMetrics.register(event);
+        Processing.register(event, ID + ":miner_output", "minecraft:items/diamond_pickaxe");
         Processing.register(event, ID + ":chemical_production", "minecraft:items/blaze_powder");
         Processing.register(event, ID + ":chemical_consumption", "minecraft:items/quartz");
         Processing.register(event, RecipeCommit.FACTORY, "minecraft:items/iron_ingot");
