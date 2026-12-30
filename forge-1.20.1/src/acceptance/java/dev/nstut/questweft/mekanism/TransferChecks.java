@@ -1,0 +1,255 @@
+package dev.nstut.questweft.mekanism;
+
+import dev.ftb.mods.ftbquests.quest.Chapter;
+import dev.ftb.mods.ftbquests.quest.Quest;
+import dev.ftb.mods.ftbquests.quest.ServerQuestFile;
+import dev.ftb.mods.ftbquests.quest.task.Task;
+import dev.ftb.mods.ftbquests.quest.task.TaskTypes;
+import java.util.UUID;
+import mekanism.common.content.qio.QIOFrequency;
+import mekanism.common.lib.frequency.Frequency.FrequencyIdentity;
+import mekanism.common.lib.frequency.FrequencyType;
+import mekanism.common.registries.MekanismBlocks;
+import mekanism.common.registries.MekanismItems;
+import mekanism.common.tile.qio.TileEntityQIODriveArray;
+import mekanism.common.tile.qio.TileEntityQIOExporter;
+import mekanism.common.tile.qio.TileEntityQIOImporter;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+final class TransferChecks {
+    private static void link(MinecraftServer server, UUID team, BlockEntity target) {
+        try {
+            var type = Class.forName("dev.nstut.questweft.Bindings");
+            var of = type.getDeclaredMethod("of", MinecraftServer.class);
+            var method = type.getDeclaredMethod(target == null ? "bind" : "add", UUID.class, BlockEntity.class);
+            of.setAccessible(true);
+            method.setAccessible(true);
+            if (!(boolean) method.invoke(of.invoke(null, server), team, target)) throw new AssertionError("Link failed");
+        } catch (ReflectiveOperationException ex) {
+            throw new AssertionError(ex);
+        }
+    }
+
+    private static Task task(Quest quest, long id, String name) {
+        return task(quest, id, name, "minecraft:iron_ingot");
+    }
+
+    private static Task task(Quest quest, long id, String name, String filter) {
+        var type = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_mekanism:" + name));
+        var task = type.createTask(id, quest);
+        var tag = new CompoundTag();
+        tag.putLong("count", name.equals("slurry_used") ? 32 : 1000);
+        tag.putString("scope", "LINKED");
+        tag.putString("output", filter);
+        task.readData(tag);
+        task.onCreated();
+        return task;
+    }
+
+    static void chemicals(GameTestHelper test) {
+        var file = ServerQuestFile.INSTANCE;
+        var owner = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        var chapter = new Chapter(62901, file, file.getDefaultChapterGroup());
+        chapter.onCreated();
+        var quest = new Quest(62902, chapter);
+        quest.onCreated();
+        var clean = task(quest, 62903, "slurry_cleaned", "mekanism:clean_iron");
+        var dirty = task(quest, 62904, "slurry_used", "mekanism:dirty_iron");
+        var pigment = task(quest, 62905, "pigment_extracted", "mekanism:red");
+        var smelted = task(quest, 62908, "machine_processing");
+        var ingots = task(quest, 62909, "machine_output");
+        var dependent = new Quest(62906, chapter);
+        dependent.onCreated();
+        dependent.addDependency(dirty);
+        var locked = task(dependent, 62907, "slurry_cleaned", "mekanism:clean_iron");
+        file.refreshIDMap();
+        test.assertTrue(!dependent.areDependenciesComplete(owner), "Slurry dependency not locked");
+        var wash = new BlockPos(3, 2, 3);
+        var dye = wash.above(2);
+        var smelterPos = wash.east(2);
+        test.setBlock(smelterPos, MekanismBlocks.ENERGIZED_SMELTER.getBlock().defaultBlockState());
+        var smelter = (mekanism.common.tile.prefab.TileEntityElectricMachine) test.getBlockEntity(smelterPos);
+        var input = smelter.getInventorySlots(null).stream()
+                .filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance).findFirst().orElseThrow();
+        var output = smelter.getInventorySlots(null).stream()
+                .filter(mekanism.common.inventory.slot.OutputInventorySlot.class::isInstance).findFirst().orElseThrow();
+        input.setStack(new ItemStack(Items.RAW_IRON));
+        link(test.getLevel().getServer(), owner.getTeamId(), smelter);
+        test.setBlock(wash, MekanismBlocks.CHEMICAL_WASHER.getBlock().defaultBlockState());
+        test.setBlock(dye, MekanismBlocks.PIGMENT_EXTRACTOR.getBlock().defaultBlockState());
+        var washer = (mekanism.common.tile.machine.TileEntityChemicalWasher) test.getBlockEntity(wash);
+        var extractor = (mekanism.common.tile.machine.TileEntityPigmentExtractor) test.getBlockEntity(dye);
+        var server = test.getLevel().getServer();
+        link(server, owner.getTeamId(), washer);
+        link(server, owner.getTeamId(), extractor);
+        var iron = mekanism.api.MekanismAPI.slurryRegistry().getValue(ResourceLocation.parse("mekanism:dirty_iron"));
+        washer.inputTank.setStack(new mekanism.api.chemical.slurry.SlurryStack(iron, 32));
+        washer.fluidTank.setStack(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 160));
+        var red = new ItemStack(Items.RED_DYE);
+        extractor.getInventorySlots(null).stream()
+                .filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
+                .findFirst().orElseThrow().setStack(red);
+        test.runAfterDelay(10, () -> {
+            test.assertTrue(owner.getProgress(clean) == 0 && owner.getProgress(dirty) == 0
+                    && owner.getProgress(pigment) == 0, "Unpowered chemical progress");
+            test.assertTrue(input.getCount() == 1 && output.isEmpty() && owner.getProgress(ingots) == 0,
+                    "Smelting credited before power");
+            smelter.getEnergyContainer().setEnergy(smelter.getEnergyContainer().getMaxEnergy());
+            washer.getEnergyContainer().setEnergy(washer.getEnergyContainer().getMaxEnergy());
+            extractor.getEnergyContainer().setEnergy(extractor.getEnergyContainer().getMaxEnergy());
+        });
+        test.runAfterDelay(300, () -> {
+            test.assertTrue(input.isEmpty() && output.getStack().is(Items.IRON_INGOT) && output.getCount() == 1
+                    && owner.getProgress(smelted) == 1 && owner.getProgress(ingots) == 1
+                    && rival.getProgress(smelted) == 0 && rival.getProgress(ingots) == 0,
+                    "Smelting credits " + owner.getProgress(smelted) + "/" + owner.getProgress(ingots));
+            System.out.println("Questweft standalone smelter 1 raw iron, 1 operation, 1 ingot, rival 0");
+            test.assertTrue(washer.inputTank.isEmpty() && washer.fluidTank.isEmpty() && washer.outputTank.getStored() == 32
+                    && owner.getProgress(clean) == 32 && owner.getProgress(dirty) == 32,
+                    "Washer stock " + washer.outputTank.getStored() + " credits " + owner.getProgress(clean) + "/" + owner.getProgress(dirty));
+            test.assertTrue(extractor.pigmentTank.getStored() == 256 && owner.getProgress(pigment) == 256,
+                    "Pigment stock " + extractor.pigmentTank.getStored() + " credits " + owner.getProgress(pigment));
+            test.assertTrue(rival.getProgress(clean) == 0 && rival.getProgress(dirty) == 0
+                    && rival.getProgress(pigment) == 0, "Chemical progress crossed teams");
+            System.out.println("Questweft 32 dirty iron + 160 water -> 32 clean, red dye -> 256 pigment, rival 0");
+            test.assertTrue(dependent.areDependenciesComplete(owner) && owner.getProgress(locked) == 0,
+                    "Washer unlocked and advanced a dependent task with one operation");
+            if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("config/ftbquests/quests/chapters/weft_iron.snbt"))) {
+                var first = file.getTask(0x5D20010000000021L);
+                var second = file.getTask(0x5D20010000000022L);
+                test.assertTrue(first != null && second != null && owner.getProgress(first) == 32
+                        && owner.getProgress(second) == 0 && rival.getProgress(second) == 0,
+                        "Imported chapter progress mismatch at operation 1");
+                System.out.println("Questweft imported weft_iron progress 32/0, rival 0");
+            }
+            System.out.println("Questweft final wash unlocked dependent at 0, existing task reached 32");
+            washer.inputTank.setStack(new mekanism.api.chemical.slurry.SlurryStack(iron, 1));
+            washer.fluidTank.setStack(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 5));
+        });
+        test.runAfterDelay(325, () -> {
+            test.assertTrue(washer.outputTank.getStored() == 33 && owner.getProgress(clean) == 33
+                    && owner.getProgress(locked) == 1 && rival.getProgress(locked) == 0,
+                    "Next wash did not credit both open tasks");
+            if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("config/ftbquests/quests/chapters/weft_iron.snbt"))) {
+                var first = file.getTask(0x5D20010000000021L);
+                var second = file.getTask(0x5D20010000000022L);
+                test.assertTrue(first != null && second != null && owner.getProgress(first) == 32
+                        && owner.getProgress(second) == 1 && rival.getProgress(second) == 0,
+                        "Imported chapter progress mismatch at operation 2");
+                System.out.println("Questweft imported weft_iron progress 32/1, rival 0");
+            }
+            System.out.println("Questweft next wash advanced dependent to 1, existing to 33, rival 0");
+            link(server, owner.getTeamId(), null);
+            locked.deleteSelf();
+            dependent.deleteSelf();
+            ingots.deleteSelf();
+            smelted.deleteSelf();
+            clean.deleteSelf();
+            dirty.deleteSelf();
+            pigment.deleteSelf();
+            quest.deleteSelf();
+            chapter.deleteSelf();
+            file.refreshIDMap();
+            test.succeed();
+        });
+    }
+
+    static void start(GameTestHelper test) {
+        var file = ServerQuestFile.INSTANCE;
+        var owner = file.getOrCreateTeamData(UUID.randomUUID());
+        var rival = file.getOrCreateTeamData(UUID.randomUUID());
+        var chapter = new Chapter(62711, file, file.getDefaultChapterGroup());
+        chapter.onCreated();
+        var quest = new Quest(62712, chapter);
+        quest.onCreated();
+        var imports = task(quest, 62713, "qio_import");
+        var exports = task(quest, 62714, "qio_export");
+        var delivered = task(quest, 62715, "transporter_delivery");
+        file.refreshIDMap();
+        var drive = (TileEntityQIODriveArray) test.getBlockEntity(new BlockPos(0, 1, 1));
+        var key = new FrequencyIdentity("QuestweftTransfers", false);
+        var team = owner.getTeamId();
+        drive.setFrequency(FrequencyType.QIO, key, team);
+        drive.getDriveSlots().get(0).setStack(new ItemStack(MekanismItems.BASE_QIO_DRIVE.asItem()));
+        QIOFrequency stock = drive.getQIOFrequency();
+        var a = new BlockPos(1, 1, 1);
+        var b = new BlockPos(3, 1, 1);
+        test.setBlock(a, MekanismBlocks.QIO_IMPORTER.getBlock().defaultBlockState());
+        test.setBlock(b, MekanismBlocks.QIO_EXPORTER.getBlock().defaultBlockState());
+        var importer = (TileEntityQIOImporter) test.getBlockEntity(a);
+        var exporter = (TileEntityQIOExporter) test.getBlockEntity(b);
+        var server = test.getLevel().getServer();
+        link(server, team, importer);
+        link(server, team, exporter);
+        var input = a.relative(importer.getDirection().getOpposite());
+        var output = b.relative(exporter.getDirection().getOpposite());
+        test.setBlock(input, Blocks.BARREL);
+        test.setBlock(output, Blocks.BARREL);
+        var from = (BarrelBlockEntity) test.getBlockEntity(input);
+        var to = (BarrelBlockEntity) test.getBlockEntity(output);
+        from.setItem(0, new ItemStack(Items.IRON_INGOT, 12));
+        for (int i = 0; i < to.getContainerSize(); i++) to.setItem(i, new ItemStack(Items.STONE, 64));
+        if (!importer.getImportWithoutFilter()) importer.toggleImportWithoutFilter();
+        if (!exporter.getExportWithoutFilter()) exporter.toggleExportWithoutFilter();
+        importer.setFrequency(FrequencyType.QIO, key, team);
+        exporter.setFrequency(FrequencyType.QIO, key, team);
+        // A separate north row exercises the real transporter tick and final insertion.
+        var source = new BlockPos(0, 2, 0);
+        var sink = source.east(3);
+        test.setBlock(source, Blocks.BARREL);
+        test.setBlock(sink, Blocks.BARREL);
+        var origin = (BarrelBlockEntity) test.getBlockEntity(source);
+        var destination = (BarrelBlockEntity) test.getBlockEntity(sink);
+        origin.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+        for (int i = 0; i < destination.getContainerSize(); i++) destination.setItem(i, new ItemStack(Items.STONE, 64));
+        for (var pos : new BlockPos[]{source.east(), sink.west()}) {
+            test.setBlock(pos, MekanismBlocks.ULTIMATE_LOGISTICAL_TRANSPORTER.getBlock().defaultBlockState());
+            link(server, team, test.getBlockEntity(pos));
+        }
+        test.runAfterDelay(10, () -> {
+            var tile = (mekanism.common.tile.transmitter.TileEntityTransmitter) test.getBlockEntity(source.east());
+            var west = net.minecraft.core.Direction.WEST;
+            tile.getTransmitter().setConnectionTypeRaw(west, mekanism.common.lib.transmitter.ConnectionType.PULL);
+            tile.getTransmitter().onModeChange(west);
+        });
+        test.runAfterDelay(60, () -> {
+            test.assertTrue(owner.getProgress(delivered) == 0, "Blocked transporter credited");
+            destination.setItem(0, ItemStack.EMPTY);
+            test.assertTrue(from.isEmpty() && stock.getTotalItemCount() == 12 && owner.getProgress(imports) == 12
+                    && owner.getProgress(exports) == 0, "Blocked QIO balance " + stock.getTotalItemCount() + " credits "
+                    + owner.getProgress(imports) + "/" + owner.getProgress(exports));
+            to.setItem(0, ItemStack.EMPTY);
+        });
+        test.runAfterDelay(140, () -> {
+            test.assertTrue(stock.getTotalItemCount() == 0 && to.getItem(0).is(Items.IRON_INGOT)
+                    && to.getItem(0).getCount() == 12 && owner.getProgress(exports) == 12
+                    && owner.getProgress(imports) == 12 && rival.getProgress(exports) == 0 && rival.getProgress(imports) == 0,
+                    "Incorrect QIO export " + stock.getTotalItemCount() + " credits " + owner.getProgress(exports));
+            System.out.println("Questweft QIO 12 iron imported, blocked export 0, retry 12, rival 0");
+            test.assertTrue(origin.isEmpty() && destination.getItem(0).is(Items.IRON_INGOT)
+                    && destination.getItem(0).getCount() == 5 && owner.getProgress(delivered) == 5
+                    && rival.getProgress(delivered) == 0, "Transporter final items " + destination.getItem(0)
+                    + " credit " + owner.getProgress(delivered));
+            System.out.println("Questweft two transporters blocked 0, delivered 5 iron, owner 5 rival 0");
+            link(server, team, null);
+            delivered.deleteSelf();
+            drive.removeFrequency(FrequencyType.QIO, key, team);
+            imports.deleteSelf();
+            exports.deleteSelf();
+            quest.deleteSelf();
+            chapter.deleteSelf();
+            file.refreshIDMap();
+            test.succeed();
+        });
+    }
+}

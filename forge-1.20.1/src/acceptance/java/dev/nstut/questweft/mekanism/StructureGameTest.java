@@ -2,6 +2,12 @@ package dev.nstut.questweft.mekanism;
 
 import dev.nstut.questweft.api.Metrics;
 import mekanism.api.Action;
+import mekanism.common.lib.frequency.Frequency.FrequencyIdentity;
+import mekanism.common.lib.frequency.FrequencyType;
+import mekanism.common.tile.qio.TileEntityQIODriveArray;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import java.util.UUID;
 import mekanism.api.AutomationType;
 import mekanism.api.math.FloatingLong;
 import mekanism.common.registries.MekanismBlocks;
@@ -23,7 +29,7 @@ public final class StructureGameTest {
         return Metrics.identity(new ResourceLocation(QuestweftMekanism.ID, metric), target);
     }
 
-    @GameTest(template = "reactor", timeoutTicks = 240)
+    @GameTest(template = "reactor", timeoutTicks = 520)
     public static void spsTransactions(GameTestHelper test) {
         var rule = EditorRules.forMetric(ResourceLocation.parse("questweft_mekanism:machine_active"));
         test.assertTrue(rule.problem("mekanism:crusher").isEmpty(), "Valid machine target rejected");
@@ -57,6 +63,14 @@ public final class StructureGameTest {
             var rates = ((SpsWindow.Source)data).questweft$window();
             test.assertTrue(rates.read(test.getLevel().getGameTime(), true) == 0,
                     "Unpowered stock counted as production");
+            test.assertTrue(QuestweftMekanism.chemicalStock(port, "gas/mekanism:polonium") == amount
+                    && QuestweftMekanism.chemicalStock(port, "mekanism:polonium") == amount
+                    && QuestweftMekanism.chemicalStock(port, "pigment/mekanism:polonium") == -1,
+                    "SPS chemical registry filter mismatch");
+            var options = EditorRules.choicesFor(ResourceLocation.parse("questweft_mekanism:chemical_stock"));
+            test.assertTrue(options.contains("mekanism:polonium") && !options.contains("mekanism:empty"),
+                    "Invalid registered chemicals");
+            System.out.println("Questweft chemical filters " + options.size() + " including " + amount + " mB polonium");
             energy.setEnergy(energy.getMaxEnergy());
         });
         test.runAfterDelay(80, () -> {
@@ -77,7 +91,7 @@ public final class StructureGameTest {
             test.assertTrue(!port.getMultiblock().isFormed() && identity("sps_antimatter", port) == null,
                     "Broken SPS still counted");
             System.out.println("Questweft block-built SPS reaction and removal passed");
-            test.succeed();
+            TransferChecks.chemicals(test);
         });
     }
 
@@ -110,7 +124,7 @@ public final class StructureGameTest {
         test.runAfterDelay(130, () -> {
             test.assertTrue(identity("boiler_steam", casing) == null, "Invalid boiler retained steam measurement");
             System.out.println("Questweft boiler steam and invalidation passed");
-            test.succeed();
+            networkTopology(test);
         });
     }
 
@@ -139,11 +153,11 @@ public final class StructureGameTest {
         test.runAfterDelay(160, () -> {
             test.assertTrue(identity("evaporation_output", tile) == null, "Stale brine after dismantling");
             System.out.println("Questweft evaporation and invalidation passed");
-            test.succeed();
+            pipeThroughput(test);
         });
     }
 
-    @GameTest(template = "matrix", timeoutTicks = 140)
+    @GameTest(template = "matrix", timeoutTicks = 320)
     public static void inductionMatrixScope(GameTestHelper test) {
         BlockPos a = new BlockPos(0, 1, 1);
         BlockPos b = new BlockPos(3, 1, 1);
@@ -205,9 +219,119 @@ public final class StructureGameTest {
             test.assertTrue(repaired.reason() == Metrics.Failure.UNKNOWN, "Stale broken structure reason");
             test.assertTrue(repaired.value() == first.getMultiblock()
                     && identity("matrix_energy", second) == first.getMultiblock(), "Reformed ports report separate structures");
+            qioFrequencyScope(test);
+            TransferChecks.start(test);
             System.out.println("Questweft reformed matrix energy and identity passed");
+        });
+    }
+
+    private static void qioFrequencyScope(GameTestHelper test) {
+        BlockPos a = new BlockPos(0, 1, 1);
+        BlockPos b = new BlockPos(2, 1, 1);
+        test.setBlock(a, MekanismBlocks.QIO_DRIVE_ARRAY.getBlock().defaultBlockState());
+        test.setBlock(b, MekanismBlocks.QIO_DRIVE_ARRAY.getBlock().defaultBlockState());
+        TileEntityQIODriveArray first = (TileEntityQIODriveArray) test.getBlockEntity(a);
+        TileEntityQIODriveArray second = (TileEntityQIODriveArray) test.getBlockEntity(b);
+        test.assertTrue(identity("qio_stock", first) == null, "Unlinked QIO endpoint is available");
+        UUID owner = UUID.fromString("00000000-0000-4000-8000-000000000001");
+        UUID other = UUID.fromString("00000000-0000-4000-8000-000000000002");
+        var shared = new FrequencyIdentity("QuestweftTest", false);
+        var distinct = new FrequencyIdentity("QuestweftTest", false);
+        try {
+            first.setFrequency(FrequencyType.QIO, shared, owner);
+            second.setFrequency(FrequencyType.QIO, shared, owner);
+            for (String metric : new String[]{"qio_stock", "qio_capacity", "qio_types", "qio_drives", "qio_type_capacity"}) {
+                Object key = identity(metric, first);
+                test.assertTrue(key != null && key == identity(metric, second), "Shared QIO frequency counted twice");
+            }
+            test.assertTrue(identity("machine_active", first) != identity("machine_active", second), "Local tasks merged");
+            var drive = first.getDriveSlots().get(0);
+            drive.setStack(new ItemStack(mekanism.common.registries.MekanismItems.BASE_QIO_DRIVE.asItem()));
+            var stock = (mekanism.common.content.qio.QIOFrequency) identity("qio_stock", second);
+            ItemStack sample = new ItemStack(Items.IRON_INGOT);
+            test.assertTrue(stock.getAllDrives().size() == 1 && stock.getTotalItemCountCapacity() > 0, "QIO drive not registered");
+            test.assertTrue(stock.massInsert(sample, 64, Action.SIMULATE) == 64 && stock.getTotalItemCount() == 0,
+                    "Simulated QIO insertion mutated stock");
+            test.assertTrue(stock.massInsert(sample, 64, Action.EXECUTE) == 64 &&
+                    stock.massExtract(sample, 10, Action.EXECUTE) == 10 && stock.getTotalItemCount() == 54, "QIO item balance");
+            var removed = drive.extractItem(1, Action.EXECUTE, AutomationType.MANUAL);
+            test.assertTrue(!removed.isEmpty() && stock.getTotalItemCount() == 0 && stock.getAllDrives().isEmpty(), "Stale removed QIO drive");
+            drive.setStack(removed);
+            test.assertTrue(stock.getTotalItemCount() == 54, "Reinstalled QIO drive lost or duplicated stock");
+            System.out.println("Questweft QIO drive removal and restoration passed");
+            second.setFrequency(FrequencyType.QIO, distinct, other);
+            test.assertTrue(identity("qio_stock", second) != null && identity("qio_stock", first) != identity("qio_stock", second),
+                    "Independent private frequencies with the same name merged");
+            first.removeFrequency(FrequencyType.QIO, shared, owner);
+            test.assertTrue(identity("qio_stock", first) == null, "Removed QIO frequency still available");
+        } finally {
+            first.removeFrequency(FrequencyType.QIO, shared, owner);
+            second.removeFrequency(FrequencyType.QIO, distinct, other);
+        }
+    }
+
+    private static void networkTopology(GameTestHelper test) {
+        var left = new BlockPos(0, 1, 1);
+        var middle = left.east();
+        var right = middle.east();
+        for (var pos : new BlockPos[]{left, middle, right}) {
+            test.setBlock(pos, MekanismBlocks.BASIC_UNIVERSAL_CABLE.getBlock().defaultBlockState());
+            test.setBlock(pos.above(), MekanismBlocks.BASIC_PRESSURIZED_TUBE.getBlock().defaultBlockState());
+            test.setBlock(pos.below(), MekanismBlocks.BASIC_LOGISTICAL_TRANSPORTER.getBlock().defaultBlockState());
+        }
+        test.runAfterDelay(15, () -> {
+            var a = identity("cable_nodes", test.getBlockEntity(left));
+            test.assertTrue(a instanceof mekanism.common.content.network.EnergyNetwork energy
+                    && energy.transmittersSize() == 3 && energy.getCapacityAsFloatingLong().longValue() > 0
+                    && a == identity("cable_capacity", test.getBlockEntity(right)), "Cable network mismatch");
+            test.assertTrue(identity("pipe_transfer", test.getBlockEntity(left)) == null, "Cable counted as a pipe");
+            var tube = identity("tube_transfer", test.getBlockEntity(left.above()));
+            test.assertTrue(tube instanceof mekanism.common.content.network.BoxedChemicalNetwork chemical
+                    && chemical.transmittersSize() == 3 && tube == identity("tube_capacity", test.getBlockEntity(right.above())),
+                    "Tube network mismatch");
+            var transport = identity("transporter_nodes", test.getBlockEntity(left.below()));
+            test.assertTrue(transport instanceof mekanism.common.content.network.InventoryNetwork inventory
+                    && inventory.transmittersSize() == 3 && transport == identity("transporter_nodes", test.getBlockEntity(right.below())),
+                    "Transport network mismatch");
+            test.setBlock(middle, Blocks.AIR);
+        });
+        test.runAfterDelay(35, () -> {
+            var a = identity("cable_nodes", test.getBlockEntity(left));
+            var b = identity("cable_nodes", test.getBlockEntity(right));
+            test.assertTrue(a != null && b != null && a != b, "Cable split retained shared identity");
+            test.setBlock(middle, MekanismBlocks.BASIC_UNIVERSAL_CABLE.getBlock().defaultBlockState());
+        });
+        test.runAfterDelay(55, () -> {
+            var a = identity("cable_nodes", test.getBlockEntity(left));
+            test.assertTrue(a != null && a == identity("cable_nodes", test.getBlockEntity(right)), "Cable merge left stale identity");
+            System.out.println("Questweft cable split/merge, tube and transporter shared identities passed");
             test.succeed();
         });
     }
 
+    private static void pipeThroughput(GameTestHelper test) {
+        var inlet = new BlockPos(0, 1, 1);
+        var outlet = inlet.east();
+        var sink = outlet.east();
+        test.setBlock(inlet, MekanismBlocks.BASIC_MECHANICAL_PIPE.getBlock().defaultBlockState());
+        test.setBlock(outlet, MekanismBlocks.BASIC_MECHANICAL_PIPE.getBlock().defaultBlockState());
+        test.setBlock(sink, MekanismBlocks.BASIC_FLUID_TANK.getBlock().defaultBlockState());
+        test.runAfterDelay(15, () -> {
+            var network = (mekanism.common.content.network.FluidNetwork) identity("pipe_transfer", test.getBlockEntity(inlet));
+            test.assertTrue(network != null && network == identity("pipe_nodes", test.getBlockEntity(outlet))
+                    && network.transmittersSize() == 2 && network.getPrevTransferAmount() == 0, "Unexpected idle pipe state");
+            var water = new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250);
+            network.fluidTank.setStack(water);
+            test.assertTrue(network.getPrevTransferAmount() == 0, "Stock changed transfer reading");
+            test.runAfterDelay(1, () -> {
+                mekanism.common.tile.TileEntityFluidTank tank = (mekanism.common.tile.TileEntityFluidTank) test.getBlockEntity(sink);
+                test.assertTrue(network.getPrevTransferAmount() == 250 && tank.fluidTank.getFluidAmount() == 250, "Pipe delivery mismatch");
+                test.runAfterDelay(2, () -> {
+                    test.assertTrue(network.getPrevTransferAmount() == 0, "Stale pipe output");
+                    System.out.println("Questweft pipe delivered 250 mB then returned to idle");
+                    test.succeed();
+                });
+            });
+        });
+    }
 }

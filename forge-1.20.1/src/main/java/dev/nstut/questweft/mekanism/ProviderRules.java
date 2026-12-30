@@ -7,6 +7,16 @@ final class ProviderRules {
     private ProviderRules() {}
 
     static void register() {
+        EditorRules.register("questweft_mekanism:chemical_stock", EditorRules.Kind.TEXT, false, false,
+                "questweft_mekanism.editor.chemical", id -> true);
+        EditorRules.choices("questweft_mekanism:chemical_stock", ChemicalFilters::choices);
+        EditorRules.choices("questweft_mekanism:chemical_production", () -> ChemicalFilters.choices("gas"));
+        EditorRules.choices("questweft_mekanism:chemical_consumption", ChemicalFilters::choices);
+        EditorRules.choices("questweft_mekanism:pigment_extracted", () -> ChemicalFilters.choices("pigment"));
+        EditorRules.choices("questweft_mekanism:slurry_used", () -> ChemicalFilters.choices("slurry"));
+        EditorRules.choices("questweft_mekanism:slurry_cleaned", () -> ChemicalFilters.choices("slurry"));
+        EditorRules.choices("questweft_mekanism:sps_polonium_consumed", () -> java.util.List.of("mekanism:polonium"));
+        EditorRules.choices("questweft_mekanism:sps_antimatter_produced", () -> java.util.List.of("mekanism:antimatter"));
         EditorRules.flag("questweft_mekanism:machine_active");
         EditorRules.flag("questweft_mekanism:miner_active");
         EditorRules.flag("questweft_mekanism:matrix_formed");

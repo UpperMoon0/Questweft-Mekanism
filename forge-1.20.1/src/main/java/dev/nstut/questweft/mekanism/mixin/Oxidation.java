@@ -32,6 +32,6 @@ abstract class Oxidation {
         long amount = machine.gasTank.getStored() - questweft$stock;
         int used = questweft$count - inputSlot.getCount();
         if (amount <= 0 || used <= 0) return;
-        ChemicalEvents.emit(machine, true, new Object(), machine.gasTank.getType().getRegistryName().toString(), amount, new ItemStack(questweft$input, used));
+        ChemicalEvents.emit(machine, true, new Object(), ChemicalEvents.name("gas", machine.gasTank.getType().getRegistryName()), amount, new ItemStack(questweft$input, used));
     }
 }

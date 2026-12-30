@@ -44,6 +44,8 @@ public final class GeneratorGameTest {
             var data = tile.getMultiblock();
             test.assertTrue(data.isFormed() && !data.isBurning(), "Fusion frame did not form cold");
             test.assertTrue(identity("fusion_burning", tile) == data, "No fusion identity");
+            for (String id : new String[]{"fusion_deuterium", "fusion_tritium", "fusion_water", "fusion_steam", "fusion_injection"})
+                test.assertTrue(identity(id, tile) == data, "Missing fusion reading " + id);
             ItemStack fuel = new ItemStack(GeneratorsItems.HOHLRAUM.asItem());
             var tank = fuel.getCapability(Capabilities.GAS_HANDLER).orElse(null);
             test.assertTrue(tank != null, "No hohlraum capability");
@@ -97,6 +99,12 @@ public final class GeneratorGameTest {
         test.runAfterDelay(75, () -> {
             var data = tile.getMultiblock();
             test.assertTrue(!data.isBurning() && data.fuelTank.isEmpty() && data.wasteTank.getStored() == 5, "Fission depletion or waste");
+            for (String id : new String[]{"fission_water", "fission_gas_coolant", "fission_heated", "fission_temperature"})
+                test.assertTrue(identity(id, tile) == data, "Missing fission reading " + id);
+            test.assertTrue(data.fluidCoolantTank.getFluidAmount() + data.heatedCoolantTank.getStored() == 10000,
+                    "Water and steam imbalance");
+            System.out.println("Questweft fission cooling water=" + data.fluidCoolantTank.getFluidAmount()
+                    + " steam=" + data.heatedCoolantTank.getStored() + " waste=" + data.wasteTank.getStored());
             data.setActive(false);
             test.setBlock(new BlockPos(2, 3, 2), Blocks.AIR);
         });
@@ -131,7 +139,16 @@ public final class GeneratorGameTest {
             test.assertTrue(data.isFormed() && data.blades == 6 && data.vents == 1, "Turbine did not form");
             test.assertTrue(identity("turbine_flow", tile) == data, "Turbine identity missing");
             test.assertTrue(data.energyContainer.isEmpty(), "Unpowered turbine credited");
+            for (String id : new String[]{"turbine_power", "turbine_condensate", "turbine_steam"})
+                test.assertTrue(identity(id, tile) == data, "Missing turbine reading " + id);
+            test.assertTrue(data.getProductionRate().isZero(), "Unpowered rate");
             data.gasTank.setStack(new mekanism.api.chemical.gas.GasStack(MekanismGases.STEAM, 10000));
+        });
+        test.runAfterDelay(51, () -> {
+            var data = tile.getMultiblock();
+            test.assertTrue(data.getProductionRate().longValue() > 0 && data.clientFlow > 0, "Idle turbine");
+            System.out.println("Questweft turbine " + data.clientFlow + " mB/t generated "
+                    + data.getProductionRate().longValue() + " J/t");
         });
         test.runAfterDelay(65, () -> {
             var data = tile.getMultiblock();

@@ -11,6 +11,23 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Check the actual binary used by this build without bootstrapping game registries. */
 class HookCompatibilityTest {
+    @Test void cargoHooksUseOneExecutedBoundaryInPinnedMekanism() throws IOException {
+        for (String[] path : new String[][]{
+                {"tile/qio/TileEntityQIOImporter", "tryImport", "addItem", "areItemsStackable"},
+                {"tile/qio/TileEntityQIOExporter$EfficientEjector", "eject", "removeByType", "error"},
+                {"tile/machine/TileEntityDigitalMiner", "tryMineBlock", "setReplace", "add"},
+                {"tile/machine/TileEntityDigitalMiner", "add", "insertItem", "trackOverflow"},
+                {"content/network/transmitter/LogisticalTransporterBase", "onUpdateServer", "addToInventory", "getRejected"}
+        }) {
+            var type = inspect("mekanism/common/" + path[0]);
+            var method = type.methods.stream().filter(m -> m.name.equals(path[1])).findFirst().orElseThrow();
+            var calls = Arrays.stream(method.instructions.toArray()).filter(MethodInsnNode.class::isInstance)
+                    .map(MethodInsnNode.class::cast).map(call -> call.name).toList();
+            assertEquals(1, java.util.Collections.frequency(calls, path[2]), path[0]);
+            assertTrue(calls.indexOf(path[2]) < calls.lastIndexOf(path[3]), path[0]);
+        }
+    }
+
     @Test void pipeAndTubeRatesReadTheCompletedDistributionPass() throws IOException {
         for (String type : new String[]{"FluidNetwork", "BoxedChemicalNetwork"}) {
             ClassNode network = inspect("mekanism/common/content/network/" + type);

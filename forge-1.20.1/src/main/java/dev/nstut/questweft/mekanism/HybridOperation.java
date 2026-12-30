@@ -65,6 +65,8 @@ public final class HybridOperation {
         for (int i = 0; i < operations; i++) {
             Object token = new Object();
             Processing.record(machine, task, token, recipe, consumed, product);
+            Processing.recordUnits(machine, task.equals(FactoryOperation.TASK)
+                    ? "questweft_mekanism:factory_output" : "questweft_mekanism:machine_output", token, recipe, consumed, product);
             ResourceEvents.produced(machine, token, recipe, consumed, product);
         }
     }

@@ -1,9 +1,6 @@
 package dev.nstut.questweft.mekanism;
 
 import dev.nstut.questweft.api.Processing;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
 import mekanism.api.recipes.ItemStackToItemStackRecipe;
 import mekanism.api.recipes.cache.CachedRecipe.OperationTracker;
 import mekanism.api.recipes.ingredients.InputIngredient;
@@ -12,11 +9,9 @@ import mekanism.api.recipes.outputs.IOutputHandler;
 import mekanism.api.inventory.IInventorySlot;
 import mekanism.common.tile.prefab.TileEntityElectricMachine;
 import mekanism.common.tile.base.TileEntityMekanism;
-import mekanism.common.tile.factory.TileEntityItemStackToItemStackFactory;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 
 /** Decorates one lane. Only the actual use/output pair in finishProcessing can publish an event. */
 public final class FactoryOperation implements IInputHandler<ItemStack> {
@@ -25,7 +20,7 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
     private final TileEntityMekanism machine;
     private final IInventorySlot inputSlot;
     private final IInventorySlot outputSlot;
-    private final ItemStackToItemStackRecipe recipe;
+    private final ResourceLocation recipeId;
     private final IInputHandler<ItemStack> input;
     private final IOutputHandler<ItemStack> output;
     private ItemStack consumed = ItemStack.EMPTY;
@@ -37,7 +32,9 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
         this.machine = machine;
         this.inputSlot = inputSlot;
         this.outputSlot = outputSlot;
-        this.recipe = recipe;
+        // 10.4 exposes the actual recipe ID, including synthetic smelting recipes.
+        // Keep it with the lane even if the recipe manager reloads before output commits.
+        this.recipeId = recipe.getId();
         this.input = input;
         this.output = output;
     }
@@ -87,37 +84,16 @@ public final class FactoryOperation implements IInputHandler<ItemStack> {
                 || !Measurements.exactBatch(outputSlot.getCount() - before, stack.getCount(), count)
                 || !ItemStack.isSameItemSameTags(stack, outputSlot.getStack())) return;
 
-        ResourceLocation id = recipeId();
+        ResourceLocation id = recipeId;
         if (id == null) return;
         String task = machine instanceof TileEntityElectricMachine ? MACHINE_TASK : TASK;
         // A speed upgrade can complete more than one operation per lane in the same tick.
         for (int i = 0; i < count; i++) {
             Object token = new Object();
             Processing.record(machine, task, token, id, used, stack);
+            Processing.recordUnits(machine, task.equals(FactoryOperation.TASK)
+                    ? "questweft_mekanism:factory_output" : "questweft_mekanism:machine_output", token, id, used, stack);
             dev.nstut.questweft.api.ResourceEvents.produced(machine, token, id, used, stack);
         }
-    }
-
-    // Mekanism replaces its immutable recipe list on reload, including synthetic vanilla smelting recipes.
-    // Index each of the three factory types only once per list, on the server thread.
-    private record Index(List<ItemStackToItemStackRecipe> list,
-                         Map<ItemStackToItemStackRecipe, ResourceLocation> ids) {}
-    private static final Map<Object, Index> INDEXES = new IdentityHashMap<>();
-
-    static void clearIndexes() {
-        INDEXES.clear();
-    }
-
-    private ResourceLocation recipeId() {
-        var type = machine instanceof TileEntityItemStackToItemStackFactory factory
-                ? factory.getRecipeType() : ((TileEntityElectricMachine) machine).getRecipeType();
-        var list = type.getRecipes(machine.getLevel());
-        Index index = INDEXES.get(type);
-        if (index == null || index.list != list) {
-            index = new Index(list, new IdentityHashMap<>());
-            for (var holder : list) index.ids.put(holder, holder.getId());
-            INDEXES.put(type, index);
-        }
-        return index.ids.get(recipe);
     }
 }

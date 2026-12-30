@@ -4,6 +4,12 @@
   "package": "dev.nstut.questweft.mekanism.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "QioImport",
+    "QioExport",
+    "MinerOutput",
+    "TransportDelivery",
+    "SlurryWashing",
+    "PigmentExtraction",
     "FactoryAccess",
     "FactoryProcessing",
     "MachineProcessing",

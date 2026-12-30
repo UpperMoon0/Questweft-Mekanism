@@ -19,6 +19,9 @@ public final class ChemicalEvents {
     private ChemicalEvents() {}
 
     static void register() {
+        Processing.register("questweft_mekanism:pigment_extracted", "minecraft:item/red_dye");
+        Processing.register("questweft_mekanism:slurry_used", "minecraft:item/iron_ore");
+        Processing.register("questweft_mekanism:slurry_cleaned", "minecraft:item/water_bucket");
         Processing.register(MADE.toString(), "minecraft:item/blaze_powder");
         Processing.register(USED.toString(), "minecraft:item/quartz");
         Processing.register(SPS_OUTPUT.toString(), "minecraft:item/nether_star");
@@ -29,6 +32,15 @@ public final class ChemicalEvents {
             if (!(part.getMultiblock() instanceof SPSMultiblockData) || !part.getMultiblock().isFormed()) return -1;
             return part.isMaster() ? 1 : 0;
         });
+    }
+
+    public static String name(String family, ResourceLocation id) {
+        return ChemicalFilters.name(family, id);
+    }
+
+    public static void transfer(BlockEntity tile, String key, Object token, String chemical, long amount, ItemStack input) {
+        ProcessingTask.quantity(tile, ResourceLocation.parse(QuestweftMekanism.ID + ":" + key), token,
+                null, input, ItemStack.EMPTY, chemical, amount);
     }
 
     public static void emit(BlockEntity tile, boolean production, Object token, String chemical, long amount, ItemStack input) {

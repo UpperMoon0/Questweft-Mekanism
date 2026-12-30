@@ -34,8 +34,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.server.ServerStoppedEvent;
 
 @Mod(QuestweftMekanism.ID)
 public final class QuestweftMekanism {
@@ -47,7 +45,6 @@ public final class QuestweftMekanism {
     public QuestweftMekanism() {
         IEventBus bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener(this::setup);
-        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> FactoryOperation.clearIndexes());
     }
 
     private void setup(FMLCommonSetupEvent event) {
@@ -55,6 +52,12 @@ public final class QuestweftMekanism {
             ProviderRules.register();
             TransportMetrics.register();
             Processing.register(FactoryOperation.TASK, FACTORY);
+            Processing.registerUnits(ID + ":factory_output", FACTORY);
+            Processing.registerUnits(ID + ":machine_output", FACTORY);
+            Processing.registerUnits(ID + ":transporter_delivery", FACTORY);
+            Processing.registerUnits(ID + ":qio_import", FACTORY);
+            Processing.registerUnits(ID + ":qio_export", FACTORY);
+            Processing.registerUnits(ID + ":miner_output", FACTORY);
             ChemicalEvents.register();
             Processing.register(FactoryOperation.MACHINE_TASK, FACTORY);
             register("machine_active", FACTORY, (tile, filter) ->
@@ -64,6 +67,9 @@ public final class QuestweftMekanism {
             register("factory_lanes", FACTORY, QuestweftMekanism::factoryLanes);
             register("factory_usage", POWER, (tile, filter) ->
                     tile instanceof TileEntityFactory<?> factory && matches(tile, filter) ? factory.getLastUsage().longValue() : -1);
+            register("energy_input", POWER, (tile, filter) ->
+                    tile instanceof TileEntityMekanism machine && matches(tile, filter)
+                            && !machine.getEnergyContainers(null).isEmpty() ? machine.getInputRate().longValue() : -1);
             register("miner_active", "minecraft:item/diamond_pickaxe", (tile, filter) ->
                     tile instanceof TileEntityDigitalMiner miner && filter.isEmpty() ? flag(miner.getActive()) : -1);
             Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle",
@@ -174,35 +180,39 @@ public final class QuestweftMekanism {
     }
 
     static long chemicalStock(BlockEntity tile, String filter) {
-        ResourceLocation id = ResourceLocation.tryParse(filter);
-        if (id == null) return Metrics.unavailable(Failure.FILTER);
+        int slash = filter.indexOf('/');
+        boolean typed = slash > 0 && slash < filter.indexOf(':');
+        String family = typed ? filter.substring(0, slash) : "";
+        ResourceLocation id = ResourceLocation.tryParse(typed ? filter.substring(slash + 1) : filter);
+        if (id == null || family.isEmpty() && ChemicalFilters.matches(id) != 1)
+            return Metrics.unavailable(Failure.FILTER);
         Object storage = storageIdentity(tile);
         MultiblockData data = storage instanceof MultiblockData structure ? structure : null;
         TileEntityMekanism machine = storage instanceof TileEntityMekanism device ? device : null;
         if (data == null && machine == null) return -1;
         long amount = -1;
         // Legacy chemical registries are separate. Ambiguous IDs cannot be attributed.
-        if (MekanismAPI.gasRegistry().containsKey(id)) {
+        if ((family.isEmpty() || family.equals("gas")) && MekanismAPI.gasRegistry().containsKey(id)) {
             var chemical = MekanismAPI.gasRegistry().getValue(id);
-            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
+            if (chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
             var tanks = data == null ? machine.getGasTanks(null) : data.getGasTanks(null);
             amount = Measurements.total(tanks, tank -> tank.getStack().getType() == chemical ? tank.getStored() : 0);
         }
-        if (MekanismAPI.infuseTypeRegistry().containsKey(id)) {
+        if ((family.isEmpty() || family.equals("infusion")) && MekanismAPI.infuseTypeRegistry().containsKey(id)) {
             var chemical = MekanismAPI.infuseTypeRegistry().getValue(id);
-            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
+            if (chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
             var tanks = data == null ? machine.getInfusionTanks(null) : data.getInfusionTanks(null);
             amount = Measurements.total(tanks, tank -> tank.getStack().getType() == chemical ? tank.getStored() : 0);
         }
-        if (MekanismAPI.pigmentRegistry().containsKey(id)) {
+        if ((family.isEmpty() || family.equals("pigment")) && MekanismAPI.pigmentRegistry().containsKey(id)) {
             var chemical = MekanismAPI.pigmentRegistry().getValue(id);
-            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
+            if (chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
             var tanks = data == null ? machine.getPigmentTanks(null) : data.getPigmentTanks(null);
             amount = Measurements.total(tanks, tank -> tank.getStack().getType() == chemical ? tank.getStored() : 0);
         }
-        if (MekanismAPI.slurryRegistry().containsKey(id)) {
+        if ((family.isEmpty() || family.equals("slurry")) && MekanismAPI.slurryRegistry().containsKey(id)) {
             var chemical = MekanismAPI.slurryRegistry().getValue(id);
-            if (amount >= 0 || chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
+            if (chemical == null || chemical.isEmptyType()) return Metrics.unavailable(Failure.FILTER);
             var tanks = data == null ? machine.getSlurryTanks(null) : data.getSlurryTanks(null);
             amount = Measurements.total(tanks, tank -> tank.getStack().getType() == chemical ? tank.getStored() : 0);
         }

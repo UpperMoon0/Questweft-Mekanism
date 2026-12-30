@@ -12,6 +12,30 @@ final class GeneratorMetrics {
     private GeneratorMetrics() {}
 
     static void registerAll() {
+        structure("fusion_deuterium", "minecraft:item/blaze_powder", FusionReactorMultiblockData.class,
+                r -> r.deuteriumTank.getStored());
+        structure("fusion_tritium", "minecraft:item/blaze_powder", FusionReactorMultiblockData.class,
+                r -> r.tritiumTank.getStored());
+        structure("fusion_water", "minecraft:item/blaze_powder", FusionReactorMultiblockData.class,
+                r -> r.waterTank.getFluidAmount());
+        structure("fusion_steam", "minecraft:item/blaze_powder", FusionReactorMultiblockData.class,
+                r -> r.steamTank.getStored());
+        structure("fusion_injection", "minecraft:item/blaze_powder", FusionReactorMultiblockData.class,
+                r -> r.getInjectionRate());
+        structure("fission_water", "minecraft:item/blaze_rod", FissionReactorMultiblockData.class,
+                r -> r.fluidCoolantTank.getFluidAmount());
+        structure("fission_gas_coolant", "minecraft:item/blaze_rod", FissionReactorMultiblockData.class,
+                r -> r.gasCoolantTank.getStored());
+        structure("fission_heated", "minecraft:item/blaze_rod", FissionReactorMultiblockData.class,
+                r -> r.heatedCoolantTank.getStored());
+        structure("fission_temperature", "minecraft:item/blaze_rod", FissionReactorMultiblockData.class,
+                r -> Measurements.whole(r.heatCapacitor.getTemperature()));
+        structure("turbine_power", "minecraft:item/feather", TurbineMultiblockData.class,
+                r -> r.getProductionRate().longValue());
+        structure("turbine_condensate", "minecraft:item/feather", TurbineMultiblockData.class,
+                r -> r.ventTank.getFluidAmount());
+        structure("turbine_steam", "minecraft:item/feather", TurbineMultiblockData.class,
+                r -> r.gasTank.getStored());
         structure("fusion_plasma", "minecraft:item/blaze_powder", FusionReactorMultiblockData.class,
                 reactor -> Measurements.whole(reactor.getPlasmaTemp()));
         structure("fusion_case", "minecraft:item/blaze_powder", FusionReactorMultiblockData.class,
