@@ -1,6 +1,6 @@
 # Questweft Mekanism workshop
 
-Use a disposable world with the [matching dependencies](../README.md). These chapters are preview fixtures awaiting in-game import checks. The loose SNBT files beside this guide are task fragments for manual editing.
+Use a disposable world with the [matching dependencies](../README.md). See the [shared chapter imports and native editor captures](https://github.com/UpperMoon0/Questweft/blob/feat/initial-implementation/docs/evidence/pantry/README.md) for the tested builds. The import check covers the task definition and editor display. The loose SNBT files beside this guide are task fragments for manual editing.
 
 ## Install one chapter
 
