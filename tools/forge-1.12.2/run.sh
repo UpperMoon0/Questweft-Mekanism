@@ -32,6 +32,6 @@ for jar in "$tools"/mods/*.jar; do
 done
 if [[ -n ${CORE_JAR:-} ]]; then cp "$CORE_JAR" mods/; fi
 sha256sum mods/*.jar
-timeout 100 "$JAVA_HOME/bin/java" -XX:TieredStopAtLevel=1 -Xms512m -Xmx1300m -jar forge-*.jar nogui > trial.log 2>&1
+timeout 240 "$JAVA_HOME/bin/java" -XX:TieredStopAtLevel=1 -Xms512m -Xmx1300m -jar forge-*.jar nogui > trial.log 2>&1
 grep 'PARITY ' trial.log
 grep -q 'PARITY PASS' trial.log

@@ -49,3 +49,7 @@ A chest at x=2061 supplies seven diamonds to a three-transporter line ending at 
 In the KIzASRO5 binary, TransporterImpl.update calls InventoryUtils.putStackInInventory at bytecode offset 452 and TransitResponse.getRejected at 464. The hook wraps that single destination write and counts the response's getSendingAmount. It preserves the response. A missing hook makes the reading unavailable. The per-network weak keys retain no reference through the window values. The rolling window covers twenty completed world ticks. Reload starts a new window. Topology changes that retain the same network object may preserve its recent deliveries. Returns and circulation count as gross movement. The hook does not attest to a specific customer's order.
 
 The earlier trial scope excluded transport. This run covers logistical items. Powered cable, fluid pipe, gas tube under load and miner delivery remain separate checks.
+
+## Chemical filters and absent Generators
+
+[Installed run](filters.txt) on core 169c856 with GENERATORS=0 checks four imported terms. Both chemical recipe filters and the crystallizer's item input were rejected with the specific field to clear. The oxidizer's clay ball input remained valid and earned 125 oxygen units. Invalid terms earned zero. The full 550-tick saw, matrix and transport suite passed again. The first attempt reached the old 100-second launcher cutoff during processing on the shared host. Only the fixture deadline was increased to 240 seconds.

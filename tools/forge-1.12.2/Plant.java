@@ -101,6 +101,18 @@ public final class Plant {
         Quest primary = stage(chapter, 7, "questweft:item_production", "minecraft:stick", 3, null);
         stage(chapter, 8, "questweft:item_production", "minecraft:apple", 1000, machine);
         stage(chapter, 9, "questweft:item_production", "minecraft:apple", 1000, primary);
+        for (int i=10;i<=13;i++) {
+            String type = "questweft_mekanism:chemical_" + (i<12 ? "production" : "consumption");
+            ProcessingTask gas = (ProcessingTask)stage(chapter,i,type,"oxygen",1000,null).tasks.get(0);
+            NBTTagCompound tag = new NBTTagCompound();
+            gas.writeData(tag);
+            if (i==10 || i==12) tag.setString("recipe", "minecraft:stick");
+            if (i==11 || i==13) tag.setString("input","minecraft:clay_ball");
+            gas.readData(tag);
+            String error=gas.problem();
+            System.out.println("PARITY gas filter "+i+" validation="+(error.isEmpty() ? "OK" : error));
+            check(i==11 ? error.isEmpty() : error.equals(i==13 ? "Clear unsupported input filter" : "Clear unsupported recipe filter"),"gas filter "+i);
+        }
         file.refreshIDMap();
         for (short id : new short[]{TEAM, RIVAL}) {
             Universe u = Universe.get();
@@ -195,6 +207,12 @@ public final class Plant {
         check(world.isBlockLoaded(ORIGIN, false) && !saw.isInvalid(), "fixture chunk unloaded");
         ((IStrictEnergyStorage)saw).setEnergy(100000);
         ((IStrictEnergyStorage)oxidizer).setEnergy(100000);
+        if (ticks == 22) {
+            Object token = new Object();
+            String key = "questweft_mekanism:chemical_production";
+            dev.nstut.questweft.api.Processing.record(oxidizer, key, token, null, ItemStack.EMPTY, new ItemStack(Items.BRICK));
+            check(progress(TEAM,3)==0, "generic quantity");
+        }
         if (ticks == 30) {
             check(a.structure != null && a.structure == b.structure, "ports");
             a.setEnergy(5120);
@@ -231,6 +249,8 @@ public final class Plant {
             ((IInventory)saw).setInventorySlotContents(0, new ItemStack(Items.BRICK));
         }
         if (ticks == 550) {
+            check(progress(TEAM,10)==0 && progress(TEAM,11)==125 && progress(TEAM,12)==0 && progress(TEAM,13)==0, "filter credit");
+            System.out.println("PARITY staleFilters=0 oxideInput=125");
             check(progress(TEAM,0)==2 && progress(TEAM,1)==6 && progress(TEAM,2)==4 && progress(TEAM,5)==10, "open goals after two");
             check(progress(TEAM,8)==2 && progress(TEAM,9)==2, "second operation unlock");
             check(((IInventory)saw).getStackInSlot(2).getCount()==6 && ((IInventory)saw).getStackInSlot(4).getCount()==9, "final slots");
