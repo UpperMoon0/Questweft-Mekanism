@@ -556,7 +556,7 @@ public final class MekanismGameTest {
         });
     }
 
-    @GameTest(template = "matrix", timeoutTicks = 470)
+    @GameTest(template = "matrix", timeoutTicks = 805)
     public static void chemicalStorage(GameTestHelper test) {
         BlockPos pos = new BlockPos(1, 1, 1);
         test.setBlock(pos, MekanismBlocks.BASIC_CHEMICAL_TANK.defaultState());
@@ -628,10 +628,46 @@ public final class MekanismGameTest {
                     "Miner mismatch pending=" + miner.getToMine() + " inventory=" + gold + " ledger=" + team.getProgress(output));
             System.out.println("DIGITAL_MINER scan=2 unpowered=0 full=0 mined=" + gold
                     + " team=" + team.getProgress(output) + " wrong=0 rival=0");
-            link(test, team.getTeamId(), null);
             output.deleteSelf();
             wrong.deleteSelf();
-            test.succeed();
+            miner.reset();
+            // Vanilla potted dandelions drop two distinct stacks per block.
+            var pots = new mekanism.common.content.miner.MinerTagFilter();
+            pots.setTagName("minecraft:flower_pots");
+            miner.getFilterManager().addFilter(pots);
+            for (var place : java.util.List.of(pos.below(), pos.below().east())) {
+                test.setBlock(place.below(), Blocks.STONE);
+                test.setBlock(place, Blocks.POTTED_DANDELION);
+            }
+            slots.stream().skip(1).forEach(slot -> slot.setStack(ItemStack.EMPTY));
+            var sequence = new Quest(726206, quest.getChapter());
+            var settings = new net.minecraft.nbt.CompoundTag();
+            settings.putBoolean("require_sequential_tasks", true);
+            sequence.readData(settings, test.getLevel().registryAccess());
+            var flower = transitTask(test, sequence, 726207, ItemTransit.MINED, "", 1);
+            var dependent = transitTask(test, sequence, 726208, ItemTransit.MINED, "");
+            var open = transitTask(test, quest, 726209, ItemTransit.MINED, "");
+            var filtered = transitTask(test, quest, 726210, ItemTransit.MINED, "minecraft:dandelion");
+            energy.setEnergy(energy.getMaxEnergy());
+            miner.start();
+            for (int tick = 450; tick <= 750; tick += 25)
+                test.runAtTickTime(tick, () -> energy.setEnergy(energy.getMaxEnergy()));
+            test.runAtTickTime(780, () -> {
+                long flowers = slots.stream().filter(slot -> slot.getStack().is(Items.DANDELION)).mapToLong(s -> s.getCount()).sum();
+                long containers = slots.stream().filter(slot -> slot.getStack().is(Items.FLOWER_POT)).mapToLong(s -> s.getCount()).sum();
+                System.out.println("MINER_BATCH flowers=" + flowers + " pots=" + containers + " open=" + team.getProgress(open)
+                        + " dependent=" + team.getProgress(dependent) + " filtered=" + team.getProgress(filtered)
+                        + " pending=" + miner.getToMine());
+                test.assertTrue(miner.getToMine() == 0 && flowers == 2 && containers == 2 && team.getProgress(flower) == 1
+                        && team.getProgress(dependent) == 2 && team.getProgress(open) == 4 && team.getProgress(filtered) == 2
+                        && rival.getProgress(open) == 0, "One block must not advance its newly unlocked dependent");
+                link(test, team.getTeamId(), null);
+                dependent.deleteSelf();
+                flower.deleteSelf();
+                open.deleteSelf();
+                filtered.deleteSelf();
+                test.succeed();
+            });
         });
     }
 
