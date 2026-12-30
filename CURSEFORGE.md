@@ -4,6 +4,8 @@ Turn a working Mekanism installation into FTB Quests objectives. Challenge a tea
 
 Forge 1.16.5 adds nine optional Generators readings for fusion tanks, fission coolant and turbine steam and production. Its freight chapter covers QIO transfers, transporter deliveries and stored mining drops.
 
+Forge 1.20.1 lets teams wash dirty slurry, extract pigment and count primary items produced across factory lanes. Track QIO imports and exports separately or count items accepted at the end of a transporter line. Moving the same items repeatedly can advance transfer objectives.
+
 Authors configure thresholds, filters and duration in the FTB Quests editor. Players link their own loaded machines with the Quest Linker. Operators can bind existing machines. The measurements distinguish stored resources, energy transfer and machine activity.
 
 Requires Questweft, Mekanism and FTB Quests with their dependencies on both client and server. See the [installation guide](https://github.com/UpperMoon0/Questweft-Mekanism) for compatible builds and the [NsTut Discord](https://discord.gg/4vD9WuT2As) for help.

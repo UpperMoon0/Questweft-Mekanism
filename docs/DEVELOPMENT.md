@@ -52,7 +52,9 @@ Run the project from the version directory, with Questweft 0.0.1 available in th
 | Forge 1.20.1 with matching Generators | `../gradlew runGameTestServer -Pacceptance -PwithGenerators` | 7 required tests passed |
 | Forge 1.16.5 · Mekanism 10.1.2.457 | `../gradlew runClient -Pacceptance` | `QUESTWEFT_STRUCTURES_16_OK` |
 
-On Forge 1.20.1 the four structures are the SPS, evaporation plant, boiler and Induction Matrix. The optional three tests are fission, fusion and turbine. The matrix test replaces the broken casing, reads the remaining charge and checks both ports resolve to the same reformed structure.
+For Forge 1.20.1 follow the [workshop reproduction steps](evidence/1.20.1/mekanism.md#run-the-checks) for both profiles. Import the chapter first and follow the generated Jar-in-Jar metadata workaround for the unpacked development run. Keep the nested dependency and metadata in distributed JARs. The recorded runs on `d9aaed5` passed four required tests without Generators and seven with it, including washing, pigment extraction and blocked transfers.
+
+In the earlier Forge 1.20.1 fixture the four structures were the SPS, evaporation plant, boiler and Induction Matrix. The optional three tests are fission, fusion and turbine. The matrix test replaces the broken casing, reads the remaining charge and checks both ports resolve to the same reformed structure.
 
 Forge 47.4.21, Java 17, Mekanism and Generators 10.4.16.80, Questweft 0.0.1 and the pinned FTB dependencies passed all seven required tests at `10c2972`. The run reused the ForgeGradle game command and compiled classes in a fresh flat world. The profile now seeds flat terrain under `build/structure-acceptance` to avoid generating normal terrain and ore veins before testing. The log in `logs/latest.log` under that directory must contain `All 7 required tests passed` with Generators. The matrix retained 5,120 J on reformation. Boiler, evaporation, turbine, fission, fusion and SPS each passed both operation and invalidation checks.
 
