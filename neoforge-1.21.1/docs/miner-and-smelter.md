@@ -55,3 +55,24 @@ MINER_BATCH flowers=2 pots=2 open=4 dependent=2 filtered=2 pending=0
 5a7b483cbc9dd28c64091d6def2606a280d4e585b54cea159bdbbeb30430e82c  questweft_mekanism-neoforge-1.21.1-0.0.1.jar
 add56c8c05f28a05dc2a97126d60b64e4279126c0ca8e946ace25d2db81bbd11  questweft-neoforge-1.21.1-0.0.1.jar
 ```
+
+## Chemical task boundaries and partial dependencies
+
+Revision 36ba3c5 extends chemicalReactions with native FTB tasks. Link an oxidizer and crystallizer to one team. The fixture sends a generic item-only Processing.record callback for the chemical production ID. A wildcard chemical task must stay at zero. Native oxidation of one coal must then give both the wildcard and the carbon filter 10 mB.
+
+Feed the crystallizer 200 mB of clean iron slurry. The first partial credit toward a 500 mB consumption goal starts its quest. An open item-production task gains one iron crystal. A second item-production task with FTB one_started dependency on the consumption quest unlocks but waits for a new operation. Feed another 200 mB. The open task reaches two and the dependent task reaches one. These are two independent machines with directly supplied inputs, without an automated transfer between them.
+
+The old core with SHA-256 prefix add56c8c failed the first-operation check with open=1 and dependent=1. The updated core passed both profiles below. Reproduce with the same GameTest commands, first without and then with Generators.
+
+```text
+CHEMICAL_STARTED carbon=10 consumed=200 open=1 dependent=0 unlocked=true
+CHEMICAL_GUARD item=0 nativeMB=10
+CHEMICAL_NEXT consumed=400 open=2 dependent=1
+[04:17:12] [Server thread/INFO] [minecraft/GameTestServer]: All 16 required tests passed :)
+CHEMICAL_STARTED carbon=10 consumed=200 open=1 dependent=0 unlocked=true
+CHEMICAL_GUARD item=0 nativeMB=10
+CHEMICAL_NEXT consumed=400 open=2 dependent=1
+[04:18:40] [Server thread/INFO] [minecraft/GameTestServer]: All 19 required tests passed :)
+5a7b483cbc9dd28c64091d6def2606a280d4e585b54cea159bdbbeb30430e82c  questweft_mekanism-neoforge-1.21.1-0.0.1.jar
+bdcf85076ab6590ad592c31e430f97f1a7a096b4672cbdb445ac7df368f16f77  questweft-neoforge-1.21.1-0.0.1.jar
+```
