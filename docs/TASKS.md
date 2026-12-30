@@ -155,6 +155,10 @@ The core editor can combine a processing count with a rolling window. For a thro
 - Binding authorizes a location and block type. A replacement of the same type or a change to a QIO frequency may change whose resources are visible. Use operator-controlled assignments and revoke them before ownership changes. Bind a QIO component only when its full frequency is in scope.
 - For a machine activity task, specify the exact block when identity matters. Different machine types use their active flag for different purposes.
 
+## Chemical selector recovery on Forge 1.12.2
+
+For a saved oxidizer or crystallizer goal, clear recipe filters that the provider cannot observe. Clear the crystallizer item input too. The [installed run without Generators](evidence/1.12.2/README.md#chemical-filters-and-absent-generators) rejected those three stale configurations. A clay ball input on the oxidizer earned 125 oxygen units.
+
 ## Transporter arrivals on Forge 1.12.2
 
 Link a logistical transporter, select `transporter_insertions` and leave the filter blank. The last 20 completed ticks include inventory acceptances across the network. A blocked offer and an item still in flight contribute zero. Recirculation can count an item again. Restart clears the window. See the [physical chest trial](evidence/1.12.2/transporter.txt).
