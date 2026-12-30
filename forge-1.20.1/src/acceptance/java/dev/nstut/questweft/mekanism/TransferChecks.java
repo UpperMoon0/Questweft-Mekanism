@@ -50,9 +50,58 @@ final class TransferChecks {
         tag.putLong("count", name.equals("slurry_used") ? 32 : 1000);
         tag.putString("scope", "LINKED");
         tag.putString("output", filter);
+        if (name.startsWith("slurry_") || name.equals("pigment_extracted")) {
+            tag.putString("recipe", "example:obsolete");
+            tag.putString("input", name.equals("pigment_extracted") ? "minecraft:red_dye" : "minecraft:stone");
+        }
         task.readData(tag);
         task.onCreated();
         return task;
+    }
+
+    private static void staleFilters(GameTestHelper test, Quest quest) {
+        var tag = new CompoundTag();
+        tag.putString("recipe", "example:obsolete");
+        tag.putString("input", "minecraft:red_dye");
+        tag.putString("output", "mekanism:red");
+        tag.putLong("count", 256);
+        // A generic processing task uses the same wire layout and can still write obsolete values.
+        var sender = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_mekanism:machine_processing"))
+                .createTask(62920, quest);
+        sender.readData(tag);
+        var preserved = new CompoundTag();
+        sender.writeData(preserved);
+        test.assertTrue(preserved.getString("recipe").equals("example:obsolete")
+                && preserved.getString("input").equals("minecraft:red_dye"), "Valid machine filters lost");
+        for (String name : java.util.List.of("chemical_production", "chemical_consumption", "pigment_extracted",
+                "slurry_used", "slurry_cleaned", "sps_polonium_consumed", "sps_antimatter_produced",
+                "qio_import", "qio_export", "transporter_delivery", "miner_output")) {
+            var target = TaskTypes.TYPES.get(ResourceLocation.parse("questweft_mekanism:" + name))
+                    .createTask(62921, quest);
+            boolean item = switch (name) {
+                case "chemical_production", "pigment_extracted", "qio_import", "qio_export", "transporter_delivery" -> true;
+                default -> false;
+            };
+            for (boolean network : new boolean[]{false, true}) {
+                if (network) {
+                    var packet = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+                    try {
+                        sender.writeNetData(packet);
+                        target.readNetData(packet);
+                        test.assertTrue(!packet.isReadable(), "Extra filter packet bytes");
+                    } finally {
+                        packet.release();
+                    }
+                } else target.readData(tag);
+                var normalized = new CompoundTag();
+                target.writeData(normalized);
+                test.assertTrue(normalized.getString("recipe").isEmpty()
+                        && normalized.getString("input").equals(item ? "minecraft:red_dye" : "")
+                        && normalized.getString("output").equals("mekanism:red") && normalized.getLong("count") == 256,
+                        "Unsupported filters persisted on " + name + " network=" + network);
+            }
+        }
+        System.out.println("Questweft 11 provider filter rules passed NBT and wire, valid machine filters preserved");
     }
 
     static void chemicals(GameTestHelper test) {
@@ -63,6 +112,7 @@ final class TransferChecks {
         chapter.onCreated();
         var quest = new Quest(62902, chapter);
         quest.onCreated();
+        staleFilters(test, quest);
         var clean = task(quest, 62903, "slurry_cleaned", "mekanism:clean_iron");
         var dirty = task(quest, 62904, "slurry_used", "mekanism:dirty_iron");
         var pigment = task(quest, 62905, "pigment_extracted", "mekanism:red");

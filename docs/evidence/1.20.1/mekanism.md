@@ -65,3 +65,19 @@ Unverified scenarios include a live Digital Miner excavation, a continuous spent
 The [base profile](transactions.log.txt) passed all four GameTests with Generators absent. One raw iron produced one smelter operation and one ingot. A blocked QIO exporter moved nothing, then delivered the 12 imported ingots after clearance. The transporter pair delivered five ingots after its blocked attempt. A red dye yielded 256 mB pigment. The imported chapter progressed from 32/0 to 32/1 as the open clean slurry counter went from 32 to 33. Rival credits stayed at zero. The regular build passed 19 JUnit checks.
 
 The [matching Generators profile](generators.log.txt) repeated the imported workshop, transfer and chemical checks on the same Forge sources as `d9aaed5` and passed all seven GameTests. This profile used an independent flat world and the same staged core as the base profile.
+
+## Supported filters on stored and synced tasks
+
+Use a matching Forge 1.20.1 core with `EditorRules.noRecipe`. Providers register filter support during common setup. Older chapters with unsupported selectors can leave an otherwise valid objective permanently at zero. On loading NBT and receiving a task packet, the core clears selectors which the corresponding event cannot supply. The editor hides the same fields. Keep a backup before saving an older chapter.
+
+| Objective | Recipe selector | Item input selector |
+|---|---|---|
+| `chemical_production`, `pigment_extracted` | Cleared | Retained for the observed oxidizer or extractor input |
+| `chemical_consumption`, `slurry_used`, `slurry_cleaned`, `sps_polonium_consumed`, `sps_antimatter_produced` | Cleared | Cleared because these events report tank changes |
+| `qio_import`, `qio_export`, `transporter_delivery` | Cleared | Retained for the moved item |
+| `miner_output` | Cleared | Cleared because drops provide no consumed item |
+| `machine_processing`, `factory_processing` | Retained | Retained |
+
+The [live filter fixture](../../../forge-1.20.1/src/acceptance/java/dev/nstut/questweft/mekanism/TransferChecks.java) reads obsolete fields from NBT and again from a processing-task packet. It checks all 11 affected IDs, keeps the configured output and count, and checks a normal machine control. It then runs the washer with an obsolete recipe and stone input selector, and the pigment extractor with an obsolete recipe and a valid dye selector.
+
+The [filter regression run](filters.log.txt) passed 7/7 GameTests with Generators. All 11 providers passed NBT and packet checks. The washer and extractor still produced 32 mB clean slurry and 256 mB red pigment after reading the stale fields. The standalone smelter and both imported quests also passed. The production build passed all 19 unit tests.

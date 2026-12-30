@@ -9,6 +9,14 @@ final class ProviderRules {
     static void register() {
         EditorRules.register("questweft_mekanism:chemical_stock", EditorRules.Kind.TEXT, false, false,
                 "questweft_mekanism.editor.chemical", id -> true);
+        // Oxidation and pigment extraction observe an actual consumed item. The other
+        // chemical counters observe only tank deltas. None of these events carries a recipe ID.
+        for (String id : java.util.List.of("chemical_production", "pigment_extracted",
+                "qio_import", "qio_export", "transporter_delivery"))
+            EditorRules.noRecipe("questweft_mekanism:" + id, true);
+        for (String id : java.util.List.of("chemical_consumption", "slurry_used", "slurry_cleaned",
+                "sps_polonium_consumed", "sps_antimatter_produced", "miner_output"))
+            EditorRules.noRecipe("questweft_mekanism:" + id, false);
         EditorRules.choices("questweft_mekanism:chemical_stock", ChemicalFilters::choices);
         EditorRules.choices("questweft_mekanism:chemical_production", () -> ChemicalFilters.choices("gas"));
         EditorRules.choices("questweft_mekanism:chemical_consumption", ChemicalFilters::choices);
