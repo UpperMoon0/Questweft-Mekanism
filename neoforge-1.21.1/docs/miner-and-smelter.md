@@ -36,3 +36,22 @@ DIGITAL_MINER scan=2 unpowered=0 full=0 mined=2 team=2 wrong=0 rival=0
 2d70536c20b4506b9ccbb894df70ddeb210e8470095feb934fd9b0b975100a52  questweft_mekanism-neoforge-1.21.1-0.0.1.jar
 74593ad858af75ff17fb29929b22ca03bbed75d73c92368976c12fefef151e06  questweft-neoforge-1.21.1-0.0.1.jar
 ```
+
+## Multiple drops from a single block
+
+Revision c47f702 requires Questweft core with Processing.recordBatch. All accepted drops from one call to TileEntityDigitalMiner.add share a single task update. To reproduce, run the same commands above with the new core. After the gold test, reset the miner, give it empty slots, refresh its energy every 25 ticks and use a minecraft:flower_pots filter on two potted dandelions. Both vanilla blocks drop a flower and a pot. The first block completes a one-item prerequisite. Only the second block contributes to its dependent task. A parallel task counts all four items and a filtered task counts the two dandelions. A rival team receives zero.
+
+The first trial supplied intermittent power and limited free slots. Only one pot and one flower were present at the checkpoint. The final fixture supplies sustained power and ample space to exercise both blocks. The following results cover 21 passing JVM tests and the dedicated server profiles with Generators absent then present. The [separate three-boot test](../../tools/generators-1.21.1/README.md) checks installed removal and restoration on the earlier adapter.
+
+```text
+GENERATOR_TASKS loaded=false checked=19
+DIGITAL_MINER scan=2 unpowered=0 full=0 mined=2 team=2 wrong=0 rival=0
+MINER_BATCH flowers=2 pots=2 open=4 dependent=2 filtered=2 pending=0
+[04:03:25] [Server thread/INFO] [minecraft/GameTestServer]: All 16 required tests passed :)
+GENERATOR_TASKS loaded=true checked=19
+DIGITAL_MINER scan=2 unpowered=0 full=0 mined=2 team=2 wrong=0 rival=0
+MINER_BATCH flowers=2 pots=2 open=4 dependent=2 filtered=2 pending=0
+[04:04:24] [Server thread/INFO] [minecraft/GameTestServer]: All 19 required tests passed :)
+5a7b483cbc9dd28c64091d6def2606a280d4e585b54cea159bdbbeb30430e82c  questweft_mekanism-neoforge-1.21.1-0.0.1.jar
+add56c8c05f28a05dc2a97126d60b64e4279126c0ca8e946ace25d2db81bbd11  questweft-neoforge-1.21.1-0.0.1.jar
+```
