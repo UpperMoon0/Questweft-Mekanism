@@ -33,6 +33,7 @@ server-port=0
 online-mode=false
 view-distance=3
 level-type=flat
+generator-settings={"biome":"minecraft:plains","layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"structures":{"structures":{}}}
 generate-structures=false
 level-seed=1048576
 spawn-protection=0
@@ -45,14 +46,16 @@ echo "{ version: 13 }" >config/ftbquests/quests/data.snbt
 cp "$base"/docs/evidence/1.16.5/chapters/*.snbt config/ftbquests/quests/chapters/
 touch disposable-only
 options=()
-if [[ -z ${GENERATORS:-} ]]; then
-timeout 240s "$JAVA8/bin/java" -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -Xmx2g -Dq16.checkpoint=true -jar forge-1.16.5-36.2.42.jar nogui >../checkpoint.log 2>&1
+if [[ ${Q16_LINES:-} == 1 ]]; then
+    options=(-Dq16.lines=true)
+elif [[ -z ${GENERATORS:-} ]]; then
+timeout 240s "$JAVA8/bin/java" -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -Xmx960m -Dq16.checkpoint=true -jar forge-1.16.5-36.2.42.jar nogui >../checkpoint.log 2>&1
     grep 'Q16_SAVED' ../checkpoint.log
     cp world/ftbquests/7bbdb0b1-1967-335b-be5d-3c1a10fe3328.snbt ../checkpoint.snbt
     options=(-Dq16.resume=true)
 fi
-timeout 240s "$JAVA8/bin/java" -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -Xmx2g "${options[@]}" -jar forge-1.16.5-36.2.42.jar nogui >../run.log 2>&1
+timeout 240s "$JAVA8/bin/java" -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -Xmx960m "${options[@]}" -jar forge-1.16.5-36.2.42.jar nogui >../run.log 2>&1
 grep 'Q16_' ../run.log
 grep -q 'Q16_PASS' ../run.log
-test "$(grep -c Q16_EXAMPLE ../run.log)" = 3
+if [[ ${Q16_LINES:-} == 1 ]]; then grep -q 'Q16_PASS lines' ../run.log; else test "$(grep -c Q16_EXAMPLE ../run.log)" = 3; fi
 grep -q 'Stopping server' ../run.log

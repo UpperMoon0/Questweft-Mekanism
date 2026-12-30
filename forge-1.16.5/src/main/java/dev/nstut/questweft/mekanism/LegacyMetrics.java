@@ -82,7 +82,13 @@ public final class LegacyMetrics {
         spsRate("sps_consumption", false);
         if (ModList.get().isLoaded("mekanismgenerators")) GeneratorMetrics.registerAll();
         machine("factory_lanes", LegacyMetrics::factoryLanes);
-        Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle", LegacyMetrics::chemical, LegacyMetrics::stockIdentity);
+        Metrics.register(ID + ":chemical_stock", "minecraft:item/glass_bottle", LegacyMetrics::chemical,
+                LegacyMetrics::stockIdentity, new Metrics.Policy() {
+                    @Override public String filterLabel() { return "questweft_mekanism.editor.chemical"; }
+                    @Override public String problem(String filter) {
+                        return resolveChemical(filter) == null ? "questweft_mekanism.editor.unknown_chemical" : "";
+                    }
+                });
         Metrics.register(ID + ":energy_stored", "minecraft:item/redstone", LegacyMetrics::energy, LegacyMetrics::stockIdentity);
         matrix("matrix_formed", data -> 1);
         matrix("matrix_capacity", data -> data.getStorageCap().longValue());
@@ -188,6 +194,7 @@ public final class LegacyMetrics {
     }
 
     private static void matrix(String name, ToLongFunction<MatrixMultiblockData> read) {
+        ProviderRules.matrix(name);
         Metrics.register(ID + ":" + name, "minecraft:item/redstone", (tile, filter) -> {
             Object source = storage(tile);
             return source instanceof MatrixMultiblockData && matches(tile, filter)
@@ -208,26 +215,35 @@ public final class LegacyMetrics {
         return total.longValue();
     }
 
-    private static long chemical(TileEntity tile, String filter) {
+    private static Chemical<?> resolveChemical(String filter) {
         ResourceLocation id = ResourceLocation.tryParse(filter);
-        Object source = storage(tile);
-        if (source == null) return -1;
-        if (id == null) return Metrics.unavailable(Failure.FILTER);
-        MultiblockData data = source instanceof MultiblockData ? (MultiblockData)source : null;
-        TileEntityMekanism machine = data == null ? (TileEntityMekanism)source : null;
+        if (id == null || !id.toString().equals(filter)) return null;
         boolean gas = MekanismAPI.gasRegistry().containsKey(id);
         boolean infusion = MekanismAPI.infuseTypeRegistry().containsKey(id);
         boolean pigment = MekanismAPI.pigmentRegistry().containsKey(id);
         boolean slurry = MekanismAPI.slurryRegistry().containsKey(id);
-        if ((gas ? 1 : 0) + (infusion ? 1 : 0) + (pigment ? 1 : 0) + (slurry ? 1 : 0) != 1) return Metrics.unavailable(Failure.FILTER);
-        if (gas) return stock(MekanismAPI.gasRegistry().getValue(id),
-                data == null ? machine.getGasTanks(null) : data.getGasTanks(null));
-        if (infusion) return stock(MekanismAPI.infuseTypeRegistry().getValue(id),
-                data == null ? machine.getInfusionTanks(null) : data.getInfusionTanks(null));
-        if (pigment) return stock(MekanismAPI.pigmentRegistry().getValue(id),
-                data == null ? machine.getPigmentTanks(null) : data.getPigmentTanks(null));
-        return stock(MekanismAPI.slurryRegistry().getValue(id),
-                data == null ? machine.getSlurryTanks(null) : data.getSlurryTanks(null));
+        if ((gas ? 1 : 0) + (infusion ? 1 : 0) + (pigment ? 1 : 0) + (slurry ? 1 : 0) != 1) return null;
+        Chemical<?> chemical = gas ? MekanismAPI.gasRegistry().getValue(id)
+                : infusion ? MekanismAPI.infuseTypeRegistry().getValue(id)
+                : pigment ? MekanismAPI.pigmentRegistry().getValue(id)
+                : MekanismAPI.slurryRegistry().getValue(id);
+        return chemical == null || chemical.isEmptyType() ? null : chemical;
+    }
+
+    private static long chemical(TileEntity tile, String filter) {
+        Object source = storage(tile);
+        if (source == null) return -1;
+        Chemical<?> chemical = resolveChemical(filter);
+        if (chemical == null) return Metrics.unavailable(Failure.FILTER);
+        MultiblockData data = source instanceof MultiblockData ? (MultiblockData)source : null;
+        TileEntityMekanism machine = data == null ? (TileEntityMekanism)source : null;
+        if (chemical instanceof mekanism.api.chemical.gas.Gas)
+            return stock(chemical, data == null ? machine.getGasTanks(null) : data.getGasTanks(null));
+        if (chemical instanceof mekanism.api.chemical.infuse.InfuseType)
+            return stock(chemical, data == null ? machine.getInfusionTanks(null) : data.getInfusionTanks(null));
+        if (chemical instanceof mekanism.api.chemical.pigment.Pigment)
+            return stock(chemical, data == null ? machine.getPigmentTanks(null) : data.getPigmentTanks(null));
+        return stock(chemical, data == null ? machine.getSlurryTanks(null) : data.getSlurryTanks(null));
     }
 
     private static long stock(Chemical<?> chemical, List<? extends IChemicalTank<?, ?>> tanks) {

@@ -1,4 +1,9 @@
 {
+  "questweft_mekanism.editor.factory": "Choose a Mekanism factory or clear the filter.",
+  "questweft_mekanism.editor.miner": "Choose the Digital Miner or clear the filter.",
+  "questweft_mekanism.editor.matrix": "Choose an induction casing or port, or clear the filter.",
+  "questweft_mekanism.editor.chemical": "Chemical ID",
+  "questweft_mekanism.editor.unknown_chemical": "Enter one unique registered chemical ID, such as mekanism:lithium.",
   "ftbquests.task.questweft_mekanism.fusion_deuterium": "Fusion deuterium (mB)",
   "questweft.metric.questweft_mekanism.fusion_deuterium.unit": " mB",
   "ftbquests.task.questweft_mekanism.fusion_tritium": "Fusion tritium (mB)",

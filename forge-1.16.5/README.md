@@ -57,3 +57,9 @@ Try the [Mekanism freight chapter](../docs/evidence/1.16.5/chapters/000000000076
 ### Troubleshooting structure measurements
 
 Bind a matrix casing or port to measure charge. Internal cells are excluded to prevent counting the same joules twice. When changes deep inside a boiler do not update the task, check the structure with a Mekanism Configurator. Mekanism 10.1 can keep reporting a formed structure after a change that did not notify the shell. The [source notes](../docs/UPSTREAM.md#forge-1165-details) describe this case.
+
+### Checking an older machine chapter
+
+The block selector accepts a factory for lanes and energy usage, a Digital Miner for miner activity, and an induction casing or port for matrix objectives. Leave the optional filter empty for all matching blocks. A chemical stock filter must use a unique registered ID such as `mekanism:lithium`. Unknown, empty and ambiguous chemical IDs are unavailable, including for an exact-zero target.
+
+Clear any old recipe ID from the oxidation, crystallization and SPS quantity tasks. Clear old input fields on the crystallizer and SPS tasks too. An oxidizer can still check a real input item, such as `mekanism:dust_lithium`. Leave the measured chemical in the output field. See the [real machine line and reformation checks](../docs/evidence/1.16.5/README.md#chemical-line-factory-lanes-and-four-additional-structures).
