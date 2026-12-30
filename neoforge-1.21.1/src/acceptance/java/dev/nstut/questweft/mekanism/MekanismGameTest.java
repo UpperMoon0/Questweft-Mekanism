@@ -283,6 +283,30 @@ public final class MekanismGameTest {
         test.setBlock(right, MekanismBlocks.CHEMICAL_CRYSTALLIZER.defaultState());
         mekanism.common.tile.machine.TileEntityChemicalOxidizer ox = test.getBlockEntity(left);
         mekanism.common.tile.machine.TileEntityChemicalCrystallizer cr = test.getBlockEntity(right);
+        var file = ServerQuestFile.INSTANCE;
+        var chapter = new Chapter(726602, file, new ChapterGroup(726603, file));
+        var source = new Quest(726601, chapter);
+        var child = new Quest(726604, chapter);
+        var settings = new net.minecraft.nbt.CompoundTag();
+        settings.putString("dependency_requirement", "one_started");
+        child.readData(settings, test.getLevel().registryAccess());
+        child.addDependency(source);
+        var team = file.getOrCreateTeamData(UUID.randomUUID());
+        link(test, team.getTeamId(), cr);
+        link(test, team.getTeamId(), ox);
+        var consumedTask = transitTask(test, source, 726605, ResourceLocation.parse("questweft_mekanism:chemical_consumption"),
+                "mekanism:clean_iron", 500);
+        var product = ResourceLocation.parse("questweft:item_production");
+        var blocked = transitTask(test, child, 726606, product, "mekanism:crystal_iron");
+        var open = transitTask(test, new Quest(726607, chapter), 726608, product, "mekanism:crystal_iron");
+        var carbon = transitTask(test, new Quest(726609, chapter), 726610,
+                ResourceLocation.parse("questweft_mekanism:chemical_production"), "mekanism:carbon");
+        var anyChemical = transitTask(test, new Quest(726611, chapter), 726612,
+                ResourceLocation.parse("questweft_mekanism:chemical_production"), "");
+        dev.nstut.questweft.api.Processing.record(ox, "questweft_mekanism:chemical_production", new Object(), null,
+                new ItemStack(Items.COAL), new ItemStack(Items.DIAMOND));
+        test.assertTrue(team.getProgress(anyChemical) == 0, "Item callback credited as chemical production");
+        test.assertTrue(!team.canStartTasks(child), "Crystallizer dependency started early");
         oxidizer = ox;
         crystal = cr;
         ox.getInventorySlots(null).stream().filter(mekanism.common.inventory.slot.InputInventorySlot.class::isInstance)
@@ -306,6 +330,21 @@ public final class MekanismGameTest {
         test.runAfterDelay(delay + 10, () -> {
             test.assertTrue(produced == 10 && consumed == 200 && itemYield == 1,
                     "Chemical or item credit mismatch " + produced + "/" + consumed + "/" + itemYield);
+            System.out.println("CHEMICAL_STARTED carbon=" + team.getProgress(carbon) + " consumed=" + team.getProgress(consumedTask)
+                    + " open=" + team.getProgress(open) + " dependent=" + team.getProgress(blocked) + " unlocked=" + team.canStartTasks(child));
+            test.assertTrue(team.getProgress(anyChemical) == 10, "Expected exactly 10 mB per successful oxidation");
+            System.out.println("CHEMICAL_GUARD item=0 nativeMB=" + team.getProgress(anyChemical));
+            test.assertTrue(team.getProgress(consumedTask) == 200 && team.getProgress(carbon) == 10 && team.canStartTasks(child)
+                    && team.getProgress(open) == 1 && team.getProgress(blocked) == 0, "Crystallizer unlocked and credited its own product");
+            cr.inputTank.setStack(new mekanism.api.chemical.ChemicalStack(clean, 200));
+            cr.getEnergyContainer().setEnergy(cr.getEnergyContainer().getMaxEnergy());
+        });
+        test.runAfterDelay(delay + 45 + cr.getTicksRequired(), () -> {
+            test.assertTrue(team.getProgress(consumedTask) == 400 && team.getProgress(open) == 2
+                    && team.getProgress(blocked) == 1 && output.getCount() == 1, "Second crystallization missed");
+            System.out.println("CHEMICAL_NEXT consumed=400 open=2 dependent=1");
+            link(test, team.getTeamId(), null);
+            for (var task : java.util.List.of(blocked, open, carbon, consumedTask, anyChemical)) task.deleteSelf();
             oxidizer = crystal = null;
             test.succeed();
         });
