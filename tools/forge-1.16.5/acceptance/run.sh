@@ -45,8 +45,28 @@ mkdir -p config/ftbquests/quests/chapters
 echo "{ version: 13 }" >config/ftbquests/quests/data.snbt
 cp "$base"/docs/evidence/1.16.5/chapters/*.snbt config/ftbquests/quests/chapters/
 touch disposable-only
+if [[ -n ${Q16_FLAT:-} ]]; then
+    python3 -B "$Q16_FLAT" world
+    sed -i 's/^level-type=flat/level-type=default/;/^generator-settings=/d' server.properties
+fi
 options=()
-if [[ ${Q16_ORE:-} == 1 ]]; then
+if [[ -n ${Q16_ENERGY:-} ]]; then
+    case "$Q16_ENERGY" in
+        changed) blacklist=false ;;
+        disabled) blacklist=true ;;
+        *) echo "Q16_ENERGY must be changed or disabled" >&2; exit 2 ;;
+    esac
+    mkdir -p config/Mekanism
+    cat >config/Mekanism/general.toml <<TOML
+[general.energy_conversion]
+blacklistForge = $blacklist
+JoulePerForgeEnergy = "4"
+ForgeEnergyPerJoule = "0.25"
+TOML
+    options=("-Dq16.energy=$Q16_ENERGY")
+elif [[ ${Q16_NETWORKS:-} == 1 ]]; then
+    options=(-Dq16.networks=true)
+elif [[ ${Q16_ORE:-} == 1 ]]; then
     options=(-Dq16.ore=true)
 elif [[ ${Q16_LINES:-} == 1 ]]; then
     options=(-Dq16.lines=true)
@@ -59,5 +79,15 @@ fi
 timeout 240s "$JAVA8/bin/java" -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -Xmx960m "${options[@]}" -jar forge-1.16.5-36.2.42.jar nogui >../run.log 2>&1
 grep 'Q16_' ../run.log
 grep -q 'Q16_PASS' ../run.log
-if [[ ${Q16_ORE:-} == 1 ]]; then grep -q "Q16_PASS ore" ../run.log; elif [[ ${Q16_LINES:-} == 1 ]]; then grep -q 'Q16_PASS lines' ../run.log; else test "$(grep -c Q16_EXAMPLE ../run.log)" = 3; fi
+if [[ -n ${Q16_ENERGY:-} ]]; then
+    grep -q "Q16_PASS conversion $Q16_ENERGY" ../run.log
+elif [[ ${Q16_NETWORKS:-} == 1 ]]; then
+    grep -q "Q16_PASS networks" ../run.log
+elif [[ ${Q16_ORE:-} == 1 ]]; then
+    grep -q "Q16_PASS ore" ../run.log
+elif [[ ${Q16_LINES:-} == 1 ]]; then
+    grep -q 'Q16_PASS lines' ../run.log
+else
+    test "$(grep -c Q16_EXAMPLE ../run.log)" = 3
+fi
 grep -q 'Stopping server' ../run.log

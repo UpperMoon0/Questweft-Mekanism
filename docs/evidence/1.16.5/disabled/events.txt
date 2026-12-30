@@ -1,0 +1,3 @@
+[05:16:02] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.ConversionCheck:tick:88]: Q16_ENERGY mode=disabled tick=85 joules=100 FE=absent owner=100 rival=0
+[05:16:04] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.ConversionCheck:tick:88]: Q16_ENERGY mode=disabled tick=120 joules=100 FE=absent owner=100 rival=0
+[05:16:04] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.ConversionCheck:tick:94]: Q16_PASS conversion disabled

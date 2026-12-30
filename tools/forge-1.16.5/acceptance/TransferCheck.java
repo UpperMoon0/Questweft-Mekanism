@@ -161,7 +161,10 @@ public final class TransferCheck {
     }
 
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent event) {
-        if (Boolean.getBoolean("q16.ore") || Boolean.getBoolean("q16.lines") || done || event.phase != TickEvent.Phase.END || (time == 0 && !Files.isRegularFile(Paths.get("disposable-only")))) return;
+        if (System.getProperty("q16.energy") != null || Boolean.getBoolean("q16.networks")
+                || Boolean.getBoolean("q16.ore") || Boolean.getBoolean("q16.lines")
+                || done || event.phase != TickEvent.Phase.END
+                || (time == 0 && !Files.isRegularFile(Paths.get("disposable-only")))) return;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         check(server.isDedicatedServer() && !server.usesAuthentication() && server.getPlayerCount() == 0, "offline fixture only");
         if (++time == 5) {

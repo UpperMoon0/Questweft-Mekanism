@@ -44,7 +44,7 @@ These paths are relative to `mekanism/` in the [10.1.2.457 source jar](https://m
 * `common/tile/machine/TileEntityDigitalMiner.java` line 456 commits a block's drops. Line 615 simulates space. Lines 641–648 insert the actual drops. Only retained amounts enter the production counter.
 * `generators/common/content/turbine/TurbineMultiblockData.java` line 216 provides the displayed production rate. The objective reads whole native J/t. Stored energy and a displayed rate cannot prove the cumulative energy delivered to another machine.
 
-Open checks include player-built structures and multiplayer interaction, sustained fuel and coolant supply, ore-to-waste and SPS provenance, partial factory lanes, live transport rerouting, rejected return paths, pipes, tubes, cables and long-running conversion tests. No end-to-end attribution is claimed across independent transfer or processing stages. See the [measurement boundaries](../../UPSTREAM.md) for details.
+Open checks include player-built structures and multiplayer interaction, sustained fuel and coolant supply, ore-to-waste and SPS provenance, unloaded transmitter boundaries and long-running conversion tests. No end-to-end attribution is claimed across independent transfer or processing stages. See the [measurement boundaries](../../UPSTREAM.md) for details.
 
 ## Chemical line, factory lanes and four additional structures
 
@@ -100,3 +100,32 @@ Use the Generators profile in the [runner](../../../tools/forge-1.16.5/acceptanc
 After reformation, the [generator fixture](../../../tools/forge-1.16.5/acceptance/GeneratorCheck.java) supplied 160 mB of fissile fuel, 200,000 mB of water and a one mB/t rate limit. The water became 200,000 mB of heated coolant. At ticks 360 and 400 the paused reactor had 80 mB fuel and 85 mB waste, including the original five. After restart it exhausted the remaining fuel and reached 165 mB waste. The test compared the fuel and waste balance every tick and checked all ten live readings at the sampled ticks. See `generators/common/content/fission/FissionReactorMultiblockData.java` lines 167–176 and 340–373 in the source jar. This checks a finite charge and coolant depletion. It does not prove continuous fuel or water supply.
 
 See [events](return-cooling/events.txt), [owner ledger](return-cooling/owner.snbt) and [loaded jars](return-cooling/mods.sha256). The fixture build predates the guard against overfilled assisted-machine tanks. These tests use the unchanged reactor, transporter, QIO and miner paths. The disposable server used a flat world seeded by the core's `tools/forge-1.16.5/flat.py` with seed 1048576.
+
+## Loaded transmitter networks
+
+Run the acceptance script with `Q16_NETWORKS=1`. [NetworkCheck](../../../tools/forge-1.16.5/acceptance/NetworkCheck.java) links the two end transmitters at x=15 and x=17 in adjacent loaded chunks for each of a universal cable, mechanical pipe and pressurized tube. Shared network identity yielded three nodes per line. Simulated insertion left all stocks zero. Executing the same calls yielded 100 J, 100 mB water and 100 mB oxygen. Adding east receivers emptied each network and delivered all 100 units into the respective energy cube and tanks. The measured pipe and tube rates each reached 100 for the transfer tick and returned to zero. Removing each center segment split the identities and gave two total linked nodes per line. Restoring each segment gave three again. The rival stayed at zero. See [ticks](networks/events.txt), [final ledger](networks/owner.snbt) and [installed jars](networks/mods.sha256).
+
+In the pinned source jar, `common/tile/transmitter/TileEntityTransmitter.java` lines 378–387 gate sided insertion on NORMAL or PULL. The fixture connects west containers and inserts directly through the PULL face. It checks delivery into real receivers, without testing extraction from a filled source. Under `common/content/network/`, `FluidNetwork.java` lines 175–195 and `BoxedChemicalNetwork.java` lines 278–299 expose the last tick's emitted amount. These are transient samples. A polling interval can miss brief transfers. Both chunks stayed loaded throughout.
+
+## Ore, reactor waste and SPS provenance
+
+For a uranium route, the installed 10.1.2.457 jar has the following recipes under `data/mekanism/recipes/processing/uranium/`. These file names also give the path after `mekanism:processing/uranium/` if the `.json` suffix is removed.
+
+1. `dust/from_ore.json` yields two dust per ore. `ingot/from_dust_smelting.json` yields one ingot per dust. `yellow_cake_uranium.json` yields two yellow cake per ingot.
+2. `uranium_oxide.json` oxidizes one yellow cake to 250 mB of oxide. Despite its name, `sulfuric_acid.json` combines 1 mB each of hydrofluoric acid and uranium oxide into 2 mB of uranium hexafluoride. `fissile_fuel.json` centrifuges that gas to fuel at 1:1.
+3. In the pinned source, `generators/common/content/fission/FissionReactorMultiblockData.java` lines 373–399 take fuel from the pooled tank, carry fractional burn and waste, and insert whole units of nuclear waste. Overflow can radiate. Retained waste alone cannot establish total burn.
+4. `mekanism:processing/lategame/polonium` activates 10 mB of nuclear waste to 1 mB of polonium. `common/content/sps/SPSMultiblockData.java` lines 145–161 debit the input tank and carry the remainder toward the configured antimatter ratio.
+
+`api/chemical/ChemicalStack.java` lines 23–30 and 54–77 store the chemical and amount and compare types. Once two sources feed the same tank there is no per-unit origin to recover from those stacks. Use separate linked objectives for each stage. For a controlled balance test, empty all intermediate buffers and isolate the supply and outlets before starting. The iron ore, charged reactor and supplied SPS runs above validate individual stages. A continuous uranium ore to antimatter line remains untested.
+
+## Forge Energy configuration
+
+[ConversionCheck](../../../tools/forge-1.16.5/acceptance/ConversionCheck.java) links one basic energy cube to an `energy_stored` task and compares the native tank, Forge capability and two FTB teams. Use the replay command above without Generators in a new output directory for each setting. Set `Q16_FLAT` to the absolute path of the core checkout's `tools/forge-1.16.5/flat.py` for the same preseeded flat world used for these two boots. The earlier network run used the server's flat preset and logged `Not a registry ops` during world creation. Its checks relied only on placed blocks at y=120.
+
+With `Q16_ENERGY=changed`, 100 J was visible as 25 FE. Simulating insertion of 8 FE left native storage and owner progress at 100. Executing it increased both to 132 J and the displayed Forge reading to 33 FE. Rival progress stayed zero. See [configuration](changed/energy.toml), [events](changed/events.txt), [owner](changed/owner.snbt) and [jar hashes](changed/mods.sha256).
+
+With `Q16_ENERGY=disabled` the same cube exposed no Forge Energy capability on its west face. Native insertion still worked. Owner progress and storage were 100 J at both observations, with zero rival progress. See [configuration](disabled/energy.toml), [events](disabled/events.txt), [owner](disabled/owner.snbt) and [jar hashes](disabled/mods.sha256).
+
+These network and conversion tests used the production source at `24a64bf` with disposable observers compiled into each fixture jar. They used deterministic offline FTB identities and no logged-in clients. The two settings were tested on separate world starts, without a live config reload or long-running conversion soak.
+
+In the pinned Mekanism source, `common/config/GeneralConfig.java` lines 199–205 define `blacklistForge` as a world restart option and set the defaults to 2.5 J/FE and 0.4 FE/J. Under `common/integration/energy/forgeenergy/`, `ForgeEnergyCompat.java` lines 27–28 gate access and `ForgeEnergyIntegration.java` lines 18–48 convert requests and displayed storage. [LegacyMetrics.energy](../../../forge-1.16.5/src/main/java/dev/nstut/questweft/mekanism/LegacyMetrics.java) sums native storage and reports whole joules. Configure the two reciprocal multipliers in `config/Mekanism/general.toml` before starting the world. Keep the quest threshold in joules.

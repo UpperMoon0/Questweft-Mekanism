@@ -1,0 +1,8 @@
+[05:09:37] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.NetworkCheck:observe:112]: Q16_NETWORK tick=100 owner=[3, 3, 3, 0, 0, 0, 0, 0] rival=0
+[05:09:38] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.NetworkCheck:observe:112]: Q16_NETWORK tick=120 owner=[3, 3, 3, 100, 100, 100, 0, 0] rival=0
+[05:09:39] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.NetworkCheck:tick:149]: Q16_TRANSFER pipe_transfer=100 rival=0
+[05:09:39] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.NetworkCheck:tick:149]: Q16_TRANSFER tube_transfer=100 rival=0
+[05:09:41] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.NetworkCheck:observe:112]: Q16_NETWORK tick=180 owner=[3, 3, 3, 0, 0, 0, 0, 0] rival=0
+[05:09:43] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.NetworkCheck:observe:112]: Q16_NETWORK tick=225 owner=[2, 2, 2, 0, 0, 0, 0, 0] rival=0
+[05:09:45] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.NetworkCheck:observe:112]: Q16_NETWORK tick=265 owner=[3, 3, 3, 0, 0, 0, 0, 0] rival=0
+[05:09:45] [Server thread/INFO] [STDOUT/]: [dev.nstut.questweft.NetworkCheck:tick:172]: Q16_PASS networks
