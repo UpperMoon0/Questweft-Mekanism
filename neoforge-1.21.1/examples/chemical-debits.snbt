@@ -1,0 +1,42 @@
+{
+    tasks: [
+        {
+            id: "456BB10200000241"
+            type: "questweft_mekanism:infusion_consumed"
+            scope: "LINKED"
+            input: "minecraft:copper_ingot"
+            output: "mekanism:redstone"
+            count: 30L
+        }
+        {
+            id: "456BB10200000242"
+            type: "questweft_mekanism:pigment_extracted"
+            scope: "LINKED"
+            input: "minecraft:red_dye"
+            output: "mekanism:red"
+            count: 256L
+        }
+        {
+            id: "456BB10200000243"
+            type: "questweft_mekanism:pigment_used"
+            scope: "LINKED"
+            input: "minecraft:white_wool"
+            output: "mekanism:red"
+            count: 256L
+        }
+        {
+            id: "456BB10200000244"
+            type: "questweft_mekanism:slurry_consumed"
+            scope: "LINKED"
+            output: "mekanism:dirty_iron"
+            count: 40L
+        }
+        {
+            id: "456BB10200000245"
+            type: "questweft_mekanism:slurry_washed"
+            scope: "LINKED"
+            output: "mekanism:clean_iron"
+            count: 40L
+        }
+    ]
+}
