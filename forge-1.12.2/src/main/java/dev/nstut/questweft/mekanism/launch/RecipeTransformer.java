@@ -31,6 +31,7 @@ public final class RecipeTransformer implements IClassTransformer {
         String crystal = machines + "CrystallizerRecipe";
         String recipe;
         switch (mapped) {
+            case "mekanism.common.transmitters.TransporterImpl": return transporter(bytes);
             case "mekanism.common.tile.TileEntityFactory": recipe = null; break;
             case "mekanism.common.tile.prefab.TileEntityElectricMachine": recipe = RECIPE; break;
             case "mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine": recipe = advanced; break;
@@ -76,6 +77,34 @@ public final class RecipeTransformer implements IClassTransformer {
         ClassWriter result = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         type.accept(result);
         return result.toByteArray();
+    }
+
+    private static byte[] transporter(byte[] bytes) {
+        String hook = "dev/nstut/questweft/mekanism/TransportFlow";
+        String request = "Lmekanism/common/content/transporter/TransitRequest";
+        String args = "(Lnet/minecraft/tileentity/TileEntity;" + request + ";Lnet/minecraft/util/EnumFacing;Z";
+        String result = ")" + request + "$TransitResponse;";
+        ClassNode type = new ClassNode();
+        new ClassReader(bytes).accept(type, 0);
+        int changed = 0;
+        for (MethodNode method : type.methods) {
+            if (!"update".equals(method.name) || !"()V".equals(method.desc)) continue;
+            for (AbstractInsnNode node : method.instructions.toArray()) {
+                if (node.getOpcode() != Opcodes.INVOKESTATIC) continue;
+                MethodInsnNode call = (MethodInsnNode) node;
+                if (!"mekanism/common/util/InventoryUtils".equals(call.owner)
+                        || !"putStackInInventory".equals(call.name) || !(args + result).equals(call.desc)) continue;
+                method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
+                method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC, hook, "insert",
+                        args + "L" + type.name + ";" + result, false));
+                changed++;
+            }
+        }
+        if (changed != 1) return bytes;
+        type.interfaces.add(hook + "$Installed");
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        type.accept(writer);
+        return writer.toByteArray();
     }
 
     // 9.8 does not expose per-lane activity. Both the advance and completion branches

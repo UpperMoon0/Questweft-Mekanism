@@ -26,6 +26,7 @@ final class TransportMetrics {
         metric(event, "tube_chemical", GasNetwork.class, net -> net.getBuffer() == null ? 0 : net.getBuffer().amount);
         metric(event, "tube_transfer", GasNetwork.class, net -> net.prevTransferAmount);
         metric(event, "transporter_nodes", InventoryNetwork.class, net -> net.transmittersSize());
+        metric(event, "transporter_insertions", InventoryNetwork.class, TransportFlow::read);
     }
 
     private static <N> void metric(RegistryEvent.Register<TaskType> event, String name, Class<N> type, ToLongFunction<N> read) {

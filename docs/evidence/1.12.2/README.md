@@ -39,3 +39,13 @@ The machine completion and the two item outputs share one operation object. The 
 The [upstream trace](../../UPSTREAM.md) and release classes `TileEntityChanceMachine.operate` and `ChanceOutput.applyOutputs` identify the two output slots. The hook checks the primary commit, then compares actual secondary growth and stack compatibility against the recipe. Gas selection uses `GasRegistry.getRegisteredGasses` and round-trips the exact name. The client search interaction was not exercised.
 
 QIO, fission, SPS and modern waste processing are absent from this generation. Fusion and turbine operation, boiler and evaporation formation, transport and miner deliveries, ore-chain provenance, modified conversion ratios and independent misses on probabilistic recipes remain outside these trials. See the [compatibility table](../../COMPATIBILITY.md).
+
+## Logistical transporters across a chunk boundary
+
+The [installed run](transporter.txt) uses core 7920b3b and Mekanism 9.8.3 with Generators. Run the same Plant fixture above. Thirteen JVM tests passed, including the idempotent transformer check on the pinned class and a clock rollback test.
+
+A chest at x=2061 supplies seven diamonds to a three-transporter line ending at x=2064. The target is full until tick 60. Neither the full target nor items en route increased the reading. The first physical diamond arrived at tick 143 and appeared in the completed-tick reading on the following tick. Seven physical insertions gave exactly 140 item-ticks. Both ends read the same network value. Removing the middle segment at tick 350 reduced the destination network to one node and replacing it at 390 restored three. These checks occurred after the transfer window expired.
+
+In the KIzASRO5 binary, TransporterImpl.update calls InventoryUtils.putStackInInventory at bytecode offset 452 and TransitResponse.getRejected at 464. The hook wraps that single destination write and counts the response's getSendingAmount. It preserves the response. A missing hook makes the reading unavailable. The per-network weak keys retain no reference through the window values. The rolling window covers twenty completed world ticks. Reload starts a new window. Topology changes that retain the same network object may preserve its recent deliveries. Returns and circulation count as gross movement. The hook does not attest to a specific customer's order.
+
+The earlier trial scope excluded transport. This run covers logistical items. Powered cable, fluid pipe, gas tube under load and miner delivery remain separate checks.

@@ -1,0 +1,55 @@
+17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1  mods/Ce6I4WUE.jar
+2bc1f1b8601abd40180eab9666e34a947d1be9e9b878ffd788d4b44e7713313c  mods/OFVYKsAk.jar
+623fc574f0227fec6cc9e26c3879a605f9b4499c0078ff085291901a5495a6ac  mods/ftb-library-237167.jar
+3f6a674ac0d8678fd0b127e6930199f32848fe47d1689e44c72976bfb24c7385  mods/ftb-quests-289412.jar
+e458fe39aba9ba28122496e54f826e4f61df515ed1f8d0c70cc9e56f67a5404a  mods/ftb-utilities-237102.jar
+cdffbb810f75db50afce9681374f0604e4c1ed2dcfe768cff5b4e17d5384166b  mods/item-filters-309674.jar
+1dce3bc454c447e8469abede7c00755afe226e138c3e12a3bade818654fbfab7  mods/probe.jar
+ddb40dc5cdf70c7f0c40da2086f6d0c048ab1a65ee03724867150f410a788ab6  mods/questweft-forge-1.12.2-0.0.1.jar
+82071d2fe327932ea167c453cdf54947a72c2cd59f1bb0ba56ae0359903df7d5  mods/questweft-mekanism-forge-1.12.2-0.0.1.jar
+[04:10:29] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:setup:87]: PARITY sample chapter loaded with three tasks
+[04:10:29] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=0 saw=0 sticks=0 apples=0 oxygen=0 gas=0 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/64xitem.apple@0
+[04:10:30] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=25 nodes=3 items=0 flow=0
+[04:10:31] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=50 nodes=3 items=0 flow=0
+[04:10:31] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=50 saw=0 sticks=0 apples=0 oxygen=0 gas=0 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/5xitem.apple@0
+[04:10:32] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:205]: PARITY tick=60 joules=5120 cells=1 providers=1 capacity=1000000000 fe=400000000
+[04:10:33] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=75 nodes=3 items=0 flow=0
+[04:10:34] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=100 nodes=3 items=0 flow=0
+[04:10:34] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:205]: PARITY tick=100 joules=-1 cells=-1 providers=-1 capacity=-1 fe=-1
+[04:10:34] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=100 saw=0 sticks=0 apples=0 oxygen=0 gas=0 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/5xitem.apple@0
+[04:10:35] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=125 nodes=3 items=0 flow=0
+[04:10:36] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=143 nodes=3 items=1 flow=0
+[04:10:36] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=150 nodes=3 items=1 flow=1
+[04:10:36] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=150 saw=0 sticks=0 apples=0 oxygen=125 gas=125 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/5xitem.apple@0
+[04:10:36] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=154 nodes=3 items=2 flow=1
+[04:10:37] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:205]: PARITY tick=160 joules=5120 cells=1 providers=1 capacity=1000000000 fe=400000000
+[04:10:37] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=165 nodes=3 items=3 flow=1
+[04:10:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=175 nodes=3 items=3 flow=1
+[04:10:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=176 nodes=3 items=4 flow=1
+[04:10:38] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=187 nodes=3 items=5 flow=1
+[04:10:39] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=198 nodes=3 items=6 flow=1
+[04:10:39] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=200 nodes=3 items=6 flow=2
+[04:10:39] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=200 saw=0 sticks=0 apples=0 oxygen=125 gas=125 hydrogen=0 wildcard=0 machineGate=0 stickGate=0 afterMachine=0 afterStick=0 physical=1xtile.air@0/5xitem.apple@0
+[04:10:39] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=209 nodes=3 items=7 flow=1
+[04:10:40] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=225 nodes=3 items=7 flow=1
+[04:10:41] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=250 nodes=3 items=7 flow=0
+[04:10:41] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=250 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[04:10:43] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=275 nodes=3 items=7 flow=0
+[04:10:44] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=300 nodes=3 items=7 flow=0
+[04:10:44] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=300 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[04:10:45] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=325 nodes=3 items=7 flow=0
+[04:10:46] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=350 nodes=3 items=7 flow=0
+[04:10:46] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=350 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[04:10:48] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=375 nodes=1 items=7 flow=0
+[04:10:49] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=400 nodes=3 items=7 flow=0
+[04:10:49] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=400 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[04:10:50] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=425 nodes=3 items=7 flow=0
+[04:10:51] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=450 nodes=3 items=7 flow=0
+[04:10:51] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=450 saw=1 sticks=3 apples=2 oxygen=125 gas=125 hydrogen=0 wildcard=5 machineGate=1 stickGate=3 afterMachine=0 afterStick=0 physical=3xitem.stick@0/7xitem.apple@0
+[04:10:53] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=475 nodes=3 items=7 flow=0
+[04:10:54] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=500 nodes=3 items=7 flow=0
+[04:10:54] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=500 saw=2 sticks=6 apples=4 oxygen=125 gas=125 hydrogen=0 wildcard=10 machineGate=1 stickGate=3 afterMachine=2 afterStick=2 physical=6xitem.stick@0/9xitem.apple@0
+[04:10:55] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=525 nodes=3 items=7 flow=0
+[04:10:56] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:transport:166]: PARITY transport tick=550 nodes=3 items=7 flow=0
+[04:10:56] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:214]: PARITY tick=550 saw=2 sticks=6 apples=4 oxygen=125 gas=125 hydrogen=0 wildcard=10 machineGate=1 stickGate=3 afterMachine=2 afterStick=2 physical=6xitem.stick@0/9xitem.apple@0
+[04:10:56] [Server thread/INFO] [STDOUT]: [dev.nstut.questweft.Plant:tick:237]: PARITY PASS generators=true

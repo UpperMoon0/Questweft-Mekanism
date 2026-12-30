@@ -133,11 +133,63 @@ public final class Plant {
         check(Bindings.of(server).bind(TEAM, saw, true) && Bindings.of(server).bind(TEAM, oxidizer, false), "links");
     }
 
+    private static int accepted;
+    private static long grossTicks;
+    private static final BlockPos START = ORIGIN.south(10).east(12);
+    private static void transport(WorldServer world) throws Exception {
+        if (ticks == 0) {
+            world.setBlockState(START, net.minecraft.init.Blocks.CHEST.getDefaultState());
+            world.setBlockState(START.east(4), net.minecraft.init.Blocks.CHEST.getDefaultState());
+            for (int i = 1; i <= 3; i++) {
+                world.setBlockState(START.east(i), MekanismBlocks.Transmitter.getStateFromMeta(3));
+            }
+            IInventory source = (IInventory)world.getTileEntity(START);
+            source.setInventorySlotContents(0, new ItemStack(Items.DIAMOND, 7));
+            IInventory target = (IInventory)world.getTileEntity(START.east(4));
+            for (int i = 0; i < 27; i++) target.setInventorySlotContents(i,new ItemStack(Items.BRICK,64));
+        }
+        TileEntity end = world.getTileEntity(START.east(3));
+        mekanism.common.tile.transmitter.TileEntitySidedPipe first =
+                (mekanism.common.tile.transmitter.TileEntitySidedPipe) world.getTileEntity(START.east());
+        if (ticks == 10) {
+            first.connectionTypes[net.minecraft.util.EnumFacing.WEST.ordinal()] =
+                    mekanism.common.tile.transmitter.TileEntitySidedPipe.ConnectionType.PULL;
+            first.refreshConnections();
+        }
+        if (ticks < 20) return;
+        long nodes = probe("transporter_nodes",end,"");
+        long flow = probe("transporter_insertions",end,"");
+        IInventory target = (IInventory)world.getTileEntity(START.east(4));
+        ItemStack delivered = target.getStackInSlot(0);
+        int current = delivered.getItem() == Items.DIAMOND ? delivered.getCount() : 0;
+        if (ticks % 25 == 0 || current != accepted)
+            System.out.println("PARITY transport tick="+ticks+" nodes="+nodes+" items="+current+" flow="+flow);
+        if (ticks < 350) {
+            check(nodes == 3 && flow >= 0 && probe("transporter_insertions",first,"") == flow,"network view");
+            grossTicks += flow;
+        }
+        if (ticks == 60) {
+            check(grossTicks == 0 && current == 0, "blocked transfer");
+            target.setInventorySlotContents(0, ItemStack.EMPTY);
+        }
+        if (ticks == 350) {
+            check(current == 7 && grossTicks == 140 && flow == 0, "transport ledger "+grossTicks);
+            world.setBlockToAir(START.east(2));
+        }
+        if (ticks == 390) {
+            check(nodes == 1 && flow == 0, "split");
+            world.setBlockState(START.east(2), MekanismBlocks.Transmitter.getStateFromMeta(3));
+        }
+        if (ticks == 440) check(nodes==3 && flow==0,"merge");
+        accepted=current;
+    }
+
     @SubscribeEvent public static void tick(TickEvent.ServerTickEvent e) throws Exception {
         if (e.phase != TickEvent.Phase.END || ticks > 550) return;
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
         WorldServer world = server.getWorld(0);
         if (ticks == 0) setup(server, world);
+        transport(world);
         // WorldServer suspends tile updates after 300 ticks without players.
         world.resetUpdateEntityTick();
         check(world.isBlockLoaded(ORIGIN, false) && !saw.isInvalid(), "fixture chunk unloaded");

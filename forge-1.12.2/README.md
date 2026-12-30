@@ -64,3 +64,7 @@ For ForgeGradle development launches, the build selects the official Forge 2864 
 For a new FTB Quests v9 book, copy [chapters](examples/chapters) into `config/ftbquests/normal/` while the server is stopped. In an existing book, check IDs 00d11201 through 00d11205 for collisions, copy just the 00d11201 directory and append its quoted ID to the existing chapters index. Link a matrix port, an oxygen tank and an Energized Smelter. Hold 5,120 J for ten ticks, store 125 mB oxygen and smelt iron ore. The `gas_stored` and `chemical_stock` pickers use registered legacy gas names and localized labels.
 
 For precision sawing, the operation filter still selects the primary result. A separate `questweft:item_production` task can select the byproduct. Only newly inserted units of a successful roll count. [Dedicated test and scope](../docs/evidence/1.12.2/README.md).
+
+### Logistical throughput
+
+Use `questweft_mekanism:transporter_insertions` on a linked logistical transporter to measure items accepted by inventories across its network over the last 20 completed ticks. Leave the filter empty. A threshold of 4 requires four accepted items in that window. The metric excludes predicted routes, blocked offers and stacks still in transit. Returned and circulating items can count again. Restart clears the window. See the [physical chest trial](../docs/evidence/1.12.2/transporter.txt).
