@@ -21,6 +21,9 @@ All names below use the `questweft_mekanism` namespace. Supply an optional exact
 | sps_master, sps_antimatter_produced, sps_polonium_consumed | Identify the master for binding, count SPS antimatter and polonium in mB |
 | sps_energy, sps_antimatter | Received energy in whole J/t and stored antimatter in mB |
 | sps_production, sps_consumption | Actual antimatter inserted and polonium removed by the SPS over 20 consecutive server ticks, in mB |
+| fusion_deuterium, fusion_tritium, fusion_water, fusion_steam | Separate gas and water tank levels in mB with Generators |
+| fission_water, fission_coolant, fission_heated | Water, gas coolant and heated coolant tank levels in mB with Generators |
+| turbine_steam, turbine_production | Steam in mB and displayed generation rate in whole J/t with Generators |
 | fusion_plasma, fusion_case, fusion_fuel | Plasma and casing temperature in K and D-T stock in mB with Generators |
 | fission_fuel, fission_waste | Stored fissile fuel and nuclear waste in mB with Generators |
 | fission_damage, fission_burn_rate | Displayed damage percent and consumed fuel in µB/t with Generators |
@@ -39,11 +42,17 @@ All names below use the `questweft_mekanism` namespace. Supply an optional exact
 
 Bind a casing or port. Multiple links to one formed structure share its live identity and count once per objective. Standalone induction cells are excluded from energy stock to avoid double counting. Mekanism's FloatingLong conversion drops fractions and saturates at the signed long maximum. Unknown or ambiguous chemical IDs, missing tanks, unformed structures and overflowing chemical totals are unavailable. Stock can come from transfers and gross flow can include recirculation. Neither proves recipe completion.
 
-The factory adapter reads the private boolean array `TileEntityFactory.activeStates` because its public progress counters also include stalled work. A binary test checks this field against the pinned jar. The required accessor and processing hooks must match the pinned version. Completion tasks validate changes at the recipe input and output handlers. Use an Energized Smelter with input `minecraft:iron_ore`, output `minecraft:iron_ingot` and count 64 to try standalone processing. The other probes use Mekanism's chemical registries, native tank and energy accessors, and MatrixMultiblockData. Client, server and machine acceptance remain pending.
+The factory adapter reads the private boolean array `TileEntityFactory.activeStates` because its public progress counters also include stalled work. A binary test checks this field against the pinned jar. The required accessor and processing hooks must match the pinned version. Completion tasks validate changes at the recipe input and output handlers. Use an Energized Smelter with input `minecraft:iron_ore`, output `minecraft:iron_ingot` and count 64 to try standalone processing. The other probes use Mekanism's chemical registries, native tank and energy accessors, and MatrixMultiblockData. See the [dedicated server runs, source references and remaining coverage](../docs/evidence/1.16.5/README.md).
 
 For stored chemicals and energy, all linked Quantum Entangloporters on a single active inventory frequency contribute one reading. Unlinked and invalid frequencies are unavailable. A private frequency with the same name and another owner is separate.
 
 Measure connected cables, pipes, tubes and transporters or set sustained flow targets for a dedicated line. See the [transport guide](../docs/TASKS.md#transport-objectives) for units and attribution limits.
+
+### Movement and mined items
+
+Use the core `questweft:item_throughput` task and link a QIO importer, QIO exporter or the final logistical transporter beside the receiver. Filter by item ID if needed. Count each accepted import, export or last-hop transfer. Linking both QIO directions counts items on the way in and on the way out. Returned transporter stacks give no credit. A loop can inflate throughput, so use a dedicated route. Use `questweft:item_production` for drops stored by a linked Digital Miner. Leave recipe and input blank for these events.
+
+Try the [Mekanism freight chapter](../docs/evidence/1.16.5/chapters/0000000000763200.snbt) for three playable orders.
 
 ### Troubleshooting structure measurements
 

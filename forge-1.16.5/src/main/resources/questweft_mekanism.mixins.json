@@ -5,6 +5,10 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [
     "FactoryAccess",
+    "TransporterTransfer",
+    "QioImport",
+    "QioExport",
+    "MinerOutput",
     "FactoryProcessing",
     "MachineProcessing",
     "SpsProcessing",

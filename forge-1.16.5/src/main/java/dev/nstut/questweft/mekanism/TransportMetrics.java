@@ -27,6 +27,7 @@ final class TransportMetrics {
     }
 
     private static <N> void metric(String name, Class<N> type, ToLongFunction<N> read) {
+        dev.nstut.questweft.api.EditorRules.noFilter("questweft_mekanism:" + name);
         Metrics.register("questweft_mekanism:" + name, "minecraft:item/redstone", (source, filter) -> {
             N current = network(source, type);
             if (current == null) return -1;

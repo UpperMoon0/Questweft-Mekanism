@@ -1,0 +1,47 @@
+# Mekanism freight and reactor readings on Forge 1.16.5
+
+## Play the chapter
+
+Install Forge 36.2.42, Mekanism 10.1.2.457, Questweft 0.0.1 and this adapter 0.0.1 on both sides with FTB Quests 1605.3.7-build.199 and its [pinned dependencies](freight/mods.sha256). Use the core revision that provides `Processing.part`. Generators 10.1.2.457 is optional. The test adapter in the hash list contains a server fixture and must stay out of packs.
+
+Back up your stopped server, then copy [Mekanism freight](chapters/0000000000763200.snbt) into `config/ftbquests/quests/chapters/` if its filename and IDs are free. Restart. Use the Quest Linker on the listed endpoints. Leave other endpoints for these items unlinked.
+
+1. Mount a drive in a QIO drive array. Connect an importer and exporter to that frequency with adjacent inventories. Link both. Send 12 bread through the importer and let the exporter take them back out. The displayed gross throughput should reach 24. Repeated circulation counts again.
+2. Run a line of logistical transporters between two inventories. Link the final transporter and send six iron ingots. Fill the receiver first to see progress stall. Then make space.
+3. Power and link a Digital Miner. Set a filter and range for a diamond ore block. Turn Silk Touch off and leave free output slots. The last objective needs one actual diamond stored by the miner.
+
+## Dedicated server observations
+
+The [release build passed 18 tests](tests.txt) with the packaging from `d3de723`. The server probes used the adapter source at `4ca1f59` plus the changes here in separate temporary builds. The hooks are checked against actual upstream bytecode.
+
+Each trial ran on loopback with no connected clients. The [fixture](../../../../tools/forge-1.16.5/acceptance/TransferCheck.java) places blocks, supplies inventory and energy, and uses deterministic offline IDs for WeftA and WeftB in two separate FTB teams. The machine ticks and slot changes are native. These runs exercise server accounting independently of the player interface.
+
+* [Without Generators](freight/events.txt), nine optional task types were absent. Both QIO endpoints resolved to one private frequency. The drive held 12 bread, the source beside the chunk boundary held six iron ingots and the miner held one diamond when the server saved with both receivers full. [First save](freight/checkpoint.snbt) and [final ledger](freight/owner.snbt) show the transition. A second JVM opened the same world. The QIO drive and pending stacks survived. Unblocking yielded 24 gross QIO movements and six accepted deliveries across x=15 to x=16. Both transporters were linked. All three imported objectives finished with zero rival credit.
+* The Digital Miner started with 63 redstone in its first slot. One ore gave four dust split over two inventory slots. The first insertion completed a one-unit prerequisite. The parallel goal received four, its newly unlocked dependent received zero. The second ore gave five dust. The parallel total reached nine and the dependent received five. The test compares the actual drop counts because vanilla rolls vary. All inserts from a single mined block share one prerequisite snapshot, with distinct tokens for each retained quantity.
+* [With Generators](generators/events.txt), the [structure fixture](../../../../tools/forge-1.16.5/acceptance/GeneratorCheck.java) places complete fusion and fission reactors and an industrial turbine including blades. Mekanism validates the structures. The fixture directly supplies ignition energy, a filled hohlraum, coolant, fissile fuel and steam. The reactors ignite and exhaust their fuel. Five mB of fissile fuel yield five mB of nuclear waste. The turbine consumes steam and stores energy. Removing one casing from each structure invalidates all three readings. Replacing those blocks allows all three to form again. See [loaded artifacts](generators/mods.sha256).
+
+The `Q16_MONITOR` rows compare nine linked FTB tasks with the upstream readings in this order. Fusion burning, fission fuel, waste, water, turbine steam, whole J/t, then the three formed flags for fusion, fission and the turbine. The fixture links two casings on one turbine. At tick 101 that yielded 9,980 mB and 28 J/t once. At tick 200 the broken structures gave zero across all nine. At tick 280 the reformed turbine gave 8,344 mB and 19 J/t. The rival received zero at every sample. See the [Generators trial ledger](generators/owner.snbt). This run also repeated the mining check with four dust from each ore.
+
+## Replay
+
+Use an empty, EULA-accepted Forge installation with libraries and the matching dependency filenames shown in the [manifest](freight/mods.sha256). Set JAVA8 to the Java 8 home. Run Gradle under a compatible build JDK. Use different new output directories.
+
+~~~sh
+fixture=tools/forge-1.16.5/acceptance/run.sh
+unset GENERATORS
+bash "$fixture" "$server" "$new_dir" "$core_jar" \
+  -Porg.gradle.java.installations.paths="$JAVA8" -PquestweftMaven="$local_maven_url"
+GENERATORS="$generators_jar" bash "$fixture" "$server" "$second_dir" "$core_jar" \
+  -Porg.gradle.java.installations.paths="$JAVA8" -PquestweftMaven="$local_maven_url"
+~~~
+
+## Source and limits
+
+These paths are relative to `mekanism/` in the [10.1.2.457 source jar](https://modmaven.dev/mekanism/Mekanism/1.16.5-10.1.2.457/Mekanism-1.16.5-10.1.2.457-sources.jar), SHA-256 `2a47af2cb7957fce959e459d50dfcebe11116b5afda221863e11c5b2ce3ebf9e`.
+
+* `common/tile/qio/TileEntityQIOImporter.java` lines 73–91 simulate before extracting actual accepted units. `TileEntityQIOExporter.java` lines 219–236 insert into the receiver then remove by type from the frequency. Each successful extraction or removal is a separate transfer.
+* `common/content/network/transmitter/LogisticalTransporterBase.java` line 177 calls the final inventory insertion. The hook ignores HOME returns and empty responses.
+* `common/tile/machine/TileEntityDigitalMiner.java` line 456 commits a block's drops. Line 615 simulates space. Lines 641–648 insert the actual drops. Only retained amounts enter the production counter.
+* `generators/common/content/turbine/TurbineMultiblockData.java` line 216 provides the displayed production rate. The objective reads whole native J/t. Stored energy and a displayed rate cannot prove the cumulative energy delivered to another machine.
+
+Open checks include player-built structures and multiplayer interaction, sustained fuel and coolant supply, ore-to-waste and SPS provenance, partial factory lanes, live transport rerouting, rejected return paths, pipes, tubes, cables and long-running conversion tests. No end-to-end attribution is claimed across independent transfer or processing stages. See the [measurement boundaries](../../UPSTREAM.md) for details.

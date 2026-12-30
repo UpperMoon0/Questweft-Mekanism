@@ -11,6 +11,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Check the actual binary used by this build without bootstrapping game registries. */
 class HookCompatibilityTest {
+    private static void uniqueCalls(String type, String method, String... required) throws IOException {
+        java.util.List<String> found = new java.util.ArrayList<>();
+        for (org.objectweb.asm.tree.MethodNode node : inspect("mekanism/common/" + type).methods) {
+            if (!node.name.equals(method)) continue;
+            for (org.objectweb.asm.tree.AbstractInsnNode i : node.instructions.toArray()) {
+                if (!(i instanceof MethodInsnNode)) continue;
+                String name = ((MethodInsnNode)i).name;
+                if (Arrays.asList(required).contains(name)) found.add(name);
+            }
+        }
+        assertEquals(Arrays.asList(required), found, type + "." + method);
+    }
+
+    @Test void acceptedItemsFollowTheUpstreamCommitPoints() throws IOException {
+        uniqueCalls("tile/qio/TileEntityQIOImporter", "tryImport",
+                "extractItem", "addItem", "getToUse", "extractItem", "areItemsStackable");
+        uniqueCalls("tile/qio/TileEntityQIOExporter$EfficientEjector", "eject", "insertItem", "removeByType");
+        uniqueCalls("content/network/transmitter/LogisticalTransporterBase", "tick", "addToInventory", "getRejected");
+        uniqueCalls("tile/machine/TileEntityDigitalMiner", "tryMineBlock", "getDrops", "canInsert", "setReplace", "add");
+        uniqueCalls("tile/machine/TileEntityDigitalMiner", "add", "insertItem");
+    }
+
     @Test void pipeAndTubeRatesReadTheCompletedDistributionPass() throws IOException {
         for (String type : new String[]{"FluidNetwork", "BoxedChemicalNetwork"}) {
             ClassNode network = inspect("mekanism/common/content/network/" + type);
